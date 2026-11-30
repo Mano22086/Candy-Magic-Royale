@@ -2507,7 +2507,29 @@
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
+  overflow: visible;
   transition: transform 0.18s ease;
+}
+
+.rk-offer-top-badge {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+  border: 1px solid #fef08a;
+  color: #ffffff;
+  font-family: "Cairo", system-ui, sans-serif;
+  font-size: clamp(0.42rem, 1.55vw, 0.54rem);
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.45);
 }
 
 /* Exact measured percentages of the 6 cards in shop_royal_kingdom_blue_ab7c704a.png (683x1075) */
@@ -2536,14 +2558,15 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 5% 3% 2%;
+  padding: 8% 3% 2%;
   text-align: center;
   overflow: hidden;
 }
 
 .rk-offer-art {
-  width: 84%;
-  height: 55%;
+  width: 82%;
+  height: 54%;
+  min-height: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -7869,6 +7892,8 @@ body.cmr-offline [data-ad-button="true"] {
   left: 50%;
   top: 46%;
   z-index: 18;
+  opacity: 0;
+  visibility: hidden;
   transform: translate(-50%, -50%) scale(0.5);
   padding: 6px 20px;
   border-radius: 999px;
@@ -7891,6 +7916,7 @@ body.cmr-offline [data-ad-button="true"] {
 }
 
 .combo-callout-banner.is-active {
+  visibility: visible;
   animation: comboCalloutAnim 1.02s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
@@ -10636,9 +10662,25 @@ body:not(.game-started) #gameShell,
   background-repeat: no-repeat !important;
   background-color: transparent !important;
   border: 0 !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.55));
   color: #ffffff !important;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.92) !important;
+}
+
+.rk-oom-ad-cta.cmr-pharaonic-ad-btn {
+  padding: 8px 26px;
+  animation: none;
+}
+
+.rk-oom-ad-cta.cmr-pharaonic-ad-btn::after {
+  display: none;
+}
+
+.rk-victory-double-btn.cmr-pharaonic-ad-btn {
+  min-height: 36px;
+  padding: 5px 28px;
 }
 
 /* 10) Stage Start Mission Toast & 3D Gold-and-Purple English Streak Callout */

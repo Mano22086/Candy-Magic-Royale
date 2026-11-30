@@ -3336,11 +3336,12 @@
         modal.classList.add("is-defeat");
 
         const remainingObs = countObstacles();
+        const fallbackObsId = state.missionTargets?.[0]?.id || (OBSTACLE_DEFS.sandstone_block ? "sandstone_block" : "single_ice");
         const temptation = OutcomeEngine
           ? OutcomeEngine.formatRemainingObjectiveTemptation(state.missionTargets, remainingObs)
           : {
               totalRemaining: Math.max(1, remainingObs),
-              primaryObstacleId: state.missionTargets?.[0]?.id || "single_ice",
+              primaryObstacleId: fallbackObsId,
               primaryRemaining: Math.max(1, remainingObs),
               primaryRequired: Math.max(1, state.obstacleGoal || remainingObs),
               headlineAr:
@@ -3350,7 +3351,10 @@
                   ? "باقي عائقان فقط على الفوز!"
                   : `باقي ${remainingObs} عوائق فقط على الفوز!`,
             };
-        const obsDef = OBSTACLE_DEFS[temptation.primaryObstacleId] || OBSTACLE_DEFS.single_ice;
+        if (temptation.primaryObstacleId === "single_ice" && fallbackObsId !== "single_ice") {
+          temptation.primaryObstacleId = fallbackObsId;
+        }
+        const obsDef = OBSTACLE_DEFS[temptation.primaryObstacleId] || OBSTACLE_DEFS[fallbackObsId] || OBSTACLE_DEFS.single_ice;
         const obsIcon = obsDef?.imgSrc || `./assets/packs/blockers/${obsDef?.img || "1"}.png`;
 
         outOfMovesPayload = {
@@ -3680,26 +3684,39 @@
     updateHud();
     saveProgress(false);
 
-    showStageStartMissionToast(state.level, meta, state.missionTargets);
+    // First-time Stage 1 triggers the 6-Step Guided Queen Cleopatra Spotlight Tutorial
+    let tutorialOpened = false;
+    if (state.level === 1 && window.CMRQueenTutorial && !window.CMRQueenTutorial.isTutorialDone()) {
+      window.CMRQueenTutorial.beginStage1Tutorial();
+      tutorialOpened = true;
+    } else if (window.CMRQueenTutorial?.checkAndShowNewObstacles) {
+      tutorialOpened = Boolean(
+        window.CMRQueenTutorial.checkAndShowNewObstacles(cfg.obstacles, () => {
+          resetIdleHintTimer();
+          if (meta.isBossStage) {
+            say(`👑 مواجهة ${meta.bossName} في ${meta.palace.name}!`);
+          }
+        })
+      );
+    } else {
+      resetIdleHintTimer();
+    }
+
+    if (!tutorialOpened) {
+      showStageStartMissionToast(state.level, meta, state.missionTargets);
+    }
 
     if (meta.isBossStage) {
       playSfx("boss");
       const multTxt = cfg.coinMultiplier ? `×${cfg.coinMultiplier}` : "×2";
-      showStageDifficultyBanner(`👑 ${meta.bossName} · ${multTxt} عملات`, "boss");
-      say(`👑 مواجهة ${meta.bossName} في ${meta.palace.name}!`);
-    } else if (cfg.isSuperHard) {
+      if (!tutorialOpened) {
+        showStageDifficultyBanner(`👑 ${meta.bossName} · ${multTxt} عملات`, "boss");
+        say(`👑 مواجهة ${meta.bossName} في ${meta.palace.name}!`);
+      }
+    } else if (!tutorialOpened && cfg.isSuperHard) {
       showStageDifficultyBanner(`${cfg.difficultyTagAr} · ×2.5 عملات`, "super_hard");
-    } else if (cfg.isHard) {
+    } else if (!tutorialOpened && cfg.isHard) {
       showStageDifficultyBanner(`${cfg.difficultyTagAr} · ×2 عملات`, "hard");
-    }
-
-    // First-time Stage 1 triggers the 6-Step Guided Queen Cleopatra Spotlight Tutorial
-    if (state.level === 1 && window.CMRQueenTutorial && !window.CMRQueenTutorial.isTutorialDone()) {
-      window.CMRQueenTutorial.beginStage1Tutorial();
-    } else if (window.CMRQueenTutorial?.checkAndShowNewObstacles) {
-      window.CMRQueenTutorial.checkAndShowNewObstacles(cfg.obstacles, () => resetIdleHintTimer());
-    } else {
-      resetIdleHintTimer();
     }
   }
 
@@ -4911,15 +4928,18 @@
     if (result) {
       rebuildGridMeshes();
       const iceNow = countObstacles();
+      const tutObsId = OBSTACLE_DEFS.hieroglyph_tile ? "hieroglyph_tile" : "single_ice";
+      const tutObsDef = OBSTACLE_DEFS[tutObsId] || OBSTACLE_DEFS.single_ice;
       state.iceRemaining = iceNow;
-      state.obstacleGoal = Math.max(state.obstacleGoal, iceNow);
+      state.obstacleGoal = Math.max(1, iceNow);
+      state.obstaclesCleared = 0;
       state.missionTargets = [
         {
-          id: "single_ice",
-          imgSrc: OBSTACLE_DEFS.single_ice.imgSrc || "./assets/packs/blockers/1.png",
-          nameAr: OBSTACLE_DEFS.single_ice.nameAr || "طبقة الجليد",
+          id: tutObsId,
+          imgSrc: tutObsDef.imgSrc || "./mega_pack/10_obstacles_all/smart_obs_05_hieroglyph_tile.png",
+          nameAr: tutObsDef.nameAr || "بلاطة الهيروغليفية",
           required: state.obstacleGoal,
-          broken: Math.max(0, state.obstacleGoal - iceNow),
+          broken: 0,
         },
       ];
       updateHud();

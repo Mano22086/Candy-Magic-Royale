@@ -1,0 +1,80 @@
+{
+  "tabs": [
+    "Bundles",
+    "Hearts",
+    "Coins & Gems",
+    "Boosters",
+    "Rare Gem Vault"
+  ],
+  "infiniteHearts": [
+    {
+      "id": "hearts_3h",
+      "durationHours": 3,
+      "priceUsd": 1.99
+    },
+    {
+      "id": "hearts_10h",
+      "durationHours": 10,
+      "priceUsd": 3.99
+    },
+    {
+      "id": "hearts_24h",
+      "durationHours": 24,
+      "priceUsd": 5.99
+    }
+  ],
+  "coinsBoosters": [
+    {
+      "id": "hammer",
+      "costCoins": 150,
+      "icon": "02_boosters_and_obstacles/booster_candy_hammer.png"
+    },
+    {
+      "id": "swap_glove",
+      "costCoins": 200,
+      "icon": "02_boosters_and_obstacles/booster_swap_glove.png"
+    },
+    {
+      "id": "magic_wand",
+      "costCoins": 250,
+      "icon": "02_boosters_and_obstacles/booster_magic_wand.png"
+    }
+  ],
+  "rareGemVault": [
+    {
+      "id": "rainbow_lollipop",
+      "costGems": 15,
+      "icon": "02_boosters_and_obstacles/special_rainbow_lollipop.png"
+    },
+    {
+      "id": "revive_5_moves",
+      "costGems": 15
+    },
+    {
+      "id": "extra_spin",
+      "costGems": 10
+    },
+    {
+      "id": "vip_crown_avatar",
+      "costGems": 50
+    }
+  ],
+  "rewardedAds": [
+    {
+      "id": "ad_coins",
+      "rewardCoins": 100
+    },
+    {
+      "id": "ad_heart",
+      "rewardHearts": 1
+    },
+    {
+      "id": "ad_booster",
+      "rewardRandomBooster": 1
+    },
+    {
+      "id": "ad_moves",
+      "rewardMoves": 5
+    }
+  ]
+}

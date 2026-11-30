@@ -562,7 +562,7 @@
         }
       }
     }
-    return { expired, active };
+    return { expired, active, ticked: active, exploded: expired };
   }
 
   function pickJumpingBastetDestination(grid, rows, cols, r, c, rng = Math.random) {

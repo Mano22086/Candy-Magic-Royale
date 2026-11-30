@@ -45,8 +45,7 @@ function createApp(rootDir = __dirname) {
   });
 
   app.use(
-    '/assets/aistudio',
-    express.static(path.join(rootDir, 'public', 'assets', 'aistudio'), {
+    express.static(path.join(rootDir, 'public'), {
       dotfiles: 'ignore',
     })
   );
