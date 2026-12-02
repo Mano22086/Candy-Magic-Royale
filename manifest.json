@@ -10,13 +10,13 @@
   "theme_color": "#4c1d95",
   "icons": [
     {
-      "src": "/Candy-Magic-Royale/app_icon_192.png",
+      "src": "https://raw.githubusercontent.com/Mano22086/Candy-Magic-Royale/main/app_icon_192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/Candy-Magic-Royale/app_icon_512.png",
+      "src": "https://raw.githubusercontent.com/Mano22086/Candy-Magic-Royale/main/app_icon_512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
