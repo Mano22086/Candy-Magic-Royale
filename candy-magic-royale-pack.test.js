@@ -238,5 +238,211 @@ test('V2 upgrade assets (30 files), full-landmark masks, balanced economy, scori
   assert.match(INDEX_HTML, /شاهد إعلان ← \+5 حركات إضافية/);
 });
 
+test('Ultimate Final Upgrade: staged final pack assets, PWA manifest/sw, GIANT 8x10 board, double wrapped blast, 25 SFX, 4-tab shop, 6 events, and straight 4K maps', () => {
+  const finalFiles = [
+    'public/assets/final/hud_crystal/hud_crystal_goals_panel.png',
+    'public/assets/final/hud_crystal/hud_gold_moves_shield.png',
+    'public/assets/final/hud_crystal/hud_crystal_settings_btn.png',
+    'public/assets/final/hud_crystal/hud_crystal_boosters_dock.png',
+    'public/assets/final/avatars/avatar_1_prince.png',
+    'public/assets/final/avatars/avatar_2_princess.png',
+    'public/assets/final/avatars/avatar_3_chef.png',
+    'public/assets/final/avatars/avatar_4_fairy.png',
+    'public/assets/final/avatars/avatar_5_gummybear.png',
+    'public/assets/final/avatars/avatar_6_knight.png',
+    'public/assets/final/frames/frame_1_joy.png',
+    'public/assets/final/frames/frame_2_icecream.png',
+    'public/assets/final/frames/frame_3_strawberry.png',
+    'public/assets/final/frames/frame_4_chocolate.png',
+    'public/assets/final/frames/frame_5_caramel.png',
+    'public/assets/final/frames/frame_weekly_champion.png',
+    'public/assets/final/events/chest_1st_gold.png',
+    'public/assets/final/events/chest_2nd_silver.png',
+    'public/assets/final/events/chest_3rd_bronze.png',
+    'public/assets/final/events/color_rush_chest.png',
+    'public/assets/final/events/gem_vault_crown.png',
+    'public/assets/final/events/icon_unlimited_heart.png',
+    'public/assets/final/events/league_badge_diamond.png',
+    'public/assets/final/events/league_badge_gold.png',
+    'public/assets/final/events/lucky_wheel_base.png',
+    'public/assets/final/events/lucky_wheel_pointer.png',
+    'public/assets/final/events/royal_cup_trophy.png',
+    'public/assets/final/events/streak_flame_badge.png',
+    'public/assets/final/events/team_shield.png',
+    'public/assets/final/maps_4k/straight_map_1_joy_4k.webp',
+    'public/assets/final/maps_4k/straight_map_2_icecream_4k.webp',
+    'public/assets/final/maps_4k/straight_map_3_strawberry_4k.webp',
+    'public/assets/final/maps_4k/straight_map_4_chocolate_4k.webp',
+    'public/assets/final/maps_4k/straight_map_5_caramel_4k.webp',
+    'public/assets/final/sfx/sfx_board_shuffle.mp3',
+    'public/assets/final/sfx/sfx_bomb_blast.mp3',
+    'public/assets/final/sfx/sfx_bonus_move_fly.mp3',
+    'public/assets/final/sfx/sfx_booster_hammer.mp3',
+    'public/assets/final/sfx/sfx_booster_wand.mp3',
+    'public/assets/final/sfx/sfx_chest_open.mp3',
+    'public/assets/final/sfx/sfx_coins_gems_collect.mp3',
+    'public/assets/final/sfx/sfx_color_ball_lightning.mp3',
+    'public/assets/final/sfx/sfx_combo_double_bomb.mp3',
+    'public/assets/final/sfx/sfx_combo_double_color_ball_thunder.mp3',
+    'public/assets/final/sfx/sfx_combo_rocket_bomb.mp3',
+    'public/assets/final/sfx/sfx_goal_checkmark.mp3',
+    'public/assets/final/sfx/sfx_low_moves_warning.mp3',
+    'public/assets/final/sfx/sfx_match_pop.mp3',
+    'public/assets/final/sfx/sfx_obstacle_chocolate.mp3',
+    'public/assets/final/sfx/sfx_obstacle_crate.mp3',
+    'public/assets/final/sfx/sfx_obstacle_egg.mp3',
+    'public/assets/final/sfx/sfx_obstacle_ice.mp3',
+    'public/assets/final/sfx/sfx_obstacle_wafer.mp3',
+    'public/assets/final/sfx/sfx_realm_unlock.mp3',
+    'public/assets/final/sfx/sfx_rocket_blast.mp3',
+    'public/assets/final/sfx/sfx_swap.mp3',
+    'public/assets/final/sfx/sfx_swap_invalid.mp3',
+    'public/assets/final/sfx/sfx_ui_click.mp3',
+    'public/assets/final/sfx/sfx_wheel_tick.mp3',
+  ];
+  for (const f of finalFiles) {
+    assert.ok(fs.existsSync(f), `Missing staged Final Upgrade asset: ${f}`);
+  }
 
+  // PWA Manifest & Service Worker
+  const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+  assert.equal(manifest.display, 'standalone');
+  assert.equal(manifest.orientation, 'portrait');
+  assert.ok(manifest.icons.some((i) => i.purpose === 'any'));
+  assert.ok(manifest.icons.some((i) => i.purpose === 'maskable'));
+  const swSrc = fs.readFileSync('sw.js', 'utf8');
+  assert.match(swSrc, /cmr-final-v3/);
+  assert.match(swSrc, /headers\.has\(['"]range['"]\)/i);
 
+  // GIANT 8x10 Board & World 1 Obstacle Ramp
+  assert.match(INDEX_HTML, /aspect-ratio:\s*8\s*\/\s*10/);
+  assert.match(INDEX_HTML, /const ROWS\s*=\s*10;\s*\n\s*const COLS\s*=\s*8;/);
+  assert.match(INDEX_HTML, /cols:\s*8,\s*\n\s*rows:\s*10/);
+  assert.match(INDEX_HTML, /cfg\.grid\[r\]\[c\]\s*=\s*\{\s*type:\s*"ice_cube",\s*hp:\s*1\s*\}/);
+
+  // Wrapped Bomb 2-Stage Double Explosion & Auto-Shuffle & Unbreakable Touch Watchdog
+  assert.match(INDEX_HTML, /p\.wrappedStage\s*=\s*2/);
+  assert.match(INDEX_HTML, /pendingWrappedStage2/);
+  assert.match(INDEX_HTML, /id="shuffleBanner"/);
+  assert.match(INDEX_HTML, /resolveWatchdog/);
+
+  // 25-SFX Engine & Visibility Auto-Mute & 35% Gameplay Music Ducking
+  assert.match(INDEX_HTML, /const SFX_MANIFEST = \{/);
+  assert.match(INDEX_HTML, /activeScreen === "playing" \? base \* 0\.35 : base/);
+  assert.match(INDEX_HTML, /Sound\.pauseAll\(\)/);
+  assert.match(INDEX_HTML, /Sound\.resumeAll\(\)/);
+
+  // Crystal HUD #2, 4-Tab Shop, 6 Live Events, Straight 4K Maps, Weekly Champion Frame
+  assert.match(INDEX_HTML, /hud_crystal\/hud_crystal_goals_panel\.png/);
+  assert.match(INDEX_HTML, /hud_crystal\/hud_gold_moves_shield\.png/);
+  assert.match(INDEX_HTML, /hud_crystal\/hud_crystal_settings_btn\.png/);
+  assert.match(INDEX_HTML, /hud_crystal\/hud_crystal_boosters_dock\.png/);
+  assert.match(INDEX_HTML, /goal-done-chk/);
+  assert.match(INDEX_HTML, /is-low-moves/);
+  assert.match(INDEX_HTML, /function openStreakModal\(/);
+  assert.match(INDEX_HTML, /function openLuckyWheelModal\(/);
+  assert.match(INDEX_HTML, /function openWeeklyLeagueModal\(/);
+  assert.match(INDEX_HTML, /function openGemVaultModal\(/);
+  assert.match(INDEX_HTML, /function openColorRushModal\(/);
+  assert.match(INDEX_HTML, /function openTeamModal\(/);
+  assert.match(INDEX_HTML, /frame_weekly_champion\.png/);
+  assert.match(INDEX_HTML, /straight_map_1_joy_4k\.webp/);
+  assert.match(INDEX_HTML, /hasUnlimitedHearts\(/);
+});
+
+test('Firebase Modular SDK v10+ Auth (Google, Facebook, Guest, linkWithPopup, signOut) and Firestore users/{uid} sync are wired', () => {
+  // Exact user firebaseConfig
+  assert.match(INDEX_HTML, /apiKey:\s*"AIzaSyDq5n6wa9J6-S15g-Dbn86w2-Zuoxeh93Q"/);
+  assert.match(INDEX_HTML, /authDomain:\s*"candy-magic-royal\.firebaseapp\.com"/);
+  assert.match(INDEX_HTML, /projectId:\s*"candy-magic-royal"/);
+  assert.match(INDEX_HTML, /storageBucket:\s*"candy-magic-royal\.firebasestorage\.app"/);
+  assert.match(INDEX_HTML, /messagingSenderId:\s*"542273420275"/);
+  assert.match(INDEX_HTML, /appId:\s*"1:542273420275:web:ffe113c73bcc8885f7b086"/);
+  assert.match(INDEX_HTML, /measurementId:\s*"G-4RD05N2P7B"/);
+
+  // Firebase Modular SDK v10+ CDN imports
+  assert.match(INDEX_HTML, /gstatic\.com\/firebasejs\/10\.\d+\.\d+\/firebase-app\.js/);
+  assert.match(INDEX_HTML, /gstatic\.com\/firebasejs\/10\.\d+\.\d+\/firebase-auth\.js/);
+  assert.match(INDEX_HTML, /gstatic\.com\/firebasejs\/10\.\d+\.\d+\/firebase-firestore\.js/);
+
+  // Auth methods (Guest + Google/Facebook popup+redirect + getRedirectResult + linkWithPopup + signOut)
+  assert.match(INDEX_HTML, /signInAnonymously\(auth\)/);
+  assert.match(INDEX_HTML, /new GoogleAuthProvider\(\)/);
+  assert.match(INDEX_HTML, /new FacebookAuthProvider\(\)/);
+  assert.match(INDEX_HTML, /signInWithPopup\(auth,\s*googleProvider\)/);
+  assert.match(INDEX_HTML, /signInWithRedirect\(auth,\s*googleProvider\)/);
+  assert.match(INDEX_HTML, /signInWithPopup\(auth,\s*facebookProvider\)/);
+  assert.match(INDEX_HTML, /signInWithRedirect\(auth,\s*facebookProvider\)/);
+  assert.match(INDEX_HTML, /getRedirectResult\(auth\)/);
+  assert.match(INDEX_HTML, /linkWithPopup\(user,\s*googleProvider\)/);
+  assert.match(INDEX_HTML, /linkWithPopup\(user,\s*facebookProvider\)/);
+  assert.match(INDEX_HTML, /signOut\(auth\)/);
+
+  // Firestore users/{uid} read/write + LocalStorage backup
+  assert.match(INDEX_HTML, /doc\(db,\s*"users",\s*uid\)/);
+  assert.match(INDEX_HTML, /getDoc\(doc\(db,\s*"users",\s*uid\)\)/);
+  assert.match(INDEX_HTML, /setDoc\(\s*\n\s*doc\(db,\s*"users",\s*uid\)/);
+  assert.match(INDEX_HTML, /localStorage\.setItem\(SAVE_KEY,\s*JSON\.stringify\(player\)\)/);
+  assert.match(INDEX_HTML, /function buildCloudPlayerPayload\(/);
+  assert.match(INDEX_HTML, /function mergeCloudPlayerData\(/);
+});
+
+test('Crystal 3D UI pack, animated event halls, 6 animated event icons, Firestore long-polling, and gameplay/map fixes are wired', () => {
+  const crystalFiles = [
+    'public/assets/crystal/crystal_ui/btn_3d_close_ruby.png',
+    'public/assets/crystal/crystal_ui/btn_3d_crystal_blue.png',
+    'public/assets/crystal/crystal_ui/btn_3d_emerald.png',
+    'public/assets/crystal/crystal_ui/btn_3d_gold.png',
+    'public/assets/crystal/crystal_ui/crystal_modal_card.png',
+    'public/assets/crystal/crystal_ui/crystal_row_bar.png',
+    'public/assets/crystal/crystal_ui/crystal_title_ribbon.png',
+    'public/assets/crystal/crystal_ui/lucky_wheel_with_prizes.png',
+    'public/assets/crystal/event_halls/hall_crystal_menus_poster.webp',
+    'public/assets/crystal/event_halls/hall_league_poster.webp',
+    'public/assets/crystal/event_halls/hall_streak_poster.webp',
+    'public/assets/crystal/event_halls/hall_wheel_poster.webp',
+    'public/assets/crystal/event_videos/hall_crystal_menus_loop.mp4',
+    'public/assets/crystal/event_videos/hall_league_stadium_loop.mp4',
+  ];
+  for (const f of crystalFiles) {
+    assert.ok(fs.existsSync(f), `Missing staged Crystal Events asset: ${f}`);
+  }
+
+  // Firestore long-polling & offline resilience (no false config error console spam)
+  assert.match(INDEX_HTML, /initializeFirestore\(app,\s*\{/);
+  assert.match(INDEX_HTML, /experimentalForceLongPolling:\s*true/);
+  assert.doesNotMatch(INDEX_HTML, /Please check your Firebase configuration\./);
+
+  // Luxury GameText & 3D Crystal PNG modal shell + animated halls
+  assert.match(INDEX_HTML, /\.game-text-gold\s*\{/);
+  assert.match(INDEX_HTML, /\.game-text-white\s*\{/);
+  assert.match(INDEX_HTML, /\.game-text-navy\s*\{/);
+  assert.match(INDEX_HTML, /function GameText\(/);
+  assert.match(INDEX_HTML, /crystal_modal_card\.png/);
+  assert.match(INDEX_HTML, /crystal_title_ribbon\.png/);
+  assert.match(INDEX_HTML, /btn_3d_close_ruby\.png/);
+  assert.match(INDEX_HTML, /btn_3d_emerald\.png/);
+  assert.match(INDEX_HTML, /btn_3d_gold\.png/);
+  assert.match(INDEX_HTML, /btn_3d_crystal_blue\.png/);
+  assert.match(INDEX_HTML, /crystal_row_bar\.png/);
+  assert.match(INDEX_HTML, /lucky_wheel_with_prizes\.png/);
+  assert.match(INDEX_HTML, /hall_crystal_menus_loop\.mp4/);
+  assert.match(INDEX_HTML, /hall_league_stadium_loop\.mp4/);
+  assert.match(INDEX_HTML, /league-podium-grid/);
+
+  // All 6 animated World Map event badges
+  assert.match(INDEX_HTML, /live-event-btn ev-streak/);
+  assert.match(INDEX_HTML, /live-event-btn ev-wheel/);
+  assert.match(INDEX_HTML, /live-event-btn ev-league/);
+  assert.match(INDEX_HTML, /live-event-btn ev-vault/);
+  assert.match(INDEX_HTML, /live-event-btn ev-rush/);
+  assert.match(INDEX_HTML, /live-event-btn ev-team/);
+  assert.match(INDEX_HTML, /id="teamHeartNotifDot"/);
+
+  // 50-Stage 5200px spacing + walking avatar + HUD star pop + immediate post-blast gravity refill
+  assert.match(INDEX_HTML, /min-height:\s*5200px;/);
+  assert.match(INDEX_HTML, /pendingStageWalk/);
+  assert.match(INDEX_HTML, /triggerStageWalkDemo/);
+  assert.match(INDEX_HTML, /is-star-pop/);
+  assert.match(INDEX_HTML, /visited\.size > 0 && game\.stageRunId === runId/);
+});

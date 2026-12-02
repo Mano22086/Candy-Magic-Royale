@@ -1,0 +1,89 @@
+# Candy Magic Royale — True 3D Crystal UI, Animated Event Worlds & Gameplay Fixes Prompt (Google AI Studio)
+
+## ⚠️ STRICT DO-NOT-TOUCH RULES
+- **DO NOT TOUCH ANY 3D GAMEPLAY PIECES, 3D OBSTACLE MODELS, START/LOADING/WORLD MAP VIDEOS, AUDIO/SFX, OR FIREBASE AUTH.**
+- Apply ONLY the exact visual overhaul & 5 gameplay fixes below!
+
+---
+
+## 1. Crystal UI & Animated Event Halls Pack Link (GitHub)
+Load these assets non-blocking from the GitHub ZIP/folder link below (auto-convert `blob` URLs to raw/jsDelivr):
+- **Pack Link (`candy_magic_crystal_events_pack.zip`):** `[ضع رابط ملف candy_magic_crystal_events_pack.zip على GitHub هنا]`
+- *(Optional — if you also uploaded the 2 earlier AI videos: Lucky Wheel Hall MP4 + Win Streak Fire Hall MP4, pass their URLs too; otherwise `event_videos/hall_crystal_menus_loop.mp4` works behind ALL Crystal menus & events!)*
+
+### Included Real 3D PNG & Video Assets
+- **`crystal_ui/` (Real 3D PNGs — ZERO Flat Purple CSS Boxes Ever Again!):**
+  - `crystal_modal_card.png` (frosted ice-crystal modal card with golden crown)
+  - `crystal_title_ribbon.png` (curved crystal & gold title ribbon)
+  - `btn_3d_emerald.png` (chunky 3D emerald green button)
+  - `btn_3d_gold.png` (chunky 3D gleaming gold button)
+  - `btn_3d_crystal_blue.png` (chunky 3D icy crystal blue button)
+  - `crystal_row_bar.png` (frosted crystal inner row bar)
+  - `btn_3d_close_ruby.png` (3D ruby crystal `X` close button)
+  - `lucky_wheel_with_prizes.png` (8-slice 3D Lucky Wheel with ALL 8 prizes painted cleanly onto the slices!)
+- **`event_videos/` (Seamless Silent Looping MP4 Backgrounds):**
+  - `hall_crystal_menus_loop.mp4` (animated shimmering Crystal Palace Hall — plays behind Victory, Defeat, Shop, Settings, Profile, Quests, Lucky Wheel!)
+  - `hall_league_stadium_loop.mp4` (animated Royal Cup Stadium & 1-2-3 Podium with spotlights & confetti!)
+- **`event_halls/` (Instant WebP Posters):** `hall_wheel_poster.webp`, `hall_streak_poster.webp`, `hall_league_poster.webp`, `hall_crystal_menus_poster.webp`.
+
+---
+
+## 2. MANDATORY `<GameText>` Luxury Typography Component (NO Ugly Flat Web Text!)
+Create and use this reusable `<GameText>` component on **EVERY title, button label, score, and number** across the entire game (load Google Fonts `Lalezar` & `Alexandria:wght@800;900` in `index.html`, `dir="rtl"`):
+```tsx
+// Use variant="gold" for Grand Titles & Big Numbers, variant="white" for 3D Buttons, variant="navy" for text on bright crystal bars
+export const GameText = ({ children, variant = 'gold', className = '' }) => {
+  const styles = {
+    gold: {
+      fontFamily: "'Lalezar', 'Alexandria', sans-serif",
+      background: 'linear-gradient(180deg, #FFFFFF 0%, #FFF3B0 48%, #FFB703 100%)',
+      WebkitBackgroundClip: 'text',
+      WebkitTextFillColor: 'transparent',
+      filter: 'drop-shadow(0 2px 0 #1E1B4B) drop-shadow(0 4px 6px rgba(0,0,0,0.6))',
+    },
+    white: {
+      fontFamily: "'Alexandria', sans-serif",
+      fontWeight: 900,
+      color: '#FFFFFF',
+      WebkitTextStroke: '1.6px #1E1B4B',
+      paintOrder: 'stroke fill',
+      textShadow: '0 3px 0 #1E1B4B, 0 4px 8px rgba(0,0,0,0.45)',
+    },
+    navy: {
+      fontFamily: "'Alexandria', sans-serif",
+      fontWeight: 800,
+      color: '#1E1B4B',
+      textShadow: '0 1px 0 rgba(255,255,255,0.75)',
+    },
+  };
+  return <span style={styles[variant]} className={className}>{children}</span>;
+};
+```
+
+---
+
+## 3. BAN Flat Purple CSS Boxes — Use Real 3D Crystal PNGs + Animated Full-Screen Event Halls
+- **DELETE all old dark-purple CSS modal boxes (`bg-[#3b0764]`, yellow thin borders)!**
+- **Every General Modal (Victory, Defeat, Settings, Profile, Shop, Daily Rewards, Quests, Achievements)**:
+  - Render `event_videos/hall_crystal_menus_loop.mp4` (`autoPlay loop muted playsInline object-cover`) softly behind the modal so every screen feels alive!
+  - Use `crystal_ui/crystal_modal_card.png` as the card container, `crystal_ui/crystal_title_ribbon.png` at top center with `<GameText variant="gold">`, `crystal_ui/btn_3d_close_ruby.png` at top-left, `crystal_ui/crystal_row_bar.png` for inner rows, and `crystal_ui/btn_3d_emerald.png` / `btn_3d_gold.png` / `btn_3d_crystal_blue.png` as ALL action buttons with `<GameText variant="white">`!
+- **Full-Screen Immersive Event Worlds ("Feels Like Entering a Whole New Game!")**:
+  1. **عجلة الحظ الملكية**: Full-screen `hall_crystal_menus_loop.mp4` (or Lucky Wheel Hall video) background + `crystal_ui/lucky_wheel_with_prizes.png` (ALL 8 prizes clearly visible!) spinning smoothly with physics + `btn_3d_emerald.png` (`لف مجاناً`) & `btn_3d_gold.png` (`لفة إضافية (إعلان)`).
+  2. **الدوري الملكي**: Full-screen `event_videos/hall_league_stadium_loop.mp4` background with Top 3 player avatars & chests standing directly on the 3D `1`, `2`, `3` podium pedestals, and ranks 4+ rendered on `crystal_ui/crystal_row_bar.png`!
+  3. **سلسلة الانتصارات**: Full-screen Fire & Crystal Sanctuary backdrop (`hall_streak_poster.webp` or Fire Hall video) with glowing `crystal_ui/crystal_row_bar.png` tier cards & green 3D checkmarks!
+- **Animated Side Event Icons on the Living World Map**:
+  - **Lucky Wheel Side Icon**: Continuously rotates slowly (`animation: spin 10s linear infinite`) with a golden glow ring so it catches the player's eye like a mini-video!
+  - **Win Streak Icon**: Smooth flickering flame pulse (`scale` + `drop-shadow` pulse).
+  - **Gem Vault, Royal Cup, Color Rush, Team Shield**: Gentle floating bob + periodic glossy shimmer sweep!
+
+---
+
+## 4. CRITICAL GAMEPLAY & MAP FIXES
+1. **Fix Board Empty-Space Delay on Fish / Rocket / Bomb Blasts**:
+   - Currently, when a Fish, Striped Rocket, or Wrapped Bomb explodes, cleared tiles stay empty until the entire chain finishes!
+   - **Fix**: Run `applyGravityAndRefill()` **IMMEDIATELY after each blast wave** (`~120ms` after cells clear) so new 3D candies stream smoothly from the top while subsequent chain blasts or the Wrapped Bomb's 2nd blast fire — ZERO awkward empty holes!
+2. **Fix Star Progress Bar Not Filling on the Gameplay HUD**:
+   - Inside `hud_crystal_goals_panel.png`, bind the golden progress fill bar's width directly to `Math.min(100, (score / star3Score) * 100)%` with `transition: width 260ms ease-out`, glowing golden gradient (`#FEF08A → #FACC15 → #F59E0B`), and pop each star (`star1`, `star2`, `star3`) as the bar crosses its exact threshold!
+3. **50-Stage Straight Map Pedestal Spacing + Walking Avatar Animation**:
+   - Increase vertical spacing between the 50 stage pedestals (`min-height: 5200px` container or ~`100px` vertical gap between adjacent stage nodes at `left: 50%`) so stage buttons NEVER touch or overlap each other!
+   - **Walking Avatar After Winning**: When the player beats stage `N` and taps `المرحلة التالية`, return smoothly to the 50-stage map focused on stage `N`, animate the player's **framed avatar icon smoothly walking/hopping along the straight road from Stage `N` up to Stage `N+1` (`~900ms` with sparkles & footsteps/chime)**, highlight Stage `N+1` unlocking, and THEN open the **Pre-Level Popup** for Stage `N+1` automatically!
