@@ -7,7 +7,7 @@
   <meta name="description" content="Candy Magic Royale — 3D Match-Three Kingdom Game" />
   <meta property="og:title" content="Candy Magic Royale" />
   <meta property="og:description" content="Candy Magic Royale — 3D Match-Three Kingdom Game" />
-  <meta name="theme-color" content="#7B1D5C" />
+  <meta name="theme-color" content="#4c1d95" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CandyRoyale" />
@@ -10750,8 +10750,8 @@
         e.preventDefault();
         deferredInstallPrompt = e;
       });
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
       }
 
       document.addEventListener("visibilitychange", () => {
