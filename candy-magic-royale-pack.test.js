@@ -145,15 +145,25 @@ test('Start Screen, Loading Screen, Living World Map videos, music, icons, and 1
   assert.ok(manifestJson.icons.some((i) => i.src === './icon-192.png' && i.sizes === '192x192'));
   assert.ok(manifestJson.icons.some((i) => i.src === './icon-512.png' && i.sizes === '512x512'));
 
+  const storybookLogic = fs.readFileSync('js/candy/storybook-crystal-logic.js', 'utf8');
   assert.match(INDEX_HTML, /left:\s*18%;[\s\S]*?top:\s*65\.5%;[\s\S]*?width:\s*64%;[\s\S]*?height:\s*9\.2%/);
   assert.match(INDEX_HTML, /left:\s*26\.5%;[\s\S]*?top:\s*76\.5%;[\s\S]*?width:\s*21%;[\s\S]*?height:\s*12%/);
   assert.match(INDEX_HTML, /left:\s*52\.5%;[\s\S]*?top:\s*76\.5%;[\s\S]*?width:\s*21%;[\s\S]*?height:\s*12%/);
-  assert.match(INDEX_HTML, /مملكة البهجة[\s\S]*left:\s*83,\s*top:\s*75/);
-  assert.match(INDEX_HTML, /مملكة الآيس كريم[\s\S]*left:\s*44,\s*top:\s*61/);
-  assert.match(INDEX_HTML, /مملكة الفراولة[\s\S]*left:\s*83,\s*top:\s*43/);
-  assert.match(INDEX_HTML, /مملكة الشوكولاتة[\s\S]*left:\s*56,\s*top:\s*32/);
-  assert.match(INDEX_HTML, /مملكة الكراميل[\s\S]*left:\s*20,\s*top:\s*27/);
-  assert.match(INDEX_HTML, /backdrop-filter:\s*grayscale\(100%\)\s*brightness\(0\.82\)/);
+  assert.match(storybookLogic, /مملكة البهجة/);
+  assert.match(storybookLogic, /مملكة الآيس كريم/);
+  assert.match(storybookLogic, /مملكة الشوكولاتة/);
+  assert.match(storybookLogic, /مملكة الليمون والنعناع/);
+  assert.match(storybookLogic, /مملكة الكريستال/);
+  assert.match(storybookLogic, /مملكة الفراولة/);
+  assert.match(storybookLogic, /مملكة الكراميل/);
+  assert.match(storybookLogic, /مملكة المارشملو/);
+  assert.match(storybookLogic, /مملكة التوت الأزرق/);
+  assert.match(storybookLogic, /مملكة الفشار والحلوى/);
+  assert.match(INDEX_HTML, /book_spread_1\.webp/);
+  assert.match(INDEX_HTML, /cosmic_space_bg_loop\.mp4/);
+  assert.match(INDEX_HTML, /btn_arrow_left\.png/);
+  assert.match(INDEX_HTML, /btn_arrow_right\.png/);
+  assert.match(INDEX_HTML, /perspective\(1400px\)/);
   assert.match(INDEX_HTML, /@keyframes lockGoldenShake/);
   assert.match(INDEX_HTML, /@keyframes lockGoldenBurst/);
   assert.match(INDEX_HTML, /@keyframes goldenShockwaveRing/);
@@ -199,11 +209,11 @@ test('V2 upgrade assets (30 files), full-landmark masks, balanced economy, scori
     assert.ok(fs.existsSync(f), `Missing staged V2 asset: ${f}`);
   }
 
-  // Exact full-landmark grayscale mask coordinates for Realms 2..5
-  assert.match(INDEX_HTML, /left:\s*41,\s*top:\s*55,\s*width:\s*42,\s*height:\s*22/);
-  assert.match(INDEX_HTML, /left:\s*81,\s*top:\s*38,\s*width:\s*34,\s*height:\s*22/);
-  assert.match(INDEX_HTML, /left:\s*57,\s*top:\s*28,\s*width:\s*36,\s*height:\s*20/);
-  assert.match(INDEX_HTML, /left:\s*19,\s*top:\s*23,\s*width:\s*38,\s*height:\s*20/);
+  // Storybook 10-kingdom progression & 3D flip stage assertions
+  assert.match(INDEX_HTML, /btnStageBackToBook/);
+  assert.match(INDEX_HTML, /storybookChapterBar/);
+  assert.match(INDEX_HTML, /is-zooming-in/);
+  assert.match(INDEX_HTML, /pack_4_books_10_kingdoms\.zip/);
 
   // 30-min heart regen & 5h inactivity luxury notifications
   assert.match(INDEX_HTML, /HEART_REGEN_MS\s*=\s*30\s*\*\s*60\s*\*\s*1000/);

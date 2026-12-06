@@ -1,26 +1,38 @@
 {
-  "id": "/Candy-Magic-Royale/",
+  "id": "./",
   "name": "Candy Magic Royale",
   "short_name": "Candy Magic",
   "description": "Candy Magic Royale - Match 3 Puzzle Adventure",
-  "start_url": "/Candy-Magic-Royale/",
-  "scope": "/Candy-Magic-Royale/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#240046",
   "theme_color": "#4c1d95",
   "icons": [
     {
-      "src": "/Candy-Magic-Royale/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/Candy-Magic-Royale/icon-512.png",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

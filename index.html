@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CandyRoyale" />
-  <link rel="manifest" href="/Candy-Magic-Royale/manifest.json" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="./apple-touch-icon.png" />
@@ -19,6 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&family=Lalezar&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="./js/candy/storybook-crystal-logic.js"></script>
   <style>
     :root {
       --berry-deep: #4A0E38;
@@ -46,10 +47,11 @@
       height: 100%;
       min-height: 100dvh;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 20%, #83D8FF 0%, #FFB7E2 55%, #2B0A3D 100%);
+      background: #070b22;
       font-family: "Alexandria", system-ui, -apple-system, sans-serif;
       color: #FFF7E6;
       overscroll-behavior: none;
+      touch-action: manipulation;
     }
 
     button {
@@ -61,6 +63,7 @@
       color: inherit;
       font: inherit;
       outline: none;
+      touch-action: manipulation;
       transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.12s ease;
     }
 
@@ -84,25 +87,25 @@
       pointer-events: none !important;
     }
 
-    /* Mobile-first Full-Screen Viewport (Zero Dead Top/Bottom Gaps) */
+    /* 100% Full-Screen Mobile Viewport (Zero Top/Bottom Purple Cropping) */
     #appRoot {
-      position: relative;
-      width: 100%;
-      max-width: 500px;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      max-width: none;
       height: 100dvh;
-      margin: 0 auto;
+      margin: 0;
       overflow: hidden;
-      background: linear-gradient(180deg, #5EC8FF 0%, #FFB2E0 52%, #2B0A3D 100%);
-      box-shadow: 0 0 60px rgba(74, 14, 56, 0.42);
+      background: #070b22;
     }
 
     .screen {
       position: fixed;
       inset: 0;
-      width: 100%;
-      max-width: 500px;
+      width: 100vw;
+      max-width: none;
       height: 100dvh;
-      margin: 0 auto;
+      margin: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -116,41 +119,51 @@
       pointer-events: none;
     }
 
-    /* Locked 9:16 Video Shell (guarantees pixel-exact hitbox & realm alignment on all viewports) */
+    /* 100% Full-Screen Video Shell (Zero aspect-ratio lock or empty top/bottom bars) */
     .video-screen-shell {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 24%, #6CCBFF 0%, #C976D8 52%, #2B0A3D 100%);
+      background: #060a1e;
+      overflow: hidden;
     }
 
     .video-stage-9x16 {
-      position: relative;
-      width: min(100%, 500px, calc(100dvh * 9 / 16));
-      aspect-ratio: 9 / 16;
-      max-height: 100dvh;
-      margin: 0 auto;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      max-width: none;
+      height: 100dvh;
+      margin: 0;
       overflow: hidden;
-      background: #2b0a3d;
-      box-shadow: 0 12px 44px rgba(32, 6, 48, 0.55);
+      background: transparent;
+      isolation: isolate;
+      z-index: 0;
     }
 
-    /* Full-Screen Mobile Fit for World Map (zero empty top/bottom bars) */
     #worldMapScreen {
-      min-height: 100dvh;
-      width: 100%;
-      max-width: 500px;
-      margin: 0 auto;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      max-width: none;
+      height: 100dvh;
+      margin: 0;
       overflow: hidden;
     }
 
     #worldMapScreen .video-stage-9x16 {
-      width: 100%;
-      max-width: 500px;
-      min-height: 100dvh;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      max-width: none;
       height: 100dvh;
-      aspect-ratio: auto;
-      margin: 0 auto;
+      margin: 0;
       box-shadow: none;
+      background: transparent;
+      isolation: isolate;
     }
 
     .stage-bg-video {
@@ -161,6 +174,42 @@
       object-fit: cover;
       display: block;
       pointer-events: none;
+      z-index: -10;
+    }
+
+    /* Auto-Login & Cloud Session Wait Overlay */
+    .auth-loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 30%, rgba(30, 58, 138, 0.94) 0%, rgba(10, 16, 48, 0.98) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      direction: rtl;
+      text-align: center;
+    }
+
+    .auth-crystal-spinner {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 4px solid rgba(250, 204, 21, 0.25);
+      border-top-color: #fde047;
+      border-right-color: #38bdf8;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.55);
+      animation: crystalSpin 0.9s linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes crystalSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     .pointer-none {
@@ -301,14 +350,16 @@
 
     .living-hud-top {
       position: absolute;
-      top: 1.4%;
-      left: 2%;
-      right: 2%;
-      z-index: 25;
+      top: calc(8px + var(--safe-top));
+      left: 10px;
+      right: 10px;
+      max-width: 560px;
+      margin: 0 auto;
+      z-index: 28;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
+      gap: 6px;
       pointer-events: none;
     }
 
@@ -322,14 +373,14 @@
       align-items: center;
       flex: 1 1 auto;
       min-width: 0;
-      max-width: 46%;
-      height: 48px;
-      padding-left: 52px;
+      max-width: 44%;
+      height: 46px;
+      padding-left: 50px;
       padding-right: 10px;
       border-radius: 999px;
-      background: linear-gradient(180deg, #4b1578 0%, #240742 100%);
-      border: 2px solid #f7d26a;
-      box-shadow: 0 4px 12px rgba(26, 4, 42, 0.62), inset 0 1px 3px rgba(255, 240, 180, 0.35);
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.34) 0%, rgba(37, 99, 235, 0.9) 48%, rgba(23, 37, 84, 0.96) 100%);
+      border: 2px solid #FACC15;
+      box-shadow: 0 5px 14px rgba(8, 22, 64, 0.68), inset 0 1px 2px rgba(255, 255, 255, 0.65);
       text-align: right;
     }
 
@@ -348,19 +399,19 @@
       left: -4px;
       top: 50%;
       transform: translateY(-50%);
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       pointer-events: none;
     }
 
     .framed-avatar-box .fa-avatar {
-      width: 90%;
-      height: 90%;
+      width: 82%;
+      height: 82%;
       border-radius: 50%;
-      object-fit: contain;
+      object-fit: cover;
       position: relative;
       z-index: 0;
-      background: radial-gradient(circle, #5b1d8c 0%, #2b0a3d 100%);
+      background: radial-gradient(circle, #1d4ed8 0%, #0f172a 100%);
     }
 
     .framed-avatar-box .fa-frame {
@@ -371,7 +422,7 @@
       object-fit: contain;
       pointer-events: none;
       z-index: 10;
-      filter: drop-shadow(0 3px 6px rgba(24, 4, 38, 0.65));
+      filter: drop-shadow(0 3px 6px rgba(10, 20, 56, 0.72));
     }
 
     .living-profile-meta {
@@ -384,24 +435,24 @@
     }
 
     .living-player-name {
-      font-family: 'Changa', 'Cairo', sans-serif;
-      font-weight: 800;
+      font-family: 'Alexandria', sans-serif;
+      font-weight: 900;
       font-size: 11px;
-      line-height: 1.02;
+      line-height: 1.05;
       color: #ffffff;
-      text-shadow: 0 1.5px 0 #2b0a3d;
+      text-shadow: 0 1.5px 0 #1e1b4b;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .living-player-lv {
-      font-family: 'Changa', 'Cairo', sans-serif;
-      font-weight: 800;
-      font-size: 10.5px;
+      font-family: 'Alexandria', sans-serif;
+      font-weight: 900;
+      font-size: 10px;
       line-height: 1;
       color: #ffe37a;
-      text-shadow: 0 1.5px 0 #2b0a3d;
+      text-shadow: 0 1.5px 0 #1e1b4b;
       display: flex;
       align-items: center;
       gap: 3px;
@@ -411,10 +462,10 @@
       display: block;
       flex-shrink: 0;
       width: 100%;
-      height: 8px;
+      height: 7px;
       border-radius: 999px;
-      background: rgba(18, 4, 32, 0.84);
-      border: 1px solid #ffdb6c;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #facc15;
       overflow: hidden;
       margin-top: 1px;
     }
@@ -432,7 +483,7 @@
     .living-currencies {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -441,17 +492,32 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      height: 30px;
+      height: 32px;
       padding: 0 22px 0 24px;
       border-radius: 999px;
-      background: linear-gradient(180deg, #4b1578 0%, #240742 100%);
-      border: 1.8px solid #f7d26a;
-      box-shadow: 0 3px 8px rgba(24, 4, 38, 0.55);
-      min-width: 66px;
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.35) 0%, rgba(29, 78, 216, 0.92) 52%, rgba(23, 37, 84, 0.98) 100%);
+      border: 2px solid #FACC15;
+      box-shadow: 0 4px 10px rgba(8, 22, 64, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      min-width: 68px;
       justify-content: center;
+      will-change: transform;
+    }
+
+    .living-currency-pill .pill-tex-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      border-radius: 999px;
+      opacity: 0.92;
+      pointer-events: none;
+      z-index: 0;
     }
 
     .living-currency-pill .lc-icon {
+      position: relative;
+      z-index: 2;
       position: absolute;
       left: -4px;
       top: 50%;
@@ -459,43 +525,38 @@
       width: 26px;
       height: 26px;
       object-fit: contain;
-      filter: drop-shadow(0 2px 4px rgba(24, 4, 38, 0.6));
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.7));
       pointer-events: none;
     }
 
     .living-currency-pill .lc-val {
-      font-family: 'Changa', 'Cairo', sans-serif;
-      font-weight: 800;
-      font-size: 11.5px;
+      position: relative;
+      z-index: 2;
+      font-family: 'Alexandria', sans-serif;
+      font-weight: 900;
+      font-size: 11px;
       color: #ffffff;
-      text-shadow: 0 1.5px 0 #2b0a3d;
+      text-shadow: 0 1.5px 0 #1e1b4b;
       white-space: nowrap;
     }
 
     .living-currency-pill .lc-plus {
       position: absolute;
-      right: -2px;
+      right: -3px;
       top: 50%;
       transform: translateY(-50%);
       width: 21px;
       height: 21px;
       border-radius: 50%;
-      background: linear-gradient(180deg, #5ef556 0%, #19a816 100%);
-      border: 1.5px solid #fff7c2;
-      color: #ffffff;
-      font-weight: 900;
-      font-size: 14px;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 4px rgba(18, 42, 12, 0.55);
+      object-fit: contain;
+      z-index: 3;
       pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.65));
     }
 
     .living-settings-btn {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -506,15 +567,27 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
-      filter: drop-shadow(0 3px 6px rgba(24, 4, 38, 0.62));
+      filter: drop-shadow(0 3px 8px rgba(10, 20, 56, 0.72));
+    }
+
+    @media (max-width: 430px) {
+      .living-hud-top { left: 6px; right: 6px; gap: 4px; }
+      .living-profile-btn { height: 42px; padding-left: 44px; padding-right: 6px; max-width: 39%; }
+      .living-avatar-slot { width: 46px; height: 46px; }
+      .living-currencies { gap: 3px; }
+      .living-currency-pill { height: 28px; min-width: 54px; padding: 0 17px 0 20px; }
+      .living-currency-pill .lc-icon { width: 22px; height: 22px; left: -3px; }
+      .living-currency-pill .lc-val { font-size: 10px; }
+      .living-currency-pill .lc-plus { width: 17px; height: 17px; right: -2px; }
+      .living-settings-btn { width: 34px; height: 34px; }
     }
 
     .living-logo-wrap {
       position: absolute;
-      top: 8.4%;
+      top: calc(52px + var(--safe-top));
       left: 50%;
       transform: translateX(-50%);
-      width: 47%;
+      width: min(46%, 212px);
       z-index: 18;
       pointer-events: none;
     }
@@ -523,14 +596,292 @@
       width: 100%;
       height: auto;
       display: block;
-      filter: drop-shadow(0 5px 12px rgba(43, 10, 61, 0.65));
+      filter: drop-shadow(0 5px 12px rgba(10, 18, 52, 0.75));
     }
 
-    .living-realms-layer {
+    /* Cosmic Floating Golden Stardust Particles */
+    .world-stardust-layer {
       position: absolute;
       inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .stardust-speck {
+      position: absolute;
+      width: var(--sz, 6px);
+      height: var(--sz, 6px);
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #fde047 55%, transparent 100%);
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.9);
+      will-change: transform, opacity;
+      animation: stardustDrift var(--dur, 7s) linear infinite;
+      animation-delay: var(--del, 0s);
+    }
+
+    @keyframes stardustDrift {
+      0% { transform: translate3d(0, 24px, 0) scale(0.6); opacity: 0; }
+      20% { opacity: 0.9; }
+      80% { opacity: 0.75; }
+      100% { transform: translate3d(var(--dx, 14px), -95px, 0) scale(1.15); opacity: 0; }
+    }
+
+    /* 10-Kingdom Unified 3D Magic Storybook Stage */
+    .storybook-stage {
+      position: absolute;
+      left: 50%;
+      top: 53.5%;
+      transform: translate(-50%, -50%);
+      width: min(98vw, 600px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       z-index: 15;
       pointer-events: none;
+      perspective: 1400px;
+    }
+
+    .storybook-book-row {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      pointer-events: auto;
+    }
+
+    .storybook-arrow-btn {
+      position: relative;
+      z-index: 24;
+      width: 38px;
+      height: 46px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+
+    .storybook-arrow-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 10px rgba(10, 18, 52, 0.75));
+      pointer-events: none;
+    }
+
+    .storybook-book-card {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 96%;
+      max-width: 540px;
+      aspect-ratio: 16 / 11;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      animation: bookBobFloat 3.6s ease-in-out infinite;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    }
+
+    @keyframes bookBobFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .storybook-book-card.is-flipping-next {
+      animation: bookFlipNext 0.46s cubic-bezier(0.25, 0.85, 0.35, 1) both;
+    }
+
+    .storybook-book-card.is-flipping-prev {
+      animation: bookFlipPrev 0.46s cubic-bezier(0.25, 0.85, 0.35, 1) both;
+    }
+
+    @keyframes bookFlipNext {
+      0% { transform: perspective(1400px) rotateY(0deg) scale(1); filter: brightness(1); }
+      45% { transform: perspective(1400px) rotateY(-24deg) scale(0.95); filter: brightness(1.18); }
+      100% { transform: perspective(1400px) rotateY(0deg) scale(1); filter: brightness(1); }
+    }
+
+    @keyframes bookFlipPrev {
+      0% { transform: perspective(1400px) rotateY(0deg) scale(1); filter: brightness(1); }
+      45% { transform: perspective(1400px) rotateY(24deg) scale(0.95); filter: brightness(1.18); }
+      100% { transform: perspective(1400px) rotateY(0deg) scale(1); filter: brightness(1); }
+    }
+
+    .storybook-book-card.is-zooming-in {
+      animation: none;
+      transform: scale(1.32);
+      opacity: 0.15;
+    }
+
+    .storybook-spread-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 16px 30px rgba(6, 10, 32, 0.82));
+      pointer-events: none;
+      border-radius: 14px;
+    }
+
+    .storybook-flip-fx {
+      position: absolute;
+      inset: -6%;
+      width: 112%;
+      height: 112%;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    .storybook-flip-fx.is-active {
+      opacity: 1;
+    }
+
+    .storybook-spread-halves {
+      position: absolute;
+      inset: 4% 1% 5% 1%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      z-index: 12;
+      direction: ltr;
+    }
+
+    .storybook-page-hitbox {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 4px 2px 6px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 65%, rgba(255, 255, 255, 0.08) 0%, transparent 72%);
+      transition: transform 0.16s ease, filter 0.25s ease;
+    }
+
+    .storybook-page-hitbox.is-locked {
+      filter: grayscale(0.75) brightness(0.76);
+    }
+
+    .storybook-page-badge {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 4px 8px 5px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(30, 64, 175, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 1.8px solid #FACC15;
+      box-shadow: 0 6px 14px rgba(8, 12, 34, 0.72);
+      max-width: 100%;
+    }
+
+    .storybook-page-badge .kb-name {
+      font-family: 'Alexandria', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.58rem, 2.45vw, 0.75rem);
+      color: #ffffff;
+      text-shadow: 0 1.5px 0 #0f172a;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .storybook-page-badge .kb-sub {
+      font-family: 'Alexandria', sans-serif;
+      font-weight: 800;
+      font-size: 0.6rem;
+      color: #fde047;
+      direction: ltr;
+    }
+
+    .storybook-chapter-title {
+      margin-top: 4px;
+      padding: 3px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1.5px solid rgba(250, 204, 21, 0.72);
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #fef08a;
+      text-shadow: 0 1.5px 0 #0f172a;
+      pointer-events: none;
+    }
+
+    /* Bottom 10-Kingdom Chapter Quick-Selector Bar */
+    .storybook-chapter-bar {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      max-width: 96vw;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(30, 58, 138, 0.85) 0%, rgba(15, 23, 42, 0.94) 100%);
+      border: 2px solid rgba(250, 204, 21, 0.78);
+      box-shadow: 0 6px 16px rgba(8, 12, 34, 0.65);
+      pointer-events: auto;
+      direction: ltr;
+    }
+
+    .chapter-pill-btn {
+      min-width: 26px;
+      height: 26px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.55);
+      font-family: 'Alexandria', sans-serif;
+      font-weight: 900;
+      font-size: 0.68rem;
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chapter-pill-btn.is-unlocked {
+      background: linear-gradient(180deg, #38bdf8 0%, #1d4ed8 100%);
+      border-color: #fde047;
+      color: #ffffff;
+    }
+
+    .chapter-pill-btn.is-active {
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      border-color: #ffffff;
+      color: #1e1b4b;
+      transform: scale(1.12);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+    }
+
+    .stage-back-book-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px 4px 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.28) 0%, rgba(30, 64, 175, 0.92) 50%, rgba(23, 37, 84, 0.98) 100%);
+      border: 2px solid #FACC15;
+      box-shadow: 0 4px 10px rgba(10, 18, 52, 0.6);
+      font-family: 'Alexandria', sans-serif;
+      font-weight: 900;
+      font-size: 0.72rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .stage-back-book-btn img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
     }
 
     .living-realm-hotspot {
@@ -737,9 +1088,9 @@
     /* Bottom-Left Infinity Wood Sign */
     .living-wood-sign {
       position: absolute;
-      left: 1%;
-      bottom: 13%;
-      width: 30.8%;
+      left: 10px;
+      bottom: calc(78px + var(--safe-bottom));
+      width: min(28vw, 136px);
       z-index: 20;
       pointer-events: none;
     }
@@ -748,7 +1099,7 @@
       width: 100%;
       height: auto;
       display: block;
-      filter: drop-shadow(0 5px 10px rgba(32, 10, 4, 0.55));
+      filter: drop-shadow(0 5px 10px rgba(10, 14, 32, 0.65));
     }
 
     .living-wood-caption {
@@ -758,9 +1109,9 @@
       right: 8%;
       transform: rotate(-4.2deg);
       text-align: center;
-      font-family: 'Changa', 'Cairo', sans-serif;
+      font-family: 'Alexandria', sans-serif;
       font-weight: 800;
-      font-size: 8.8px;
+      font-size: 8.4px;
       line-height: 1.1;
       color: #fff3b8;
       -webkit-text-stroke: 1px #3b1704;
@@ -768,19 +1119,20 @@
       text-shadow: 0 2px 0 #3b1704, 0 3px 5px rgba(0, 0, 0, 0.45);
     }
 
-    /* Bottom-Center Green Play Button */
+    /* Bottom-Center Winged Pink Play Button */
     .living-play-btn {
       position: absolute;
       left: 50%;
-      bottom: 10.2%;
+      bottom: calc(74px + var(--safe-bottom));
       transform: translateX(-50%);
-      width: 43%;
+      width: min(44vw, 206px);
       aspect-ratio: 354 / 133;
       z-index: 24;
       display: flex;
       align-items: center;
       justify-content: center;
       transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
     .living-play-btn:active {
@@ -793,30 +1145,31 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
-      filter: drop-shadow(0 6px 12px rgba(18, 48, 8, 0.58));
+      filter: drop-shadow(0 6px 14px rgba(10, 16, 48, 0.68));
       pointer-events: none;
     }
 
     .living-play-label {
       position: relative;
       z-index: 2;
-      margin-left: 26%;
-      font-size: 18px;
+      font-size: 16.5px;
       letter-spacing: 0.01em;
       white-space: nowrap;
       pointer-events: none;
     }
 
-    /* Bottom 4 Navigation Buttons */
+    /* Bottom 4 100% Crystal-Blue Gold-Framed Navigation Buttons */
     .living-bottom-nav {
       position: absolute;
-      left: 2%;
-      right: 2%;
-      bottom: 1.4%;
+      left: 10px;
+      right: 10px;
+      max-width: 560px;
+      margin: 0 auto;
+      bottom: calc(8px + var(--safe-bottom));
       z-index: 25;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      gap: 6px;
       direction: ltr;
     }
 
@@ -836,19 +1189,19 @@
       width: 100%;
       height: 100%;
       object-fit: fill;
-      filter: drop-shadow(0 4px 8px rgba(32, 6, 48, 0.6));
+      filter: drop-shadow(0 4px 10px rgba(8, 18, 52, 0.68));
       pointer-events: none;
     }
 
     .living-nav-pill .pill-icon {
       position: relative;
       z-index: 2;
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       object-fit: contain;
       margin-top: -10px;
       margin-bottom: 1px;
-      filter: drop-shadow(0 3px 5px rgba(24, 4, 38, 0.65));
+      filter: drop-shadow(0 3px 5px rgba(10, 18, 48, 0.72));
       pointer-events: none;
     }
 
@@ -856,7 +1209,7 @@
       position: relative;
       z-index: 2;
       font-size: 10.5px;
-      -webkit-text-stroke: 1.2px #2b0a3d;
+      -webkit-text-stroke: 1.2px #1e1b4b;
       white-space: nowrap;
       pointer-events: none;
     }
@@ -874,31 +1227,42 @@
       pointer-events: none;
     }
 
-    /* Live Events Compact Vertical Side Dock on World Map (6 Animated Crystal Badges) */
+    /* Live Events Sleek Top Horizontal Strip on World Map (Zero Book Overlap) */
     .living-events-dock {
       position: absolute;
-      left: 2.2%;
-      top: 34.5%;
+      left: 50%;
+      top: calc(148px + var(--safe-top));
+      transform: translateX(-50%);
+      width: min(96vw, 440px);
       z-index: 23;
       display: flex;
-      flex-direction: column;
-      gap: 9px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       pointer-events: auto;
     }
 
     .live-event-btn {
       position: relative;
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 24%, rgba(224, 247, 255, 0.92) 0%, rgba(56, 189, 248, 0.72) 38%, rgba(29, 78, 216, 0.92) 78%, rgba(30, 27, 75, 0.96) 100%);
-      border: 2.5px solid #FACC15;
+      border: 2.2px solid #FACC15;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 14px rgba(250, 204, 21, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.7);
       display: flex;
       align-items: center;
       justify-content: center;
       will-change: transform;
       overflow: visible;
+    }
+
+    @media (max-width: 430px) {
+      .living-events-dock { gap: 7px; top: calc(136px + var(--safe-top)); }
+      .live-event-btn { width: 40px; height: 40px; }
+      .live-event-btn img { width: 28px; height: 28px; }
+      .live-event-btn.ev-wheel img { width: 32px; height: 32px; }
     }
 
     .live-event-btn .ev-clip {
@@ -914,8 +1278,8 @@
     }
 
     .live-event-btn img {
-      width: 34px;
-      height: 34px;
+      width: 31px;
+      height: 31px;
       object-fit: contain;
       filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.7));
       pointer-events: none;
@@ -1897,12 +2261,23 @@
       animation: boardShake 0.28s ease-in-out;
     }
 
+    .board-stage-wrap.is-micro-shaking {
+      animation: microBoardShake 120ms ease-in-out;
+    }
+
     @keyframes boardShake {
       0%, 100% { transform: translate3d(0, 0, 0); }
       20% { transform: translate3d(-5px, 3px, 0); }
       40% { transform: translate3d(5px, -3px, 0); }
       60% { transform: translate3d(-4px, -2px, 0); }
       80% { transform: translate3d(3px, 2px, 0); }
+    }
+
+    @keyframes microBoardShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      25% { transform: translate3d(-2px, 2px, 0); }
+      50% { transform: translate3d(2px, -2px, 0); }
+      75% { transform: translate3d(-2px, -1px, 0); }
     }
 
     /* Royal Victory Finale & Auto-Shuffle Banners */
@@ -1956,11 +2331,21 @@
     }
 
     .callout-pop {
-      height: 52px;
+      height: 46px;
       width: auto;
       max-width: 82%;
       object-fit: contain;
       filter: drop-shadow(0 8px 18px rgba(48, 8, 36, 0.72));
+      animation: calloutPopAnim 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .callout-ar-pill {
+      margin-top: -6px;
+      padding: 2px 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(30, 64, 175, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1.8px solid #FACC15;
+      font-size: 0.78rem;
       animation: calloutPopAnim 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
@@ -1969,6 +2354,28 @@
       22% { transform: scale(1.12) translate3d(0, 0, 0); opacity: 1; }
       72% { transform: scale(1) translate3d(0, -8px, 0); opacity: 1; }
       100% { transform: scale(0.9) translate3d(0, -24px, 0); opacity: 0; }
+    }
+
+    /* Curved Flying HUD Coin/Gem Reward Particles & Spring Pop */
+    .hud-fly-particle {
+      position: fixed;
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      z-index: 140;
+      pointer-events: none;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 4px 10px rgba(250, 204, 21, 0.85));
+    }
+
+    .is-hud-pop {
+      animation: hudSpringPop 0.34s cubic-bezier(0.22, 1.65, 0.36, 1);
+    }
+
+    @keyframes hudSpringPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22); }
+      100% { transform: scale(1); }
     }
 
     .portal-banner-float {
@@ -2160,9 +2567,9 @@
     }
 
     .modal-shell.has-king {
-      margin-top: 70px;
-      padding-top: 70px;
-      max-height: 75dvh;
+      margin-top: 56px;
+      padding-top: 58px;
+      max-height: 82dvh;
     }
 
     .modal-king-glow {
@@ -2249,12 +2656,12 @@
       z-index: 4;
       width: 100%;
       overflow-y: auto;
-      max-height: min(60dvh, 492px);
+      max-height: min(65dvh, 520px);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
-      padding: 6px 6px 10px;
+      gap: 8px;
+      padding: 4px 6px 8px;
       direction: rtl;
     }
 
@@ -2633,16 +3040,18 @@
     }
 
     .shop-v2-card {
-      padding: 10px 8px;
+      position: relative;
+      padding: 12px 8px 10px;
       border-radius: 16px;
-      background: linear-gradient(165deg, rgba(164, 232, 255, 0.14) 0%, rgba(96, 28, 152, 0.88) 45%, rgba(44, 10, 74, 0.96) 100%);
-      border: 2px solid rgba(250, 204, 21, 0.72);
+      background: linear-gradient(165deg, rgba(164, 232, 255, 0.24) 0%, rgba(30, 64, 175, 0.88) 45%, rgba(15, 23, 42, 0.96) 100%);
+      border: 2px solid rgba(250, 204, 21, 0.78);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
       text-align: center;
+      box-shadow: 0 6px 14px rgba(8, 14, 38, 0.55);
     }
 
     .shop-v2-card.is-full {
@@ -2651,6 +3060,57 @@
       justify-content: space-between;
       text-align: right;
       padding: 10px 12px;
+    }
+
+    .shop-badge-sale,
+    .shop-badge-freead {
+      position: absolute;
+      top: -8px;
+      left: 6px;
+      width: 44px;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 4;
+      filter: drop-shadow(0 3px 6px rgba(10, 14, 38, 0.6));
+    }
+
+    .banner-outcome-wrap {
+      position: relative;
+      width: min(74%, 224px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: -4px;
+    }
+
+    .banner-outcome-img {
+      width: 100%;
+      max-height: 76px;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 14px rgba(10, 16, 48, 0.65));
+      display: block;
+    }
+
+    .banner-outcome-label {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.02rem;
+      color: #ffffff;
+      -webkit-text-stroke: 2px #1e1b4b;
+      text-shadow: 0 2px 0 #1e1b4b, 0 3px 8px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .toggle-img-switch {
+      width: 62px;
+      height: 30px;
+      object-fit: contain;
+      pointer-events: none;
     }
 
     .shop-v2-art {
@@ -3038,6 +3498,8 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
       getAuth,
+      setPersistence,
+      browserLocalPersistence,
       GoogleAuthProvider,
       FacebookAuthProvider,
       signInAnonymously,
@@ -3078,10 +3540,23 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
     // Use long-polling so Cloud Firestore connects cleanly inside sandboxed iframes & proxies without WebChannel offline errors
     const db = initializeFirestore(app, {
       experimentalForceLongPolling: true,
       useFetchStreams: false,
+    });
+    let resolveAuthInit = null;
+    const authInitPromise = new Promise((res) => {
+      resolveAuthInit = res;
+      setTimeout(() => res(auth.currentUser || null), 1600);
+    });
+    onAuthStateChanged(auth, (u) => {
+      if (resolveAuthInit) {
+        const fn = resolveAuthInit;
+        resolveAuthInit = null;
+        fn(u || null);
+      }
     });
     const googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({ prompt: "select_account" });
@@ -3186,6 +3661,7 @@
         };
       },
       consumeRedirectResult: () => redirectPromise,
+      waitForAuthInit: () => authInitPromise,
       subscribeAuth: (cb) => onAuthStateChanged(auth, cb),
       signInGuest: async () => {
         if (auth.currentUser) return { user: auth.currentUser, redirected: false };
@@ -3300,13 +3776,19 @@
 <body data-state="login">
   <audio id="mapMusicAudio" src="./assets/map/map_music.mp3" loop preload="auto"></audio>
   <div id="appRoot">
+    <!-- Auto-Login Wait Screen -->
+    <div id="authLoadingOverlay" class="auth-loading-overlay hidden" role="status" aria-live="polite">
+      <img data-mega-pack="candy_magic_royale_logo.png" src="./assets/map/ui/logo_candy_magic_royale.png" style="width:min(64vw,260px);height:auto;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.65));" alt="Candy Magic Royale" />
+      <div class="auth-crystal-spinner" aria-hidden="true"></div>
+      <div class="ar-game-text" style="font-size:1.12rem;color:#fef08a;">جاري تسجيل الدخول... يرجى الانتظار</div>
+    </div>
 
     <!-- 1. VIDEO START / LOGIN SCREEN (Transparent Hitboxes Over Video Buttons) -->
     <section id="loginScreen" class="screen video-screen-shell" aria-label="Start Screen">
       <div class="video-stage-9x16">
         <video
           id="startScreenVideo"
-          class="stage-bg-video pointer-none"
+          class="stage-bg-video pointer-none -z-10"
           src="./assets/map/start_screen.mp4"
           poster="./assets/map/start_screen_poster.webp"
           autoplay
@@ -3325,7 +3807,7 @@
       <div class="video-stage-9x16">
         <video
           id="loadingScreenVideo"
-          class="stage-bg-video pointer-none"
+          class="stage-bg-video pointer-none -z-10"
           src="./assets/map/loading_screen.mp4"
           poster="./assets/map/loading_screen_poster.webp"
           playsinline
@@ -3337,7 +3819,11 @@
     <!-- 3. 50-STAGE STRAIGHT 4K PATH SCREEN -->
     <section id="stageMapScreen" class="screen hidden" aria-label="خريطة المراحل">
       <header class="stage-v2-top-bar" id="stageTopBar"></header>
-      <div class="map-realm-header-pill">
+      <button id="btnStageBackToBook" type="button" class="stage-back-book-btn" style="position:absolute;top:calc(62px + var(--safe-top));left:10px;z-index:26;" aria-label="العودة للكتاب">
+        <img data-mega-pack="btn_back_purple.png" src="./assets/crystal/crystal_ui/btn_3d_crystal_blue.png" alt="" />
+        <span>العودة للكتاب</span>
+      </button>
+      <div class="map-realm-header-pill" style="top:calc(102px + var(--safe-top));">
         <div class="ribbon-content" dir="rtl">
           <span id="stageMapRealmName" class="ar-game-text" style="font-size:0.95rem;">مملكة البهجة</span>
           <span id="stageMapRealmDigits" class="ar-game-text" style="font-size:0.82rem;color:#FFE98A;direction:ltr;">1 - 50</span>
@@ -3353,12 +3839,13 @@
       <nav class="stage-v2-bottom-bar" id="stageBottomBar" aria-label="شريط التنقل"></nav>
     </section>
 
-    <!-- 4. LIVING WORLD MAP SCREEN (Silent Looping Video + 3D PNG HUD + 5 Realms + Live Events Dock) -->
+    <!-- 4. 10-KINGDOM UNIFIED 3D MAGIC STORYBOOK WORLD MAP SCREEN -->
     <section id="worldMapScreen" class="screen video-screen-shell hidden" aria-label="Living World Map">
       <div class="video-stage-9x16" id="livingMapStage">
         <video
           id="worldMapVideo"
-          class="stage-bg-video pointer-none"
+          class="stage-bg-video pointer-none -z-10"
+          data-book-pack="cosmic_space_bg_loop.mp4"
           src="./assets/map/map_living.mp4"
           poster="./assets/map/map_clean.webp"
           autoplay
@@ -3367,13 +3854,14 @@
           playsinline
           preload="auto"
         ></video>
+        <div id="worldStardustLayer" class="world-stardust-layer" aria-hidden="true"></div>
 
-        <!-- Top 3D PNG HUD Bar -->
+        <!-- Top 100% Crystal-Gold HUD Bar -->
         <header class="living-hud-top" id="livingTopBar">
           <button id="livingProfileBtn" type="button" class="living-profile-btn" aria-label="ملف اللاعب">
             <span class="living-avatar-slot framed-avatar-box">
-              <img id="livingAvatarImg" class="fa-avatar" data-final-pack="avatars/avatar_1_prince.png" src="./assets/final/avatars/avatar_1_prince.png" alt="Avatar" />
-              <img id="livingFrameImg" class="fa-frame" data-final-pack="frames/frame_1_joy.png" src="./assets/final/frames/frame_1_joy.png" alt="" />
+              <img id="livingAvatarImg" class="fa-avatar" data-mega-pack="avatar_prince.png" src="./assets/final/avatars/avatar_1_prince.png" alt="Avatar" />
+              <img id="livingFrameImg" class="fa-frame" data-mega-pack="frame_royal_gold.png" src="./assets/final/frames/frame_1_joy.png" alt="" />
             </span>
             <span class="living-profile-meta">
               <span id="livingPlayerName" class="living-player-name">البطل الملكي</span>
@@ -3383,33 +3871,41 @@
           </button>
 
           <div class="living-currencies">
+            <button id="livingHeartsBtn" type="button" class="living-currency-pill" aria-label="القلوب">
+              <img class="pill-tex-bg" data-mega-pack="pill_pink_gem.png" src="./assets/crystal/crystal_ui/crystal_row_bar.png" alt="" />
+              <img class="lc-icon" data-mega-pack="icon_heart_gem.png" src="./assets/v2/ui/icon_heart.png" alt="" />
+              <span id="livingHeartsVal" class="lc-val">5</span>
+              <img class="lc-plus" data-mega-pack="btn_plus_green.png" src="./assets/crystal/crystal_ui/btn_3d_emerald.png" alt="" />
+            </button>
             <button id="livingCoinsBtn" type="button" class="living-currency-pill" aria-label="العملات الذهبية">
-              <img class="lc-icon" data-ui-pack="ui/icon_coin.png" src="./assets/map/ui/icon_coin.png" alt="" />
+              <img class="pill-tex-bg" data-mega-pack="pill_ivory_crystal.png" src="./assets/crystal/crystal_ui/crystal_row_bar.png" alt="" />
+              <img class="lc-icon" data-mega-pack="icon_coin_gold.png" src="./assets/map/ui/icon_coin.png" alt="" />
               <span id="livingCoinsVal" class="lc-val">500</span>
-              <span class="lc-plus" aria-hidden="true">+</span>
+              <img class="lc-plus" data-mega-pack="btn_plus_green.png" src="./assets/crystal/crystal_ui/btn_3d_emerald.png" alt="" />
             </button>
             <button id="livingGemsBtn" type="button" class="living-currency-pill" aria-label="الجواهر">
-              <img class="lc-icon" data-ui-pack="ui/icon_gem.png" src="./assets/map/ui/icon_gem.png" alt="" />
+              <img class="pill-tex-bg" data-mega-pack="pill_sapphire_gem.png" src="./assets/crystal/crystal_ui/crystal_row_bar.png" alt="" />
+              <img class="lc-icon" data-mega-pack="gem_single.png" src="./assets/map/ui/icon_gem.png" alt="" />
               <span id="livingGemsVal" class="lc-val">25</span>
-              <span class="lc-plus" aria-hidden="true">+</span>
+              <img class="lc-plus" data-mega-pack="btn_plus_green.png" src="./assets/crystal/crystal_ui/btn_3d_emerald.png" alt="" />
             </button>
           </div>
 
           <button id="livingSettingsBtn" type="button" class="living-settings-btn" aria-label="الإعدادات">
-            <img data-ui-pack="ui/icon_settings.png" src="./assets/map/ui/icon_settings.png" alt="الإعدادات" />
+            <img data-final-pack="hud_crystal/hud_crystal_settings_btn.png" src="./assets/final/hud_crystal/hud_crystal_settings_btn.png" alt="الإعدادات" />
           </button>
         </header>
 
         <!-- Top Center Game Logo -->
         <div class="living-logo-wrap">
-          <img data-ui-pack="ui/logo_candy_magic_royale.png" src="./assets/map/ui/logo_candy_magic_royale.png" alt="Candy Magic Royale" />
+          <img data-mega-pack="candy_magic_royale_logo.png" src="./assets/map/ui/logo_candy_magic_royale.png" alt="Candy Magic Royale" />
         </div>
 
-        <!-- Animated Side Dock for 6 Live Events (120 FPS GPU Animations) -->
+        <!-- Animated Side Dock for 6 Live Events (60 FPS GPU Animations) -->
         <aside class="living-events-dock" id="livingEventsDock" aria-label="الفعاليات الحية">
           <button id="btnEventStreak" type="button" class="live-event-btn ev-streak" aria-label="سلسلة الانتصارات">
             <span class="ev-clip">
-              <img data-final-pack="events/streak_flame_badge.png" src="./assets/final/events/streak_flame_badge.png" alt="" />
+              <img data-mega-pack="event_win_streak_cup.png" src="./assets/final/events/streak_flame_badge.png" alt="" />
             </span>
             <span class="live-event-lbl">سلسلة</span>
           </button>
@@ -3427,7 +3923,7 @@
           </button>
           <button id="btnEventVault" type="button" class="live-event-btn ev-vault" aria-label="حصالة الجواهر">
             <span class="ev-clip">
-              <img data-final-pack="events/gem_vault_crown.png" src="./assets/final/events/gem_vault_crown.png" alt="" />
+              <img data-mega-pack="event_gem_vault.png" src="./assets/final/events/gem_vault_crown.png" alt="" />
             </span>
             <span class="live-event-lbl">الحصالة</span>
           </button>
@@ -3439,15 +3935,34 @@
           </button>
           <button id="btnEventTeam" type="button" class="live-event-btn ev-team" aria-label="فريق الأبطال">
             <span class="ev-clip">
-              <img data-final-pack="events/team_shield.png" src="./assets/final/events/team_shield.png" alt="" />
+              <img data-mega-pack="event_teams_shield.png" src="./assets/final/events/team_shield.png" alt="" />
             </span>
             <span id="teamHeartNotifDot" class="live-event-dot" aria-hidden="true"></span>
             <span class="live-event-lbl">الفريق</span>
           </button>
         </aside>
 
-        <!-- 5 Realms Progression Layer -->
-        <div id="livingRealmsLayer" class="living-realms-layer"></div>
+        <!-- 10-Kingdom Unified 3D Magic Storybook Centerpiece -->
+        <main id="storybookStage" class="storybook-stage" aria-label="كتاب الممالك العشر السحري">
+          <div class="storybook-book-row">
+            <button id="btnBookPrev" type="button" class="storybook-arrow-btn" aria-label="الصفحة السابقة">
+              <img data-mega-pack="btn_arrow_left.png" src="./assets/crystal/crystal_ui/btn_3d_crystal_blue.png" alt="السابق" />
+            </button>
+            <div id="storybookBookCard" class="storybook-book-card">
+              <img id="storybookSpreadImg" class="storybook-spread-img" data-book-pack="book_spread_1.webp" src="./assets/map/map_clean.webp" alt="كتاب الممالك السحري" />
+              <img id="storybookFlipFx" class="storybook-flip-fx" alt="" aria-hidden="true" />
+              <div id="storybookSpreadHalves" class="storybook-spread-halves"></div>
+            </div>
+            <button id="btnBookNext" type="button" class="storybook-arrow-btn" aria-label="الصفحة التالية">
+              <img data-mega-pack="btn_arrow_right.png" src="./assets/crystal/crystal_ui/btn_3d_crystal_blue.png" alt="التالي" />
+            </button>
+          </div>
+          <div id="storybookChapterTitle" class="storybook-chapter-title" dir="rtl">الفصل الأول: بهجة البداية والآيس كريم</div>
+          <div id="storybookChapterBar" class="storybook-chapter-bar" role="tablist" aria-label="فصول الممالك العشر"></div>
+        </main>
+
+        <!-- Backwards-compatible Realm Container -->
+        <div id="livingRealmsLayer" class="living-realms-layer hidden"></div>
 
         <!-- Bottom-Left Wooden Infinity Sign -->
         <div class="living-wood-sign" dir="rtl" aria-label="عوالم لا نهائية ومغامرة مستمرة">
@@ -3455,32 +3970,32 @@
           <div class="living-wood-caption">عوالم لا نهائية<br />ومغامرة مستمرة!</div>
         </div>
 
-        <!-- Bottom-Center Green Play Button -->
+        <!-- Bottom-Center Winged Crystal Play Button -->
         <button id="livingPlayBtn" type="button" class="living-play-btn" dir="rtl" aria-label="ابدأ اللعب">
-          <img data-ui-pack="ui/btn_play_green.png" src="./assets/map/ui/btn_play_green.png" alt="" />
+          <img data-mega-pack="btn_play_winged_pink.png" src="./assets/map/ui/btn_play_green.png" alt="" />
           <span class="ar-game-text living-play-label">ابدأ اللعب</span>
         </button>
 
-        <!-- Bottom 4 3D Purple Pill Navigation Buttons -->
+        <!-- Bottom 4 100% Crystal-Blue Gold-Framed Navigation Buttons -->
         <nav class="living-bottom-nav" id="livingBottomNav" aria-label="قائمة الخريطة">
           <button id="livingNavAchievements" type="button" class="living-nav-pill" aria-label="الإنجازات">
-            <img class="pill-frame" data-ui-pack="ui/btn_purple_pill.png" src="./assets/map/ui/btn_purple_pill.png" alt="" />
-            <img class="pill-icon" data-ui-pack="ui/icon_trophy.png" src="./assets/map/ui/icon_trophy.png" alt="" />
+            <img class="pill-frame" data-crystal-pack="crystal_ui/btn_3d_crystal_blue.png" src="./assets/crystal/crystal_ui/btn_3d_crystal_blue.png" alt="" />
+            <img class="pill-icon" data-mega-pack="icon_trophy_gold.png" src="./assets/map/ui/icon_trophy.png" alt="" />
             <span class="ar-game-text pill-label" dir="rtl">الإنجازات</span>
           </button>
           <button id="livingNavMissions" type="button" class="living-nav-pill" aria-label="المهام اليومية">
-            <img class="pill-frame" data-ui-pack="ui/btn_purple_pill.png" src="./assets/map/ui/btn_purple_pill.png" alt="" />
-            <img class="pill-icon" data-ui-pack="ui/icon_gift.png" src="./assets/map/ui/icon_gift.png" alt="" />
+            <img class="pill-frame" data-crystal-pack="crystal_ui/btn_3d_crystal_blue.png" src="./assets/crystal/crystal_ui/btn_3d_crystal_blue.png" alt="" />
+            <img class="pill-icon" data-mega-pack="icon_quest_scroll.png" src="./assets/map/ui/icon_gift.png" alt="" />
             <span class="ar-game-text pill-label" dir="rtl">المهام اليومية</span>
           </button>
           <button id="livingNavRewards" type="button" class="living-nav-pill" aria-label="المكافآت">
-            <img class="pill-frame" data-ui-pack="ui/btn_purple_pill.png" src="./assets/map/ui/btn_purple_pill.png" alt="" />
-            <img class="pill-icon" data-ui-pack="ui/icon_calendar.png" src="./assets/map/ui/icon_calendar.png" alt="" />
+            <img class="pill-frame" data-crystal-pack="crystal_ui/btn_3d_crystal_blue.png" src="./assets/crystal/crystal_ui/btn_3d_crystal_blue.png" alt="" />
+            <img class="pill-icon" data-mega-pack="icon_daily_gift.png" src="./assets/map/ui/icon_calendar.png" alt="" />
             <span class="ar-game-text pill-label" dir="rtl">المكافآت</span>
           </button>
           <button id="livingNavShop" type="button" class="living-nav-pill" aria-label="المتجر">
-            <img class="pill-frame" data-ui-pack="ui/btn_purple_pill.png" src="./assets/map/ui/btn_purple_pill.png" alt="" />
-            <img class="pill-icon" data-ui-pack="ui/icon_chest.png" src="./assets/map/ui/icon_chest.png" alt="" />
+            <img class="pill-frame" data-crystal-pack="crystal_ui/btn_3d_crystal_blue.png" src="./assets/crystal/crystal_ui/btn_3d_crystal_blue.png" alt="" />
+            <img class="pill-icon" data-mega-pack="icon_shop_stall.png" src="./assets/map/ui/icon_chest.png" alt="" />
             <span class="ar-game-text pill-label" dir="rtl">المتجر</span>
           </button>
         </nav>
@@ -3626,51 +4141,110 @@
         "./candy_magic_crystal_events_pack.zip",
         "https://raw.githubusercontent.com/Mano22086/Candy-Magic-Royale/main/candy_magic_crystal_events_pack%20(3).zip",
       ];
-      const LIVING_REALMS = [
+      const STORYBOOK_PACK_URLS = [
+        "./pack_4_books_10_kingdoms.zip",
+        "https://raw.githubusercontent.com/Mano22086/Candy-Magic-Royale/main/pack_4_books_10_kingdoms.zip",
+      ];
+      const MEGAPACK_URLS = [
+        "./candy_magic_crystal_gold_ui_megapack.zip",
+        "https://raw.githubusercontent.com/Mano22086/Candy-Magic-Royale/main/candy_magic_crystal_gold_ui_megapack.zip",
+      ];
+      const AR_CANDY_AUDIO_URLS = [
+        encodeURI("./اصوات كاندي.zip"),
+        "https://raw.githubusercontent.com/Mano22086/Candy-Magic-Royale/main/" + encodeURIComponent("اصوات كاندي.zip"),
+      ];
+
+      const REALM_VISUAL_TEMPLATES = [
         {
-          index: 1, nameAr: "مملكة البهجة", rangeLabel: "(1 - 50)", unlockStage: 1, left: 83, top: 75,
-          mask: null,
           stageMap: "stage_maps/stage_map_1_joy.webp",
           straightMap4k: "maps_4k/straight_map_1_joy_4k.webp",
           boardBg: "board_bgs/board_bg_1_joy.webp",
         },
         {
-          index: 2, nameAr: "مملكة الآيس كريم", rangeLabel: "(51 - 100)", unlockStage: 51, left: 44, top: 61,
-          mask: { left: 41, top: 55, width: 42, height: 22 },
           stageMap: "stage_maps/stage_map_2_icecream.webp",
           straightMap4k: "maps_4k/straight_map_2_icecream_4k.webp",
           boardBg: "board_bgs/board_bg_2_icecream.webp",
         },
         {
-          index: 3, nameAr: "مملكة الفراولة", rangeLabel: "(101 - 150)", unlockStage: 101, left: 83, top: 43,
-          mask: { left: 81, top: 38, width: 34, height: 22 },
           stageMap: "stage_maps/stage_map_3_strawberry.webp",
           straightMap4k: "maps_4k/straight_map_3_strawberry_4k.webp",
           boardBg: "board_bgs/board_bg_3_strawberry.webp",
         },
         {
-          index: 4, nameAr: "مملكة الشوكولاتة", rangeLabel: "(151 - 200)", unlockStage: 151, left: 56, top: 32,
-          mask: { left: 57, top: 28, width: 36, height: 20 },
           stageMap: "stage_maps/stage_map_4_chocolate.webp",
           straightMap4k: "maps_4k/straight_map_4_chocolate_4k.webp",
           boardBg: "board_bgs/board_bg_4_chocolate.webp",
         },
         {
-          index: 5, nameAr: "مملكة الكراميل", rangeLabel: "(201 - 250)", unlockStage: 201, left: 20, top: 27,
-          mask: { left: 19, top: 23, width: 38, height: 20 },
           stageMap: "stage_maps/stage_map_5_caramel.webp",
           straightMap4k: "maps_4k/straight_map_5_caramel_4k.webp",
           boardBg: "board_bgs/board_bg_5_caramel.webp",
         },
       ];
+
+      const LIVING_REALMS = (window.CMRStorybook?.ALL_KINGDOMS || []).map((k) => {
+        const tpl = REALM_VISUAL_TEMPLATES[(k.mapAssetIndex - 1) % REALM_VISUAL_TEMPLATES.length];
+        return {
+          index: k.id,
+          nameAr: k.name,
+          rangeLabel: `(${k.startStage} - ${k.endStage})`,
+          unlockStage: k.unlockStage,
+          startStage: k.startStage,
+          endStage: k.endStage,
+          spreadIndex: k.spreadIndex,
+          side: k.side,
+          accent: k.accent,
+          mapAssetIndex: k.mapAssetIndex,
+          stageMap: tpl.stageMap,
+          straightMap4k: tpl.straightMap4k,
+          boardBg: tpl.boardBg,
+        };
+      });
+      if (!LIVING_REALMS.length) {
+        LIVING_REALMS.push({
+          index: 1,
+          nameAr: "مملكة البهجة",
+          rangeLabel: "(1 - 50)",
+          unlockStage: 1,
+          startStage: 1,
+          endStage: 50,
+          spreadIndex: 0,
+          side: "right",
+          accent: "#fbbf24",
+          mapAssetIndex: 1,
+          ...REALM_VISUAL_TEMPLATES[0],
+        });
+      }
+
       const uiPackAssetUrls = new Map();
       const v2PackAssetUrls = new Map();
       const finalPackAssetUrls = new Map();
       const crystalPackAssetUrls = new Map();
-      const getUiPackUrl = (relPath) => uiPackAssetUrls.get(relPath) || `./assets/map/${relPath}`;
-      const getV2Url = (relPath) => v2PackAssetUrls.get(relPath) || `./assets/v2/${relPath}`;
-      const getFinalUrl = (relPath) => finalPackAssetUrls.get(relPath) || `./assets/final/${relPath}`;
-      const getCrystalUrl = (relPath) => crystalPackAssetUrls.get(relPath) || `./assets/crystal/${relPath}`;
+      const storybookPackAssetUrls = new Map();
+      const megaPackAssetUrls = new Map();
+      const arAudioAssetUrls = new Map();
+
+      function findZipAsset(map, relOrBase) {
+        if (!relOrBase || !map || !map.size) return "";
+        if (map.has(relOrBase)) return map.get(relOrBase);
+        const clean = String(relOrBase).replace(/^\.\//, "");
+        if (map.has(clean)) return map.get(clean);
+        const base = clean.split("/").pop();
+        if (base && map.has(base)) return map.get(base);
+        for (const [k, v] of map.entries()) {
+          if (k.endsWith("/" + clean) || k.endsWith(clean) || (base && k.endsWith("/" + base))) {
+            return v;
+          }
+        }
+        return "";
+      }
+
+      const getUiPackUrl = (relPath) => findZipAsset(uiPackAssetUrls, relPath) || `./assets/map/${relPath}`;
+      const getV2Url = (relPath) => findZipAsset(v2PackAssetUrls, relPath) || `./assets/v2/${relPath}`;
+      const getFinalUrl = (relPath) => findZipAsset(finalPackAssetUrls, relPath) || `./assets/final/${relPath}`;
+      const getCrystalUrl = (relPath) => findZipAsset(crystalPackAssetUrls, relPath) || `./assets/crystal/${relPath}`;
+      const getBookPackUrl = (relPath, fallback = "./assets/map/map_clean.webp") => findZipAsset(storybookPackAssetUrls, relPath) || fallback;
+      const getMegaUrl = (relPath, fallback = "") => findZipAsset(megaPackAssetUrls, relPath) || fallback;
       const EVENT_HALL_CONFIG = {
         crystal: {
           poster: "event_halls/hall_crystal_menus_poster.webp",
@@ -3690,6 +4264,8 @@
         },
       };
       let pendingStageWalk = null;
+      let activeBookSpread = 0;
+      let storybookFlipTimer = null;
       const SAVE_KEY = "cmr_aaa_complete_pack_save_v1";
       const MAX_HEARTS = 5;
       const HEART_REGEN_MS = 30 * 60 * 1000;
@@ -3893,6 +4469,7 @@
         const now = Date.now();
         return {
           account: "guest",
+          loggedIn: false,
           name: "البطل الملكي",
           avatarId: "avatar_1_prince",
           frameId: "frame_1_joy",
@@ -4141,6 +4718,7 @@
         if (!fb || !user) return;
         const detected = fb.detectAccountType(user);
         player.account = detected;
+        player.loggedIn = true;
         player.uid = user.uid;
         if (user.email) player.email = user.email;
         if (
@@ -4159,13 +4737,15 @@
 
         try {
           renderLobbyBars();
-          if (activeScreen === "worldMap") renderLivingWorldMap();
-          else if (activeScreen === "stageMap") renderWorldMap(false);
+          if (activeScreen === "worldMap") renderWorldMap(false);
+          else if (activeScreen === "stageMap") renderStageMap(false);
         } catch {}
 
         if (fromRedirect && activeScreen === "login") {
           stopStartVideoImmediately();
-          if (M3) player.selectedRealmIndex = M3.getRealmForStage(player.highestStage).index;
+          player.selectedRealmIndex = window.CMRStorybook
+            ? window.CMRStorybook.getKingdomForStage(player.highestStage).id
+            : Math.min(10, Math.floor((player.highestStage - 1) / 50) + 1);
           showToast(detected === "google" ? "تم تسجيل الدخول بحساب جوجل بنجاح!" : detected === "facebook" ? "تم تسجيل الدخول بحساب فيسبوك بنجاح!" : "تم استعادة حسابك بنجاح!");
           showScreen("loading");
         }
@@ -4495,7 +5075,18 @@
           resumeAll,
           playMapMusic: () => { ensure(); startBgm(); },
           stopMapMusic: () => { stopBgm(); },
-          click: () => playBuf("click") || tone(680, 0.07, "triangle", 0.14, 0, 880),
+          click: () => {
+            const arUrl = findZipAsset(arAudioAssetUrls, "UI_Click_Bubble_Pop_V06.wav");
+            if (arUrl && player.sfxOn && !document.hidden) {
+              try {
+                const a = new Audio(arUrl);
+                a.volume = Math.max(0.05, Math.min(0.65, (player.sfxVol ?? 0.75) * 0.5));
+                a.play().catch(() => {});
+                return;
+              } catch {}
+            }
+            if (!playBuf("click")) tone(680, 0.07, "triangle", 0.14, 0, 880);
+          },
           swap: () => playBuf("swap") || tone(420, 0.09, "sine", 0.12, 0, 560),
           invalid: () => playBuf("invalid") || (tone(240, 0.1, "sawtooth", 0.09, 0, 170), tone(180, 0.12, "sawtooth", 0.08, 0.09, 140)),
           pop: (combo = 1) => {
@@ -4617,6 +5208,9 @@
        * ======================================================================= */
       let masterPackReady = false;
       let masterPackPromise = null;
+      let storybookPackPromise = null;
+      let megaPackPromise = null;
+      let crystalPackPromise = null;
       let loadingFallbackTimer = null;
       let loadingTransitioning = false;
 
@@ -4752,12 +5346,49 @@
         }
       }
 
-      async function resolveCrystalPackFallbackIfNeeded() {
-        try {
-          const probe = await fetch("./assets/crystal/crystal_ui/crystal_modal_card.png", { method: "HEAD" });
-          if (probe.ok) return;
-        } catch {}
+      const CRYSTAL_FALLBACK_SVG_URI = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">` +
+        `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="55%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#172554"/></linearGradient></defs>` +
+        `<rect x="6" y="6" width="108" height="108" rx="26" fill="url(#cg)" stroke="#facc15" stroke-width="5"/>` +
+        `<path d="M60 22 L84 48 L60 98 L36 48 Z" fill="rgba(255,255,255,0.28)" stroke="#fef08a" stroke-width="2.5"/>` +
+        `</svg>`
+      );
 
+      // Global broken-image shield: resolve from loaded ZIP packs by basename or apply crisp Crystal SVG fallback
+      document.addEventListener("error", (ev) => {
+        const el = ev.target;
+        if (!el || el.tagName !== "IMG") return;
+        if (el.dataset.crystalFbDone === "2") return;
+        const attrs = [
+          el.getAttribute("data-crystal-pack"),
+          el.getAttribute("data-mega-pack"),
+          el.getAttribute("data-book-pack"),
+          el.getAttribute("data-final-pack"),
+          el.getAttribute("data-v2-pack"),
+          el.getAttribute("data-ui-pack"),
+          el.getAttribute("data-asset"),
+          el.getAttribute("src"),
+        ].filter(Boolean);
+        for (const candidate of attrs) {
+          const hit =
+            findZipAsset(crystalPackAssetUrls, candidate) ||
+            findZipAsset(megaPackAssetUrls, candidate) ||
+            findZipAsset(storybookPackAssetUrls, candidate) ||
+            findZipAsset(finalPackAssetUrls, candidate) ||
+            findZipAsset(v2PackAssetUrls, candidate) ||
+            findZipAsset(uiPackAssetUrls, candidate) ||
+            findZipAsset(assetUrls, candidate);
+          if (hit && hit !== el.src && el.dataset.crystalFbDone !== "1") {
+            el.dataset.crystalFbDone = "1";
+            el.src = hit;
+            return;
+          }
+        }
+        el.dataset.crystalFbDone = "2";
+        el.src = CRYSTAL_FALLBACK_SVG_URI;
+      }, true);
+
+      async function resolveCrystalPackFallbackIfNeeded() {
         for (const url of CRYSTAL_PACK_URLS) {
           try {
             const res = await fetch(url);
@@ -4767,23 +5398,184 @@
             zip.forEach((relPath, entry) => {
               if (entry.dir) return;
               const cleanPath = relPath.replace(/^[^/]*crystal[^/]*\//i, "").replace(/^\.\//, "");
+              const baseName = relPath.split("/").pop();
               if (/\.(png|webp|mp4)$/i.test(cleanPath)) {
                 jobs.push(async () => {
                   const ext = cleanPath.split(".").pop().toLowerCase();
                   const mime = ext === "mp4" ? "video/mp4" : ext === "webp" ? "image/webp" : "image/png";
                   const blob = new Blob([await entry.async("arraybuffer")], { type: mime });
-                  crystalPackAssetUrls.set(cleanPath, URL.createObjectURL(blob));
+                  const objUrl = URL.createObjectURL(blob);
+                  crystalPackAssetUrls.set(cleanPath, objUrl);
+                  if (baseName && !crystalPackAssetUrls.has(baseName)) {
+                    crystalPackAssetUrls.set(baseName, objUrl);
+                  }
                 });
               }
             });
             await Promise.all(jobs.map((fn) => fn()));
             document.querySelectorAll("[data-crystal-pack]").forEach((el) => {
               const key = el.getAttribute("data-crystal-pack");
-              if (crystalPackAssetUrls.has(key)) el.src = crystalPackAssetUrls.get(key);
+              const resolved = findZipAsset(crystalPackAssetUrls, key);
+              if (resolved) el.src = resolved;
+            });
+            injectCrystalDynamicCss();
+            return;
+          } catch {}
+        }
+      }
+
+      function injectCrystalDynamicCss() {
+        const emerald = getCrystalUrl("crystal_ui/btn_3d_emerald.png");
+        const gold = getCrystalUrl("crystal_ui/btn_3d_gold.png");
+        const blue = getCrystalUrl("crystal_ui/btn_3d_crystal_blue.png");
+        const row = getCrystalUrl("crystal_ui/crystal_row_bar.png");
+        let st = document.getElementById("crystalDynamicStyles");
+        if (!st) {
+          st = document.createElement("style");
+          st.id = "crystalDynamicStyles";
+          document.head.appendChild(st);
+        }
+        st.textContent = `
+          .ar-btn-green { background-image: url('${emerald}'); }
+          .ar-btn-gold, .ar-btn-blank-gold { background-image: url('${gold}'); }
+          .ar-btn-purple, .ar-btn-blue { background-image: url('${blue}'); }
+          .crystal-row-bar { background-image: url('${row}'); }
+        `;
+      }
+
+      async function resolveStorybookPack() {
+        for (const url of STORYBOOK_PACK_URLS) {
+          try {
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const zip = await JSZip.loadAsync(await res.arrayBuffer());
+            const jobs = [];
+            zip.forEach((relPath, entry) => {
+              if (entry.dir) return;
+              const baseName = relPath.split("/").pop();
+              if (/\.(png|webp|mp4)$/i.test(baseName)) {
+                jobs.push(async () => {
+                  const ext = baseName.split(".").pop().toLowerCase();
+                  const mime = ext === "mp4" ? "video/mp4" : ext === "webp" ? "image/webp" : "image/png";
+                  const blob = new Blob([await entry.async("arraybuffer")], { type: mime });
+                  const objUrl = URL.createObjectURL(blob);
+                  storybookPackAssetUrls.set(relPath, objUrl);
+                  storybookPackAssetUrls.set(baseName, objUrl);
+                });
+              }
+            });
+            await Promise.all(jobs.map((fn) => fn()));
+            document.querySelectorAll("[data-book-pack]").forEach((el) => {
+              const key = el.getAttribute("data-book-pack");
+              const resolved = findZipAsset(storybookPackAssetUrls, key);
+              if (resolved) {
+                if (el.tagName === "VIDEO") {
+                  const posterUrl = findZipAsset(storybookPackAssetUrls, "cosmic_space_bg_poster.webp");
+                  if (posterUrl) el.poster = posterUrl;
+                }
+                el.src = resolved;
+              }
             });
             return;
           } catch {}
         }
+      }
+
+      async function resolveMegaPack() {
+        for (const url of MEGAPACK_URLS) {
+          try {
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const zip = await JSZip.loadAsync(await res.arrayBuffer());
+            const jobs = [];
+            zip.forEach((relPath, entry) => {
+              if (entry.dir) return;
+              const baseName = relPath.split("/").pop();
+              if (/\.(png|webp)$/i.test(baseName)) {
+                jobs.push(async () => {
+                  const ext = baseName.split(".").pop().toLowerCase();
+                  const mime = ext === "webp" ? "image/webp" : "image/png";
+                  const blob = new Blob([await entry.async("arraybuffer")], { type: mime });
+                  const objUrl = URL.createObjectURL(blob);
+                  megaPackAssetUrls.set(relPath, objUrl);
+                  if (!megaPackAssetUrls.has(baseName)) megaPackAssetUrls.set(baseName, objUrl);
+                });
+              }
+            });
+            await Promise.all(jobs.map((fn) => fn()));
+            document.querySelectorAll("[data-mega-pack]").forEach((el) => {
+              const key = el.getAttribute("data-mega-pack");
+              const resolved = findZipAsset(megaPackAssetUrls, key);
+              if (resolved) el.src = resolved;
+            });
+            renderLivingHud();
+            return;
+          } catch {}
+        }
+      }
+
+      async function resolveArAudioPack() {
+        for (const url of AR_CANDY_AUDIO_URLS) {
+          try {
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const zip = await JSZip.loadAsync(await res.arrayBuffer());
+            const wanted = [
+              "UI_Click_Bubble_Pop_V06.wav",
+              "UI_Confirm_Bubble_Double_Pop_V01.wav",
+              "UI_Level_Complete_V02.wav",
+              "UI_Reward_Coin_Pickup_V03.wav",
+              "UI_Achievement_Unlocked_V01.wav",
+              "UI_Cancel_Back_V02.wav",
+            ];
+            const jobs = [];
+            zip.forEach((relPath, entry) => {
+              if (entry.dir) return;
+              const baseName = relPath.split("/").pop();
+              if (wanted.includes(baseName)) {
+                jobs.push(async () => {
+                  const blob = new Blob([await entry.async("arraybuffer")], { type: "audio/wav" });
+                  arAudioAssetUrls.set(baseName, URL.createObjectURL(blob));
+                });
+              }
+            });
+            await Promise.all(jobs.map((fn) => fn()));
+            return;
+          } catch {}
+        }
+      }
+
+      let storybookPreloadPromise = null;
+      async function preloadCoreStorybookAssets() {
+        if (storybookPreloadPromise) return storybookPreloadPromise;
+        storybookPreloadPromise = (async () => {
+          await Promise.allSettled([
+            storybookPackPromise,
+            megaPackPromise,
+            crystalPackPromise,
+          ]);
+          const urls = [
+            getBookPackUrl("book_spread_1.webp", ""),
+            getBookPackUrl("book_spread_2.webp", ""),
+            getBookPackUrl("book_spread_3.webp", ""),
+            getBookPackUrl("book_spread_4.webp", ""),
+            getBookPackUrl("book_spread_5.webp", ""),
+            getBookPackUrl("cosmic_space_bg_poster.webp", ""),
+            getBookPackUrl("book_flip_frame_1.png", ""),
+            getBookPackUrl("book_flip_frame_2.png", ""),
+            getBookPackUrl("book_flip_frame_3.png", ""),
+            getBookPackUrl("book_flip_frame_4.png", ""),
+            getMegaUrl("btn_arrow_left.png", ""),
+            getMegaUrl("btn_arrow_right.png", ""),
+            getMegaUrl("btn_play_winged_pink.png", ""),
+            getCrystalUrl("crystal_ui/btn_3d_crystal_blue.png"),
+          ].filter(Boolean);
+          await Promise.race([
+            Promise.all(urls.map((u) => decodeImage(u))),
+            sleep(2500),
+          ]);
+        })();
+        return storybookPreloadPromise;
       }
 
       async function fetchZipWithProgress() {
@@ -4902,21 +5694,23 @@
         loadingTransitioning = false;
         const lv = $("loadingScreenVideo");
         preloadWorldMapMedia();
+        const preloadJob = preloadCoreStorybookAssets();
 
         const finishToWorldMap = async () => {
           if (loadingTransitioning || activeScreen !== "loading") return;
           loadingTransitioning = true;
           clearTimeout(loadingFallbackTimer);
-          if (masterPackPromise && !masterPackReady) {
-            try { await masterPackPromise; } catch {}
-          }
+          await Promise.allSettled([
+            masterPackPromise,
+            preloadJob,
+          ]);
           const loadEl = $("loadingScreen");
           loadEl.classList.add("is-fading-out");
           setTimeout(() => {
             loadEl.classList.remove("is-fading-out");
             showScreen("worldMap");
             Sound.playMapMusic();
-          }, 400);
+          }, 360);
         };
 
         if (lv) {
@@ -4931,13 +5725,13 @@
             p.catch(() => {
               lv.muted = true;
               lv.play().catch(() => {
-                setTimeout(() => finishToWorldMap(), 1200);
+                setTimeout(() => finishToWorldMap(), 1000);
               });
             });
           }
         }
         // Safe fallback timer in case autoplay or ended event fails to fire
-        loadingFallbackTimer = setTimeout(() => finishToWorldMap(), 11500);
+        loadingFallbackTimer = setTimeout(() => finishToWorldMap(), 7500);
       }
 
       function showScreen(name) {
@@ -5017,11 +5811,11 @@
         if (accountType === "guest") {
           stopStartVideoImmediately();
           player.account = "guest";
+          player.loggedIn = true;
           savePlayer();
-          if (M3) {
-            const activeRealm = M3.getRealmForStage(player.highestStage);
-            player.selectedRealmIndex = activeRealm.index;
-          }
+          player.selectedRealmIndex = window.CMRStorybook
+            ? window.CMRStorybook.getKingdomForStage(player.highestStage).id
+            : Math.min(10, Math.floor((player.highestStage - 1) / 50) + 1);
           showScreen("loading");
           if (fb) {
             fb.signInGuest()
@@ -5042,11 +5836,11 @@
           if (res?.redirected) return;
           if (res?.user) {
             stopStartVideoImmediately();
+            player.loggedIn = true;
             await syncUserFromFirebase(res.user, false);
-            if (M3) {
-              const activeRealm = M3.getRealmForStage(player.highestStage);
-              player.selectedRealmIndex = activeRealm.index;
-            }
+            player.selectedRealmIndex = window.CMRStorybook
+              ? window.CMRStorybook.getKingdomForStage(player.highestStage).id
+              : Math.min(10, Math.floor((player.highestStage - 1) / 50) + 1);
             showToast(accountType === "google" ? "تم تسجيل الدخول بحساب جوجل بنجاح!" : "تم تسجيل الدخول بحساب فيسبوك بنجاح!");
             showScreen("loading");
           }
@@ -5144,9 +5938,11 @@
       }
 
       function renderLivingHud() {
+        syncHearts();
         const nameEl = $("livingPlayerName");
         const lvEl = $("livingPlayerLv");
         const xpEl = $("livingXpFill");
+        const heartsEl = $("livingHeartsVal");
         const coinsEl = $("livingCoinsVal");
         const gemsEl = $("livingGemsVal");
         const avImg = $("livingAvatarImg");
@@ -5160,6 +5956,9 @@
         if (xpEl) {
           const inRealm = ((player.highestStage - 1) % 50) + 1;
           xpEl.style.width = `${Math.max(18, Math.min(100, Math.round((inRealm / 50) * 100)))}%`;
+        }
+        if (heartsEl) {
+          heartsEl.textContent = hasUnlimitedHearts() ? "∞" : String(player.hearts);
         }
         if (coinsEl) coinsEl.textContent = fmtNum(player.coins);
         if (gemsEl) gemsEl.textContent = fmtNum(player.gems);
@@ -5201,8 +6000,25 @@
       }
 
       /* =======================================================================
-       * 3. LIVING WORLD MAP (FULL-LANDMARK GRAYSCALE + GOLDEN LOCK-UNLOCK) & 50-STAGE PATH
+       * 3. 10-KINGDOM UNIFIED 3D MAGIC STORYBOOK WORLD MAP & 50-STAGE PATH
        * ======================================================================= */
+      function initWorldStardust() {
+        const layer = $("worldStardustLayer");
+        if (!layer || layer.dataset.seeded === "1") return;
+        layer.dataset.seeded = "1";
+        for (let i = 0; i < 16; i++) {
+          const sp = document.createElement("span");
+          sp.className = "stardust-speck";
+          sp.style.left = `${(6 + ((i * 37) % 88))}%`;
+          sp.style.top = `${(18 + ((i * 29) % 68))}%`;
+          sp.style.setProperty("--sz", `${4 + (i % 4) * 1.6}px`);
+          sp.style.setProperty("--dx", `${((i % 2 === 0 ? 1 : -1) * (10 + (i % 5) * 4))}px`);
+          sp.style.setProperty("--dur", `${5.8 + (i % 5) * 0.9}s`);
+          sp.style.setProperty("--del", `${-(i * 0.45)}s`);
+          layer.appendChild(sp);
+        }
+      }
+
       function getRealmMeta(realmIndex1Based) {
         const list = manifest?.mapLayout?.realms || [];
         if (!list.length) {
@@ -5212,142 +6028,155 @@
         return list[(realmIndex1Based - 1) % list.length];
       }
 
-      function triggerGoldenRealmUnlock(hotspotEl, realm, maskEl = null) {
-        if (!hotspotEl) return;
-        const lockWrap = hotspotEl.querySelector(".realm-lock-wrap");
-
-        // Phase 1 (0.0s - 0.4s): Padlock shakes rapidly with expanding golden glow
-        hotspotEl.classList.add("is-unlocking-shake");
-        Sound.realmUnlock();
-        triggerHaptic(35);
-
-        // Phase 2 (0.4s - 0.9s): Padlock scales to 1.45 & fades out + golden shockwave ring + star burst
-        setTimeout(() => {
-          hotspotEl.classList.remove("is-unlocking-shake");
-          hotspotEl.classList.add("is-unlocking-burst");
-          if (lockWrap) {
-            const ring = document.createElement("span");
-            ring.className = "realm-unlock-ring";
-            lockWrap.appendChild(ring);
-            for (let i = 0; i < 10; i++) {
-              const ang = (Math.PI * 2 * i) / 10;
-              const dist = 36 + (i % 2) * 18;
-              const star = document.createElement("span");
-              star.className = "realm-star-particle";
-              star.style.setProperty("--sx", `${Math.round(Math.cos(ang) * dist)}px`);
-              star.style.setProperty("--sy", `${Math.round(Math.sin(ang) * dist)}px`);
-              lockWrap.appendChild(star);
-            }
+      function playBookFlipFlash() {
+        const fxEl = $("storybookFlipFx");
+        if (!fxEl) return;
+        const frames = [
+          getBookPackUrl("book_flip_frame_1.png", ""),
+          getBookPackUrl("book_flip_frame_2.png", ""),
+          getBookPackUrl("book_flip_frame_3.png", ""),
+          getBookPackUrl("book_flip_frame_4.png", ""),
+        ].filter(Boolean);
+        if (!frames.length) return;
+        let idx = 0;
+        fxEl.src = frames[0];
+        fxEl.classList.add("is-active");
+        const stepId = setInterval(() => {
+          idx += 1;
+          if (idx >= frames.length) {
+            clearInterval(stepId);
+            fxEl.classList.remove("is-active");
+          } else {
+            fxEl.src = frames[idx];
           }
-        }, 400);
-
-        // Phase 3 (0.5s - 1.4s): Full-landmark grayscale mask smoothly fades to opacity: 0
-        setTimeout(() => {
-          hotspotEl.classList.add("is-unlocking-reveal");
-          hotspotEl.classList.add("is-unlocked");
-          if (maskEl) maskEl.classList.add("is-fading-out");
-        }, 500);
-
-        // Clean finish at 1.45s
-        setTimeout(() => {
-          if (lockWrap) lockWrap.remove();
-          if (maskEl) maskEl.remove();
-          hotspotEl.classList.remove("is-locked", "is-unlocking-burst", "is-unlocking-reveal");
-          if (!hotspotEl.querySelector(".realm-crown-badge")) {
-            const crown = document.createElement("span");
-            crown.className = "realm-crown-badge";
-            crown.textContent = String(realm.index);
-            hotspotEl.insertBefore(crown, hotspotEl.firstChild);
-          }
-          showToast(`تم فتح ${realm.nameAr}!`);
-        }, 1450);
+        }, 72);
       }
 
-      function renderWorldMap() {
+      function flipStorybookToSpread(targetSpreadIdx, dir = 1) {
+        const spreads = window.CMRStorybook?.STORYBOOK_SPREADS || [];
+        const total = Math.max(1, spreads.length);
+        const nextIdx = ((Number(targetSpreadIdx) % total) + total) % total;
+        if (nextIdx === activeBookSpread) return;
+        const card = $("storybookBookCard");
+        clearTimeout(storybookFlipTimer);
+        if (card) {
+          card.classList.remove("is-flipping-next", "is-flipping-prev");
+          void card.offsetWidth;
+          card.classList.add(dir >= 0 ? "is-flipping-next" : "is-flipping-prev");
+        }
+        playBookFlipFlash();
+        Sound.swap();
+        activeBookSpread = nextIdx;
+        setTimeout(() => renderWorldMap(false), 160);
+        storybookFlipTimer = setTimeout(() => {
+          if (card) card.classList.remove("is-flipping-next", "is-flipping-prev");
+        }, 480);
+      }
+
+      async function enterKingdomFromBook(kingdom) {
+        Sound.click();
+        const isUnlocked = window.CMRStorybook
+          ? window.CMRStorybook.isKingdomUnlocked(kingdom.id, player.highestStage)
+          : player.highestStage >= kingdom.unlockStage;
+        if (!isUnlocked) {
+          showToast(`أكمل المرحلة ${kingdom.unlockStage - 1} لفتح ${kingdom.name}!`);
+          return;
+        }
+        const card = $("storybookBookCard");
+        if (card) card.classList.add("is-zooming-in");
+        player.selectedRealmIndex = kingdom.id;
+        savePlayer();
+        if (masterPackPromise && !masterPackReady) {
+          await Promise.race([masterPackPromise, sleep(2200)]);
+        }
+        await sleep(300);
+        if (card) card.classList.remove("is-zooming-in");
+        showScreen("stageMap");
+      }
+
+      function renderWorldMap(autoFocus = false) {
+        initWorldStardust();
         renderLivingHud();
-        const layer = $("livingRealmsLayer");
-        if (!layer) return;
-        layer.innerHTML = "";
+        const spreads = window.CMRStorybook?.STORYBOOK_SPREADS || [];
+        if (!spreads.length) return;
 
-        const pendingIdx = Number(player.pendingUnlockRealm || 0);
-        let pendingTarget = null;
+        if (autoFocus) {
+          const targetKingdomId = Number(player.pendingUnlockRealm || player.selectedRealmIndex || 1);
+          const kInfo = window.CMRStorybook.getKingdomById(targetKingdomId);
+          activeBookSpread = kInfo ? kInfo.spreadIndex : window.CMRStorybook.getSpreadIndexForStage(player.highestStage);
+        }
+        activeBookSpread = Math.max(0, Math.min(spreads.length - 1, activeBookSpread));
+        const spread = spreads[activeBookSpread];
 
-        for (const r of LIVING_REALMS) {
-          const isUnlockedNow = player.highestStage >= r.unlockStage;
-          const shouldAnimateUnlock = isUnlockedNow && pendingIdx === r.index && !player.unlockedRealmsSeen[String(r.index)];
-          const renderAsLockedInitially = !isUnlockedNow || shouldAnimateUnlock;
+        const spreadImg = $("storybookSpreadImg");
+        if (spreadImg) {
+          spreadImg.src = getBookPackUrl(spread.assetFile, `./assets/map/map_clean.webp`);
+          spreadImg.alt = spread.titleAr;
+        }
 
-          // Full-landmark elliptical grayscale mask covering 100% of locked landmark
-          let maskEl = null;
-          if (renderAsLockedInitially && r.mask) {
-            maskEl = document.createElement("div");
-            maskEl.className = "realm-landmark-gray-mask";
-            maskEl.dataset.maskRealm = String(r.index);
-            maskEl.style.left = `${r.mask.left}%`;
-            maskEl.style.top = `${r.mask.top}%`;
-            maskEl.style.width = `${r.mask.width}%`;
-            maskEl.style.height = `${r.mask.height}%`;
-            maskEl.setAttribute("aria-hidden", "true");
-            layer.appendChild(maskEl);
-          }
+        const titleEl = $("storybookChapterTitle");
+        if (titleEl) titleEl.textContent = spread.titleAr;
 
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.id = `realmPin${r.index}`;
-          btn.className = `living-realm-hotspot ${renderAsLockedInitially ? "is-locked" : "is-unlocked"}`;
-          btn.dataset.realmIndex = String(r.index);
-          btn.style.left = `${r.left}%`;
-          btn.style.top = `${r.top}%`;
-          btn.setAttribute("aria-label", `${r.nameAr} ${r.rangeLabel} ${isUnlockedNow ? "مفتوحة" : "مقفلة"}`);
-
-          if (renderAsLockedInitially) {
-            const lockWrap = document.createElement("span");
-            lockWrap.className = "realm-lock-wrap";
-            lockWrap.innerHTML = `<img class="realm-lock-img" src="${getUiPackUrl("ui/icon_lock.png")}" alt="مقفلة" />`;
-            btn.appendChild(lockWrap);
-          } else {
-            const crown = document.createElement("span");
-            crown.className = "realm-crown-badge";
-            crown.textContent = String(r.index);
-            btn.appendChild(crown);
-          }
-
-          const badge = document.createElement("span");
-          badge.className = "realm-badge-box";
-          badge.innerHTML = `
-            <img class="realm-badge-bg" src="${getUiPackUrl("ui/badge_realm_dark.png")}" alt="" />
-            <span class="realm-badge-content" dir="rtl">
-              <span class="ar-game-text realm-badge-title">${r.nameAr}</span>
-              <span class="ar-game-text realm-badge-range">${r.rangeLabel}</span>
-            </span>
-          `;
-          btn.appendChild(badge);
-
-          btn.onclick = async () => {
-            Sound.click();
-            if (!isUnlockedNow) {
-              showToast(`أكمل المرحلة ${r.unlockStage - 1} لفتح ${r.nameAr}!`);
-              return;
-            }
-            if (masterPackPromise && !masterPackReady) {
-              await masterPackPromise;
-            }
-            player.selectedRealmIndex = r.index;
-            savePlayer();
-            showScreen("stageMap");
-          };
-
-          layer.appendChild(btn);
-          if (shouldAnimateUnlock) {
-            pendingTarget = { btn, realm: r, maskEl };
+        const halvesEl = $("storybookSpreadHalves");
+        if (halvesEl) {
+          halvesEl.innerHTML = "";
+          // Left column = left kingdom on page, Right column = right kingdom on page
+          const ordered = [...spread.kingdoms].sort((a, b) => (a.side === "left" ? -1 : 1));
+          for (const k of ordered) {
+            const unlocked = window.CMRStorybook.isKingdomUnlocked(k.id, player.highestStage);
+            const isCurrent = Math.floor((player.highestStage - 1) / 50) + 1 === k.id;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.id = `storybookKingdomBtn${k.id}`;
+            btn.className = `storybook-page-hitbox ${unlocked ? "is-unlocked" : "is-locked"}`;
+            btn.dataset.kingdomId = String(k.id);
+            btn.setAttribute("aria-label", `${k.name} ${k.sub} ${unlocked ? "مفتوحة" : "مقفلة"}`);
+            const badge = document.createElement("span");
+            badge.className = "storybook-page-badge";
+            badge.innerHTML = `
+              <span class="kb-name">${unlocked ? (isCurrent ? "👑 " : "✨ ") : "🔒 "}${k.name}</span>
+              <span class="kb-sub">${k.startStage} - ${k.endStage}</span>
+            `;
+            btn.appendChild(badge);
+            btn.onclick = () => enterKingdomFromBook(k);
+            halvesEl.appendChild(btn);
           }
         }
 
-        if (pendingTarget) {
-          player.unlockedRealmsSeen[String(pendingTarget.realm.index)] = true;
+        const barEl = $("storybookChapterBar");
+        if (barEl) {
+          barEl.innerHTML = "";
+          for (const k of window.CMRStorybook.ALL_KINGDOMS) {
+            const unlocked = window.CMRStorybook.isKingdomUnlocked(k.id, player.highestStage);
+            const pill = document.createElement("button");
+            pill.type = "button";
+            pill.className = `chapter-pill-btn${unlocked ? " is-unlocked" : ""}${k.spreadIndex === activeBookSpread ? " is-active" : ""}`;
+            pill.textContent = String(k.id);
+            pill.setAttribute("aria-label", `${k.name} (${k.startStage} - ${k.endStage})`);
+            pill.onclick = () => {
+              Sound.click();
+              if (k.spreadIndex !== activeBookSpread) {
+                flipStorybookToSpread(k.spreadIndex, k.spreadIndex > activeBookSpread ? 1 : -1);
+              } else {
+                enterKingdomFromBook(k);
+              }
+            };
+            barEl.appendChild(pill);
+          }
+        }
+
+        // Notify newly unlocked kingdom once
+        const pendingIdx = Number(player.pendingUnlockRealm || 0);
+        if (pendingIdx >= 2 && !player.unlockedRealmsSeen[String(pendingIdx)]) {
+          const unlockedK = window.CMRStorybook.getKingdomById(pendingIdx);
+          player.unlockedRealmsSeen[String(pendingIdx)] = true;
           player.pendingUnlockRealm = null;
           savePlayer();
-          setTimeout(() => triggerGoldenRealmUnlock(pendingTarget.btn, pendingTarget.realm, pendingTarget.maskEl), 350);
+          setTimeout(() => {
+            Sound.realmUnlock();
+            playBookFlipFlash();
+            showToast(`تم فتح ${unlockedK.name} (${unlockedK.startStage}-${unlockedK.endStage})!`);
+          }, 360);
         }
 
         // First map entry: show Interactive King Guide automatically (unless skipped)
@@ -5730,11 +6559,17 @@
 
           if (currentTab === "offers") {
             const adsLeft = getRemainingDailyAds();
+            const freeAdBadge = getMegaUrl("free_ad_video_badge.png", "");
+            const saleTagImg = getMegaUrl("sale_tag_red.png", "");
+            const coinArt = getMegaUrl("coins_stack.png", getUiPackUrl("ui/icon_coin.png"));
+            const gemIcon = getMegaUrl("gem_single.png", getUiPackUrl("ui/icon_gem.png"));
             const adCard = document.createElement("div");
             adCard.className = "royal-card";
+            adCard.style.position = "relative";
             adCard.innerHTML = `
+              ${freeAdBadge ? `<img class="shop-badge-freead" src="${freeAdBadge}" alt="" />` : ""}
               <div style="display:flex;align-items:center;gap:10px;">
-                <img src="${getUiPackUrl("ui/icon_coin.png")}" style="width:40px;height:40px;object-fit:contain;" alt="" />
+                <img src="${coinArt}" style="width:42px;height:42px;object-fit:contain;" alt="" />
                 <div>
                   <div class="ar-game-text" style="font-size:0.9rem;color:#ffe885;">شاهد إعلان ← +150 عملة ذهبية</div>
                   <div style="font-size:0.74rem;font-weight:800;color:#e8d4ff;">المتبقي اليوم: ${adsLeft} / ${MAX_DAILY_SHOP_ADS}</div>
@@ -5769,27 +6604,30 @@
             body.appendChild(bTitle);
 
             const dailyBundles = [
-              { title: "حزمة البطل الأسطوري (×3 كل المساعدات + 1,000 عملة)", gems: 85, art: getUrl(UI.shopGiftBundle), fn: () => { player.coins += 1000; player.boosters.hammer += 3; player.boosters.swap += 3; player.boosters.rocket += 3; player.boosters.wrapped = (player.boosters.wrapped || 0) + 3; player.boosters.wand += 3; } },
-              { title: "صندوق الصواريخ والقنابل (×3 صاروخ + ×3 ملفوفة)", gems: 55, art: getUrl(UI.iconBoosterSack), fn: () => { player.boosters.rocket += 3; player.boosters.wrapped = (player.boosters.wrapped || 0) + 3; } },
-              { title: "كنز المطارق الملكية (×5 مطرقة حلوى)", gems: 45, art: getUrl(UI.boosterHammer), fn: () => { player.boosters.hammer += 5; } },
-              { title: "حزمة التبديل الحر (×4 تبديل حر)", gems: 40, art: getUrl(UI.boosterSwap), fn: () => { player.boosters.swap += 4; } },
-              { title: "حزمة بداية البهجة (×2 كرة ألوان + 400 عملة)", gems: 25, art: getUrl(UI.boosterWand), fn: () => { player.coins += 400; player.boosters.wand += 2; } },
+              { title: "حزمة البطل الأسطوري (×3 كل المساعدات + 1,000 عملة)", gems: 85, sale: true, art: getMegaUrl("gem_chest_overflow.png", getUrl(UI.shopGiftBundle)), fn: () => { player.coins += 1000; player.boosters.hammer += 3; player.boosters.swap += 3; player.boosters.rocket += 3; player.boosters.wrapped = (player.boosters.wrapped || 0) + 3; player.boosters.wand += 3; } },
+              { title: "صندوق الصواريخ والقنابل (×3 صاروخ + ×3 ملفوفة)", gems: 55, sale: true, art: getUrl(UI.iconBoosterSack), fn: () => { player.boosters.rocket += 3; player.boosters.wrapped = (player.boosters.wrapped || 0) + 3; } },
+              { title: "كنز المطارق الملكية (×5 مطرقة حلوى)", gems: 45, sale: false, art: getUrl(UI.boosterHammer), fn: () => { player.boosters.hammer += 5; } },
+              { title: "حزمة التبديل الحر (×4 تبديل حر)", gems: 40, sale: false, art: getUrl(UI.boosterSwap), fn: () => { player.boosters.swap += 4; } },
+              { title: "حزمة بداية البهجة (×2 كرة ألوان + 400 عملة)", gems: 25, sale: false, art: getUrl(UI.boosterWand), fn: () => { player.coins += 400; player.boosters.wand += 2; } },
             ];
             dailyBundles.forEach((pk) => {
               const card = document.createElement("div");
               card.className = "shop-v2-card is-full";
               const left = document.createElement("div");
               left.style.cssText = "display:flex;align-items:center;gap:8px;flex:1;";
-              left.innerHTML = `<img class="shop-v2-art" src="${pk.art}" alt="" /><div class="shop-v2-title">${pk.title}</div>`;
+              left.innerHTML = `${pk.sale && saleTagImg ? `<img class="shop-badge-sale" src="${saleTagImg}" alt="" />` : ""}<img class="shop-v2-art" src="${pk.art}" alt="" /><div class="shop-v2-title">${pk.title}</div>`;
               card.appendChild(left);
               card.appendChild(makeArabicBtn("purple", `${pk.gems}`, () => buyWith("gems", pk.gems, pk.fn, `تم شراء ${pk.title}!`), {
-                icon: getUiPackUrl("ui/icon_gem.png"),
+                icon: gemIcon,
                 small: true,
                 ariaLabel: `شراء ${pk.title} مقابل ${pk.gems} جوهرة`,
               }));
               body.appendChild(card);
             });
           } else if (currentTab === "boosters") {
+            const coinIcon = getMegaUrl("icon_coin_gold.png", getUiPackUrl("ui/icon_coin.png"));
+            const gemIcon = getMegaUrl("gem_single.png", getUiPackUrl("ui/icon_gem.png"));
+            const saleTagImg = getMegaUrl("sale_tag_red.png", "");
             const bHeader = document.createElement("div");
             bHeader.className = "royal-section-title";
             bHeader.textContent = "المساعدات الملكية";
@@ -5799,7 +6637,7 @@
             boosterGrid.className = "shop-v2-grid";
             const boosterItems = [
               { title: "مطرقة حلوى (×1)", art: getUrl(UI.boosterHammer), buttons: [{ cur: "coins", price: 120, fn: () => { player.boosters.hammer += 1; }, msg: "تمت إضافة مطرقة حلوى ×1!" }] },
-              { title: "مطرقة حلوى حزمة (×3)", art: getUrl(UI.boosterHammer), buttons: [{ cur: "coins", price: 300, fn: () => { player.boosters.hammer += 3; }, msg: "تمت إضافة مطرقة حلوى ×3!" }] },
+              { title: "مطرقة حلوى حزمة (×3)", sale: true, art: getUrl(UI.boosterHammer), buttons: [{ cur: "coins", price: 300, fn: () => { player.boosters.hammer += 3; }, msg: "تمت إضافة مطرقة حلوى ×3!" }] },
               { title: "تبديل حر (×1)", art: getUrl(UI.boosterSwap), buttons: [{ cur: "coins", price: 150, fn: () => { player.boosters.swap += 1; }, msg: "تمت إضافة تبديل حر ×1!" }] },
               { title: "صاروخ مخطط (×1)", art: getUrl(UI.boosterRocket), buttons: [{ cur: "coins", price: 180, fn: () => { player.boosters.rocket += 1; }, msg: "تمت إضافة صاروخ مخطط ×1!" }] },
               { title: "قنبلة ملفوفة (×1)", art: getUrl("sprites/03_wrapped_bombs/wrapped_red.webp"), buttons: [{ cur: "coins", price: 200, fn: () => { player.boosters.wrapped = (player.boosters.wrapped || 0) + 1; }, msg: "تمت إضافة قنبلة ملفوفة ×1!" }] },
@@ -5813,6 +6651,7 @@
               },
               {
                 title: "حقيبة المساعدات الملكية (كل المساعدات ×2)",
+                sale: true,
                 art: getUrl(UI.iconBoosterSack),
                 full: true,
                 buttons: [
@@ -5824,19 +6663,20 @@
             for (const item of boosterItems) {
               const card = document.createElement("div");
               card.className = `shop-v2-card${item.full ? " is-full" : ""}`;
+              const saleHtml = item.sale && saleTagImg ? `<img class="shop-badge-sale" src="${saleTagImg}" alt="" />` : "";
               if (item.full) {
                 const left = document.createElement("div");
                 left.style.cssText = "display:flex;align-items:center;gap:8px;flex:1;";
-                left.innerHTML = `<img class="shop-v2-art" src="${item.art}" alt="" /><div class="shop-v2-title">${item.title}</div>`;
+                left.innerHTML = `${saleHtml}<img class="shop-v2-art" src="${item.art}" alt="" /><div class="shop-v2-title">${item.title}</div>`;
                 card.appendChild(left);
               } else {
-                card.innerHTML = `<img class="shop-v2-art" src="${item.art}" alt="" /><div class="shop-v2-title">${item.title}</div>`;
+                card.innerHTML = `${saleHtml}<img class="shop-v2-art" src="${item.art}" alt="" /><div class="shop-v2-title">${item.title}</div>`;
               }
               const btnWrap = document.createElement("div");
               btnWrap.className = "shop-dual-btns";
               if (item.full) btnWrap.style.width = "auto";
               for (const b of item.buttons) {
-                const icon = b.cur === "coins" ? getUiPackUrl("ui/icon_coin.png") : getUiPackUrl("ui/icon_gem.png");
+                const icon = b.cur === "coins" ? coinIcon : gemIcon;
                 const lbl = b.cur === "coins" ? `${fmtNum(b.price)}` : `${b.price}`;
                 const variant = b.cur === "coins" ? "gold" : "purple";
                 btnWrap.appendChild(makeArabicBtn(variant, lbl, () => buyWith(b.cur, b.price, b.fn, b.msg), {
@@ -5850,6 +6690,9 @@
             }
             body.appendChild(boosterGrid);
           } else if (currentTab === "gems") {
+            const coinBagArt = getMegaUrl("coins_bag_royal.png", getUiPackUrl("ui/icon_coin.png"));
+            const coinStackArt = getMegaUrl("coins_stack.png", getUiPackUrl("ui/icon_coin.png"));
+            const gemIcon = getMegaUrl("gem_single.png", getUiPackUrl("ui/icon_gem.png"));
             const exHeader = document.createElement("div");
             exHeader.className = "royal-section-title";
             exHeader.textContent = "تحويل الجواهر إلى عملات";
@@ -5858,14 +6701,14 @@
             const exGrid = document.createElement("div");
             exGrid.className = "shop-v2-grid";
             [
-              { gems: 50, coins: 1000, title: "50 جوهرة ← 1,000 كوين" },
-              { gems: 150, coins: 3500, title: "150 جوهرة ← 3,500 كوين" },
+              { gems: 50, coins: 1000, title: "50 جوهرة ← 1,000 كوين", art: coinStackArt },
+              { gems: 150, coins: 3500, title: "150 جوهرة ← 3,500 كوين", art: coinBagArt },
             ].forEach((ex) => {
               const c = document.createElement("div");
               c.className = "shop-v2-card";
-              c.innerHTML = `<img class="shop-v2-art" src="${getUiPackUrl("ui/icon_coin.png")}" alt="" /><div class="shop-v2-title">${ex.title}</div>`;
+              c.innerHTML = `<img class="shop-v2-art" src="${ex.art}" alt="" /><div class="shop-v2-title">${ex.title}</div>`;
               c.appendChild(makeArabicBtn("purple", `${ex.gems} جوهرة`, () => buyWith("gems", ex.gems, () => { player.coins += ex.coins; }, `تم تحويل ${ex.gems} جوهرة إلى ${fmtNum(ex.coins)} عملة!`), {
-                icon: getUiPackUrl("ui/icon_gem.png"),
+                icon: gemIcon,
                 small: true,
               }));
               exGrid.appendChild(c);
@@ -5879,20 +6722,22 @@
 
             const iapGrid = document.createElement("div");
             iapGrid.className = "shop-v2-grid";
+            const saleTagImg = getMegaUrl("sale_tag_red.png", "");
             const iapPacks = [
-              { title: "50 جوهرة", art: getUrl(UI.shopGemsCluster), id: "cmr_gems_50" },
-              { title: "180 جوهرة", art: getUrl(UI.shopGemsCluster), id: "cmr_gems_180" },
-              { title: "500 جوهرة", art: getUrl(UI.shopGemsChest), id: "cmr_gems_500" },
-              { title: "1,200 جوهرة", art: getUrl(UI.shopGemsChest), id: "cmr_gems_1200" },
-              { title: "الباقة الملكية الخاصة", art: getUrl(UI.shopGiftBundle), id: "cmr_royal_pack", full: true },
+              { title: "50 جوهرة", art: getMegaUrl("gem_cluster_3.png", getUrl(UI.shopGemsCluster)), id: "cmr_gems_50" },
+              { title: "180 جوهرة", art: getMegaUrl("gem_pouch.png", getUrl(UI.shopGemsCluster)), id: "cmr_gems_180" },
+              { title: "500 جوهرة", art: getMegaUrl("gem_chest_overflow.png", getUrl(UI.shopGemsChest)), id: "cmr_gems_500", sale: true },
+              { title: "1,200 جوهرة", art: getMegaUrl("gem_chest_overflow.png", getUrl(UI.shopGemsChest)), id: "cmr_gems_1200", sale: true },
+              { title: "الباقة الملكية الخاصة", art: getUrl(UI.shopGiftBundle), id: "cmr_royal_pack", full: true, sale: true },
             ];
             for (const pk of iapPacks) {
               const c = document.createElement("div");
               c.className = `shop-v2-card${pk.full ? " is-full" : ""}`;
+              const saleHtml = pk.sale && saleTagImg ? `<img class="shop-badge-sale" src="${saleTagImg}" alt="" />` : "";
               if (pk.full) {
-                c.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><img class="shop-v2-art" src="${pk.art}" alt="" /><div class="shop-v2-title">${pk.title}</div></div>`;
+                c.innerHTML = `${saleHtml}<div style="display:flex;align-items:center;gap:8px;"><img class="shop-v2-art" src="${pk.art}" alt="" /><div class="shop-v2-title">${pk.title}</div></div>`;
               } else {
-                c.innerHTML = `<img class="shop-v2-art" src="${pk.art}" alt="" /><div class="shop-v2-title">${pk.title}</div>`;
+                c.innerHTML = `${saleHtml}<img class="shop-v2-art" src="${pk.art}" alt="" /><div class="shop-v2-title">${pk.title}</div>`;
               }
               const blankBtn = document.createElement("button");
               blankBtn.type = "button";
@@ -5910,11 +6755,13 @@
           } else {
             // Hearts tab: Full Hearts Refill (250 gems) + 30m / 2h Unlimited Hearts packs
             const unlimSec = getUnlimitedHeartRemainSec();
+            const heartArt = getMegaUrl("icon_heart_gem.png", getV2Url("ui/icon_heart.png"));
+            const gemIcon = getMegaUrl("gem_single.png", getUiPackUrl("ui/icon_gem.png"));
             const hCard = document.createElement("div");
             hCard.className = "royal-card";
             hCard.innerHTML = `
               <div style="display:flex;align-items:center;gap:10px;">
-                <img src="${getV2Url("ui/icon_heart.png")}" style="width:40px;height:40px;object-fit:contain;" alt="" />
+                <img src="${heartArt}" style="width:40px;height:40px;object-fit:contain;" alt="" />
                 <div>
                   <div class="ar-game-text" style="font-size:0.88rem;">تعبئة القلوب بالكامل (5 قلوب)</div>
                   <div style="font-size:0.74rem;font-weight:800;color:#ffd9f2;">${unlimSec > 0 ? `قلوب لا نهائية نشطة (${fmtTimer(unlimSec)})` : `القلوب الحالية: ${player.hearts} / ${MAX_HEARTS}`}</div>
@@ -5928,7 +6775,7 @@
                 player.lastHeartTs = Date.now();
                 player.lastHeartTimestamp = player.lastHeartTs;
               }, "تمت تعبئة القلوب بالكامل 5/5!");
-            }, { icon: getUiPackUrl("ui/icon_gem.png"), small: true });
+            }, { icon: gemIcon, small: true });
             refillBtn.style.width = "100%";
             hCard.appendChild(refillBtn);
             body.appendChild(hCard);
@@ -5948,7 +6795,7 @@
                   player.unlimitedHeartUntil = baseTime + pack.ms;
                   player.hearts = MAX_HEARTS;
                 }, `تم تفعيل ${pack.title}!`);
-              }, { icon: getUiPackUrl("ui/icon_gem.png"), small: true }));
+              }, { icon: gemIcon, small: true }));
               unlimGrid.appendChild(uc);
             });
             body.appendChild(unlimGrid);
@@ -6765,37 +7612,42 @@
       /* ---------------- INTERACTIVE KING GUIDE (جولة الملك الترحيبية) ---------------- */
       const KING_GUIDE_SLIDES = [
         {
-          title: "أهلاً بك في ممالك الحلوى الخمس!",
-          text: "تبدأ مغامرتك في مملكة البهجة (1–50). كلما أكملت 50 مرحلة ستُفتح لك مملكة جديدة بتأثير القفل الذهبي الساحر: الآيس كريم، الفراولة، الشوكولاتة، والكراميل!",
-          icon: "🏰",
+          title: "أهلاً بك في كتاب الممالك العشر السحري!",
+          text: "استكشف 10 ممالك سحرية (من المرحلة 1 إلى 500) داخل صفحات الكتاب السحري: من مملكة البهجة والآيس كريم حتى مملكة الفشار والحلوى!",
+          megaIcon: "icon_crown_gold.png",
+          fallbackIcon: "./assets/map/ui/icon_trophy.png",
         },
         {
           title: "القلوب والعملات والجواهر النادرة",
           text: "لديك 5 قلوب وتتجدد تلقائياً بقلب كل 30 دقيقة. العملات الذهبية تشتري بها المساعدات، أما الجواهر الوردية فهي عملة نادرة ثمينة لتعبئة القلوب والباقات الخاصة!",
-          icon: "💎",
+          megaIcon: "gem_single.png",
+          fallbackIcon: "./assets/map/ui/icon_gem.png",
         },
         {
           title: "المتجر والمهام وإطارات الملف الشخصي",
-          text: "زر المتجر للإعلانات المجانية (+150 عملة)، واجمع مكافآت 7 أيام لتنال 15 جوهرة في اليوم السابع! غيّر اسمك واختر من 6 شخصيات وافتح 5 إطارات ملكية للممالك.",
-          icon: "👑",
+          text: "زر المتجر للإعلانات المجانية (+150 عملة)، واجمع مكافآت 7 أيام لتنال 15 جوهرة في اليوم السابع! غيّر اسمك واختر شخصيتك وافتح الإطارات الملكية للممالك.",
+          megaIcon: "icon_trophy_gold.png",
+          fallbackIcon: "./assets/map/ui/icon_trophy.png",
         },
         {
           title: "أسرار المطابقة والمجموعات الخاصة",
           text: "طابق 4 حلوى لصنع صاروخ مخطط، أو شكل L/T لقنبلة ملفوفة، أو 5 قطع لصنع كرة الألوان، أو مربع 2×2 لسمكة ذكية. ادمج القطع الخاصة معاً لانفجارات مذهلة!",
-          icon: "⚡",
+          megaIcon: "gem_cluster_3.png",
+          fallbackIcon: "./assets/v2/ui/star_gold.png",
         },
       ];
 
       function openKingGuideModal(stepIdx = 0) {
         const idx = Math.max(0, Math.min(KING_GUIDE_SLIDES.length - 1, stepIdx));
         const slide = KING_GUIDE_SLIDES[idx];
+        const slideImg = getMegaUrl(slide.megaIcon, slide.fallbackIcon);
         openModal("جولة الملك الترحيبية", (body) => {
           const card = document.createElement("div");
           card.className = "royal-card";
           card.style.textAlign = "center";
           card.style.alignItems = "center";
           card.innerHTML = `
-            <div style="font-size:2.1rem;">${slide.icon}</div>
+            <img src="${slideImg}" style="width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(10,16,42,0.6));" alt="" />
             <div class="ar-game-text" style="font-size:1rem;color:#ffe885;">${slide.title}</div>
             <p style="margin:2px 0 4px;font-size:0.86rem;font-weight:700;color:#fff7e6;line-height:1.6;">${slide.text}</p>
             <div style="display:flex;gap:6px;margin-top:4px;">
@@ -6830,14 +7682,19 @@
           game.state = "paused";
         }
         openModal(inGame ? "الإعدادات والإيقاف" : "الإعدادات", (body) => {
-          // 4 Glossy Circular Toggles: الموسيقى, المؤثرات, الاهتزاز, التلميحات
+          // 4 Glossy Circular Toggles using Megapack PNG assets: الموسيقى, المؤثرات, الاهتزاز, التلميحات
           const circleGrid = document.createElement("div");
           circleGrid.className = "settings-circle-grid";
+          const musicPng = getMegaUrl("btn_music_blue.png", "");
+          const soundOnPng = getMegaUrl("btn_sound_green.png", "");
+          const soundOffPng = getMegaUrl("btn_sound_off_red.png", "");
+          const bellPng = getMegaUrl("btn_bell_pink.png", "");
+          const globePng = getMegaUrl("btn_language_globe.png", "");
           const toggles = [
-            { key: "musicOn", label: "الموسيقى", icon: "🎵", onToggle: () => Sound.syncMusic() },
-            { key: "sfxOn", label: "المؤثرات", icon: "🔊", onToggle: () => {} },
-            { key: "vibrationOn", label: "الاهتزاز", icon: "📳", onToggle: () => triggerHaptic(25) },
-            { key: "hintsOn", label: "التلميحات", icon: "💡", onToggle: () => {} },
+            { key: "musicOn", label: "الموسيقى", img: musicPng, emoji: "🎵", onToggle: () => Sound.syncMusic() },
+            { key: "sfxOn", label: "المؤثرات", img: player.sfxOn ? soundOnPng : soundOffPng, emoji: "🔊", onToggle: () => {} },
+            { key: "vibrationOn", label: "الاهتزاز", img: bellPng, emoji: "📳", onToggle: () => triggerHaptic(25) },
+            { key: "hintsOn", label: "التلميحات", img: globePng, emoji: "💡", onToggle: () => {} },
           ];
           toggles.forEach((t) => {
             const isOn = Boolean(player[t.key]);
@@ -6845,7 +7702,10 @@
             btn.type = "button";
             btn.className = `circle-toggle-btn ${isOn ? "is-on" : "is-off"}`;
             btn.setAttribute("aria-label", `${t.label} ${isOn ? "مفعل" : "متوقف"}`);
-            btn.innerHTML = `<span class="circle-toggle-orb">${t.icon}</span><span class="circle-toggle-lbl">${t.label}</span>`;
+            const orbHtml = t.img
+              ? `<img src="${t.img}" style="width:36px;height:36px;object-fit:contain;" alt="${t.label}" />`
+              : t.emoji;
+            btn.innerHTML = `<span class="circle-toggle-orb">${orbHtml}</span><span class="circle-toggle-lbl">${t.label}</span>`;
             btn.onclick = () => {
               player[t.key] = !player[t.key];
               savePlayer();
@@ -6857,21 +7717,40 @@
           });
           body.appendChild(circleGrid);
 
-          // Notifications Toggle Row
+          // Notifications Toggle Row with Megapack toggle_on_green.png / toggle_off_grey.png
+          const toggleOnImg = getMegaUrl("toggle_on_green.png", "");
+          const toggleOffImg = getMegaUrl("toggle_off_grey.png", "");
           const notifCard = document.createElement("div");
           notifCard.className = "royal-card";
           const notifRow = document.createElement("div");
           notifRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;";
-          notifRow.innerHTML = `<span style="font-size:0.88rem;font-weight:800;color:#fff8e0;">🔔 الإشعارات الملكية</span>`;
-          const notifBtn = makeArabicBtn(player.notificationsOn ? "green" : "purple", player.notificationsOn ? "مفعّلة" : "متوقفة", () => {
-            player.notificationsOn = !player.notificationsOn;
-            savePlayer();
-            if (player.notificationsOn && typeof Notification !== "undefined" && Notification.permission === "default") {
-              Notification.requestPermission().catch(() => {});
-            }
-            openSettingsModal(inGame);
-          }, { small: true });
-          notifRow.appendChild(notifBtn);
+          notifRow.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;font-size:0.88rem;font-weight:800;color:#fff8e0;">${bellPng ? `<img src="${bellPng}" style="width:24px;height:24px;object-fit:contain;" alt="" />` : "🔔 "}الإشعارات الملكية</span>`;
+          if (toggleOnImg && toggleOffImg) {
+            const swBtn = document.createElement("button");
+            swBtn.type = "button";
+            swBtn.setAttribute("aria-label", player.notificationsOn ? "إيقاف الإشعارات" : "تفعيل الإشعارات");
+            swBtn.innerHTML = `<img class="toggle-img-switch" src="${player.notificationsOn ? toggleOnImg : toggleOffImg}" alt="" />`;
+            swBtn.onclick = () => {
+              Sound.click();
+              player.notificationsOn = !player.notificationsOn;
+              savePlayer();
+              if (player.notificationsOn && typeof Notification !== "undefined" && Notification.permission === "default") {
+                Notification.requestPermission().catch(() => {});
+              }
+              openSettingsModal(inGame);
+            };
+            notifRow.appendChild(swBtn);
+          } else {
+            const notifBtn = makeArabicBtn(player.notificationsOn ? "green" : "purple", player.notificationsOn ? "مفعّلة" : "متوقفة", () => {
+              player.notificationsOn = !player.notificationsOn;
+              savePlayer();
+              if (player.notificationsOn && typeof Notification !== "undefined" && Notification.permission === "default") {
+                Notification.requestPermission().catch(() => {});
+              }
+              openSettingsModal(inGame);
+            }, { small: true });
+            notifRow.appendChild(notifBtn);
+          }
           notifCard.appendChild(notifRow);
           body.appendChild(notifCard);
 
@@ -6967,7 +7846,7 @@
             accCard.appendChild(accRow);
           }
 
-          if (hasGoogle || hasFacebook || currentFbUser) {
+          if (hasGoogle || hasFacebook || currentFbUser || player.loggedIn) {
             accCard.appendChild(makeArabicBtn("red", "تسجيل الخروج", async () => {
               try {
                 await flushCloudSaveNow();
@@ -6975,12 +7854,14 @@
               } catch {}
               lastCloudSyncedUid = null;
               player.account = "guest";
+              player.loggedIn = false;
               player.email = "";
               player.uid = "";
               savePlayer(false);
               renderLobbyBars();
+              closeModal();
               showToast("تم تسجيل الخروج بنجاح!");
-              openSettingsModal(inGame);
+              showScreen("login");
             }, { small: true }));
           }
           body.appendChild(accCard);
@@ -7263,23 +8144,40 @@
         return def.damageSprites[idx];
       }
 
-      function triggerCallout(wordKey) {
+      function triggerCallout(wordKey, arText = "") {
         const path = WORDS[wordKey];
         if (!path) return;
         const overlay = $("calloutOverlay");
+        if (!overlay) return;
         overlay.innerHTML = "";
         const img = document.createElement("img");
         img.className = "callout-pop";
         img.src = getUrl(path);
         img.alt = wordKey;
         overlay.appendChild(img);
+        if (arText) {
+          const pill = document.createElement("span");
+          pill.className = "callout-ar-pill game-text-gold";
+          pill.textContent = arText;
+          overlay.appendChild(pill);
+        }
       }
 
       function triggerBoardShake() {
         const wrap = $("boardStageWrap");
+        if (!wrap) return;
         wrap.classList.remove("is-shaking");
         void wrap.offsetWidth;
         wrap.classList.add("is-shaking");
+      }
+
+      function triggerMicroBoardShake() {
+        const wrap = $("boardStageWrap");
+        if (!wrap) return;
+        wrap.classList.remove("is-micro-shaking");
+        void wrap.offsetWidth;
+        wrap.classList.add("is-micro-shaking");
+        setTimeout(() => wrap.classList.remove("is-micro-shaking"), 130);
       }
 
       function spawnParticles(r, c, colorHex, count = 10, kind = "dot") {
@@ -7790,7 +8688,8 @@
         const sNum = Math.max(1, Number(stageNum) || 1);
         const prep = prepareDeterministicStage(sNum);
         const cfg = prep.cfg;
-        const realmV2 = LIVING_REALMS[Math.max(0, Math.min(4, (cfg.realm.index || 1) - 1))] || LIVING_REALMS[0];
+        const kId = window.CMRStorybook ? window.CMRStorybook.getKingdomForStage(sNum).id : Math.max(1, Math.min(10, cfg.realm?.index || 1));
+        const realmV2 = getRealmV2Config(kId);
         const diffAr = cfg.difficulty === "super_hard"
           ? { text: "فائقة الصعوبة", bg: "linear-gradient(180deg,#ff446b,#a8082a)" }
           : cfg.difficulty === "hard"
@@ -7939,9 +8838,11 @@
         game._poppedStars = [false, false, false];
         game.goals = cfg.goals.map((g) => ({ ...g, remaining: g.target, _prevRemaining: g.target, _chkPlayed: false }));
 
-        // Set Custom V2 Static WebP Board Background for the Active Realm (60 FPS smooth)
-        const realmIdx = Math.max(1, Math.min(5, cfg.realm.index || 1));
-        const realmV2 = LIVING_REALMS[realmIdx - 1] || LIVING_REALMS[0];
+        // Set Custom V2 Static WebP Board Background for the Active Kingdom (1..10, 60 FPS smooth)
+        const realmIdx = window.CMRStorybook
+          ? window.CMRStorybook.getKingdomForStage(stageNum).id
+          : Math.max(1, Math.min(10, cfg.realm?.index || 1));
+        const realmV2 = getRealmV2Config(realmIdx);
         const gs = $("gameScreen");
         gs.style.backgroundImage = `url("${getV2Url(realmV2.boardBg)}")`;
         gs.classList.remove("tod-morning", "tod-sunset", "tod-twilight");
@@ -8206,6 +9107,10 @@
       }
 
       function decrementGoal(kind, id) {
+        if (window.CMRStorybook?.decrementGoalImmutable) {
+          game.goals = window.CMRStorybook.decrementGoalImmutable(game.goals, kind, id);
+          return;
+        }
         const g = game.goals.find((x) => x.kind === kind && x.id === id && x.remaining > 0);
         if (g) g.remaining = Math.max(0, g.remaining - 1);
       }
@@ -8273,6 +9178,7 @@
                   else if (tc.overlay) damageObstacleAt(rr, cc, true);
                   else if (tc.piece && tc.piece.kind !== "collectible") {
                     spawnParticles(rr, cc, colorToHex(tc.piece.color), 5);
+                    if (tc.piece.color) decrementGoal("collect_color", tc.piece.color);
                     if (tc.piece.kind === "time_bomb") decrementGoal("clear_obstacle", "time_bomb");
                     if (tc.piece.kind === "mystery_egg") decrementGoal("clear_obstacle", "mystery_egg");
                     tc.piece = null;
@@ -8548,6 +9454,7 @@
 
         cell.piece = null;
         if (p.color) {
+          decrementGoal("collect_color", p.color);
           player.colorRushScore = (player.colorRushScore || 0) + 1;
         }
         spawnParticles(r, c, colorToHex(p.color), 9);
@@ -8976,10 +9883,10 @@
           player.totalMatches += groups.length;
           Sound.pop(combo);
 
-          if (combo === 2) triggerCallout("sweet");
-          else if (combo === 3) triggerCallout("tasty");
-          else if (combo === 4) triggerCallout("divine");
-          else if (combo >= 5) triggerCallout("legendary");
+          const comboFb = window.CMRStorybook?.resolveComboFeedback?.(combo, null) || null;
+          if (comboFb) {
+            triggerCallout(comboFb.wordKey, comboFb.text);
+          }
 
           const toDetonate = [];
           const specialsToCreate = [];
@@ -9007,6 +9914,13 @@
             if (swapOrigin) {
               const hit = g.cells.find((pt) => pt.r === swapOrigin.r && pt.c === swapOrigin.c);
               if (hit) anchor = hit;
+            }
+
+            if (combo >= 2 || spawnSpec) {
+              const cx = game.offsetX + (anchor.c + 0.5) * game.cellPx;
+              const cy = game.offsetY + (anchor.r + 0.5) * game.cellPx;
+              spawnSplashRing(cx, cy, "#FACC15", spawnSpec ? 1.35 : 1.1);
+              spawnParticles(anchor.r, anchor.c, "#FEF08A", 14, "sparkle");
             }
 
             for (const pt of g.cells) {
@@ -9053,7 +9967,8 @@
         // Color Bomb + Color Bomb -> Rainbow Lightning Storm + Full-Board Prismatic Sweep!
         if (s1 === "color_bomb" && s2 === "color_bomb") {
           Sound.comboDoubleColorBall();
-          triggerCallout("legendary");
+          const cbFb = window.CMRStorybook?.resolveComboFeedback?.(1, "double_color_bomb");
+          triggerCallout(cbFb?.wordKey || "legendary", cbFb?.text || "أسطوري!");
           const orbSprite = getPieceSpritePath(p1);
           game.board[r1][c1].piece = null;
           game.board[r2][c2].piece = null;
@@ -9074,7 +9989,7 @@
           });
           if (game.stageRunId !== runId) return true;
           Sound.bombBlast(0.9);
-          triggerBoardShake();
+          triggerMicroBoardShake();
           spawnBombBlast(r2, c2, "#FFE24A", 6.2, true);
           await processDetonationQueue(all);
           return true;
@@ -9090,7 +10005,8 @@
           const orbSprite = getPieceSpritePath(cbPiece);
 
           Sound.colorBallLightning();
-          triggerCallout(convertSpec ? "divine" : "sweet");
+          const csFb = window.CMRStorybook?.resolveComboFeedback?.(1, convertSpec ? "color_bomb_special" : "color_bomb_single");
+          triggerCallout(csFb?.wordKey || (convertSpec ? "divine" : "sweet"), csFb?.text || "");
           game.board[cbPos.r][cbPos.c].piece = null;
 
           const targets = [];
@@ -9111,7 +10027,7 @@
           if (game.stageRunId !== runId) return true;
 
           Sound.bombBlast(1.0);
-          triggerBoardShake();
+          triggerMicroBoardShake();
           damageAdjacentObstacles(targets);
           await processDetonationQueue(targets);
           return true;
@@ -9121,8 +10037,9 @@
         const isStriped = (s) => s === "striped_h" || s === "striped_v";
         if (isStriped(s1) && isStriped(s2)) {
           Sound.rocketBlast();
-          triggerBoardShake();
-          triggerCallout("tasty");
+          triggerMicroBoardShake();
+          const ssFb = window.CMRStorybook?.resolveComboFeedback?.(1, "double_rocket");
+          triggerCallout(ssFb?.wordKey || "tasty", ssFb?.text || "لذيذ!");
           const col1 = colorToHex(p1.color);
           const col2 = colorToHex(p2.color);
           game.board[r1][c1].piece = null;
@@ -9148,7 +10065,8 @@
           const spriteV = M3.SPRITE_MANIFEST.stripedV[comboColor] || M3.SPRITE_MANIFEST.stripedV.red;
 
           Sound.comboRocketBomb();
-          triggerCallout("divine");
+          const rbFb = window.CMRStorybook?.resolveComboFeedback?.(1, "rocket_bomb");
+          triggerCallout(rbFb?.wordKey || "divine", rbFb?.text || "مذهل!");
           game.board[r1][c1].piece = null;
           game.board[r2][c2].piece = null;
 
@@ -9172,7 +10090,7 @@
           game.giantCombo.sprite = spriteH;
           game.giantCombo.startTs = performance.now();
           Sound.rocketBlast();
-          triggerBoardShake();
+          triggerMicroBoardShake();
           spawnRocketBeam("h", r2, c2, colHex, { thicknessMul: 2.65, decay: 1.75, speed: 5.0 });
           const hQueue = [];
           for (let d = -1; d <= 1; d++) {
@@ -9195,7 +10113,7 @@
             game.giantCombo.startTs = performance.now();
           }
           Sound.rocketBlast();
-          triggerBoardShake();
+          triggerMicroBoardShake();
           spawnRocketBeam("v", r2, c2, colHex, { thicknessMul: 2.65, decay: 1.75, speed: 5.0 });
           const vQueue = [];
           for (let d = -1; d <= 1; d++) {
@@ -9214,12 +10132,13 @@
           return true;
         }
 
-        // Wrapped + Wrapped -> Impressive Candy Crush DOUBLE BOMB 5x5 Shockwave Blast!
+        // Wrapped + Wrapped -> Impressive Candy Crush DOUBLE BOMB 5x5 Shockwave Blast + 2px 120ms Micro-Shake!
         if (s1 === "wrapped" && s2 === "wrapped") {
           const colHex = colorToHex(p2.color || p1.color || "orange");
           const wrapSprite = getPieceSpritePath(p2);
           Sound.comboDoubleBomb();
-          triggerCallout("divine");
+          const dbFb = window.CMRStorybook?.resolveComboFeedback?.(1, "double_bomb");
+          triggerCallout(dbFb?.wordKey || "divine", dbFb?.text || "مذهل!");
           game.board[r1][c1].piece = null;
           game.board[r2][c2].piece = null;
 
@@ -9239,7 +10158,7 @@
 
           // BLAST #1
           Sound.bombBlast(1.0);
-          triggerBoardShake();
+          triggerMicroBoardShake();
           spawnBombBlast(r2, c2, colHex, 2.95, true);
           const q1 = [];
           for (let dr = -2; dr <= 2; dr++) {
@@ -9253,7 +10172,7 @@
 
           // BLAST #2
           Sound.bombBlast(1.16);
-          triggerBoardShake();
+          triggerMicroBoardShake();
           spawnBombBlast(r2, c2, "#FF6EC7", 3.3, true);
           const q2 = [];
           for (let dr = -2; dr <= 2; dr++) {
@@ -9585,77 +10504,147 @@
         }
       }
 
+      function launchFlyingHudRewards(rewCoins = 0, rewGems = 0) {
+        const coinSrc = getMegaUrl("icon_coin_gold.png", getUiPackUrl("ui/icon_coin.png"));
+        const gemSrc = getMegaUrl("gem_single.png", getUiPackUrl("ui/icon_gem.png"));
+        const targetEl = document.querySelector("#modalShell") || document.body;
+        const rect = targetEl.getBoundingClientRect();
+        const startX = rect.left + rect.width * 0.5;
+        const startY = rect.top + rect.height * 0.45;
+        const spawnBatch = (count, src, targetSelector, endXFrac) => {
+          const dest = $(targetSelector)?.closest("button, .living-currency-pill, div") || $(targetSelector);
+          const dRect = dest ? dest.getBoundingClientRect() : null;
+          const ex = dRect && dRect.width > 0 ? dRect.left + dRect.width * 0.5 : window.innerWidth * endXFrac;
+          const ey = dRect && dRect.height > 0 ? dRect.top + dRect.height * 0.5 : 28;
+          for (let i = 0; i < count; i++) {
+            const img = document.createElement("img");
+            img.className = "hud-fly-particle";
+            img.src = src;
+            img.alt = "";
+            img.style.left = `${startX - 14}px`;
+            img.style.top = `${startY - 14}px`;
+            document.body.appendChild(img);
+            const t0 = performance.now() + i * 75;
+            const dur = 680;
+            const ctrlX = (startX + ex) * 0.5 + (i % 2 === 0 ? -48 : 48);
+            const ctrlY = Math.min(startY, ey) - 65 - (i % 3) * 18;
+            const step = (now) => {
+              if (now < t0) { requestAnimationFrame(step); return; }
+              const u = Math.min(1, (now - t0) / dur);
+              const omt = 1 - u;
+              const x = omt * omt * startX + 2 * omt * u * ctrlX + u * u * ex;
+              const y = omt * omt * startY + 2 * omt * u * ctrlY + u * u * ey;
+              const sc = 0.65 + Math.sin(u * Math.PI) * 0.55;
+              img.style.transform = `translate3d(${x - startX}px, ${y - startY}px, 0) scale(${sc.toFixed(2)})`;
+              img.style.opacity = u > 0.85 ? String((1 - u) / 0.15) : "1";
+              if (u < 1) {
+                requestAnimationFrame(step);
+              } else {
+                img.remove();
+                if (dest) {
+                  dest.classList.remove("is-hud-pop");
+                  void dest.offsetWidth;
+                  dest.classList.add("is-hud-pop");
+                }
+              }
+            };
+            requestAnimationFrame(step);
+          }
+        };
+        if (rewCoins > 0) spawnBatch(6, coinSrc, "livingCoinsVal", 0.55);
+        if (rewGems > 0) spawnBatch(4, gemSrc, "livingGemsVal", 0.72);
+      }
+
       function openVictoryModal(earnedStars, rewCoins, rewGems, unlockedNewLivingRealm) {
         let doubled = false;
+        const wingsBanner = getMegaUrl("banner_victory_wings.png", "");
+        const starsClusterImg = getMegaUrl("stars_3_cluster.png", "");
+        const coinImg = getMegaUrl("icon_coin_gold.png", getUiPackUrl("ui/icon_coin.png"));
+        const gemImg = getMegaUrl("gem_single.png", getUiPackUrl("ui/icon_gem.png"));
         openModal("أحسنت! فوز رائع", (body) => {
-          // 3 star slots animating ONLY earned stars (1..3) sequentially 400ms apart
-          const starsRow = document.createElement("div");
-          starsRow.className = "victory-stars-row";
-          const starImgs = [];
-          for (let i = 0; i < 3; i++) {
-            const sImg = document.createElement("img");
-            sImg.className = "victory-star-slot";
-            sImg.src = getV2Url("ui/star_empty.png");
-            sImg.alt = `نجمة ${i + 1}`;
-            starsRow.appendChild(sImg);
-            starImgs.push(sImg);
+          if (wingsBanner) {
+            const bWrap = document.createElement("div");
+            bWrap.className = "banner-outcome-wrap";
+            bWrap.innerHTML = `<img class="banner-outcome-img" src="${wingsBanner}" alt="فوز ملكي" /><span class="ar-game-text banner-outcome-label">فوز ملكي!</span>`;
+            body.appendChild(bWrap);
           }
-          body.appendChild(starsRow);
 
-          for (let s = 0; s < earnedStars; s++) {
-            setTimeout(() => {
-              const target = starImgs[s];
-              if (!target) return;
-              target.src = getV2Url("ui/star_gold.png");
-              target.classList.add("is-popped");
-              Sound.pop(s + 2);
-              triggerHaptic(18);
-            }, 260 + s * 400);
+          if (earnedStars === 3 && starsClusterImg) {
+            const clImg = document.createElement("img");
+            clImg.src = starsClusterImg;
+            clImg.alt = "3 نجوم";
+            clImg.style.cssText = "width:126px;height:auto;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(250,204,21,0.55));margin:-4px 0;";
+            body.appendChild(clImg);
+          } else {
+            // 3 star slots animating ONLY earned stars (1..2) sequentially 400ms apart
+            const starsRow = document.createElement("div");
+            starsRow.className = "victory-stars-row";
+            const starImgs = [];
+            for (let i = 0; i < 3; i++) {
+              const sImg = document.createElement("img");
+              sImg.className = "victory-star-slot";
+              sImg.src = getV2Url("ui/star_empty.png");
+              sImg.alt = `نجمة ${i + 1}`;
+              starsRow.appendChild(sImg);
+              starImgs.push(sImg);
+            }
+            body.appendChild(starsRow);
+
+            for (let s = 0; s < earnedStars; s++) {
+              setTimeout(() => {
+                const target = starImgs[s];
+                if (!target) return;
+                target.src = getV2Url("ui/star_gold.png");
+                target.classList.add("is-popped");
+                Sound.pop(s + 2);
+                triggerHaptic(18);
+              }, 260 + s * 400);
+            }
           }
 
           const scoreCard = document.createElement("div");
           scoreCard.className = "royal-card";
-          scoreCard.style.cssText = "justify-content:center;gap:10px;padding:8px 12px;";
+          scoreCard.style.cssText = "justify-content:center;gap:8px;padding:6px 10px;";
           scoreCard.innerHTML = `
-            <span style="font-size:0.84rem;font-weight:800;color:#ebd6ff;">النتيجة النهائية:</span>
-            <span class="ar-game-text" style="font-size:1.15rem;color:#ffe678;">${(game.score || 0).toLocaleString("en-US")}</span>
+            <span style="font-size:0.82rem;font-weight:800;color:#ebd6ff;">النتيجة النهائية:</span>
+            <span class="ar-game-text" style="font-size:1.05rem;color:#ffe678;">${(game.score || 0).toLocaleString("en-US")}</span>
           `;
           body.appendChild(scoreCard);
 
           if (game.config?.realm?.isPortalGateStage) {
             const portalNote = document.createElement("div");
             portalNote.className = "ar-game-text";
-            portalNote.style.cssText = "font-size:0.9rem;color:#82ffb2;";
+            portalNote.style.cssText = "font-size:0.86rem;color:#82ffb2;";
             portalNote.textContent = "تم فتح بوابة المملكة الجديدة وإطارها الملكي!";
             body.appendChild(portalNote);
           }
 
           const rewGrid = document.createElement("div");
-          rewGrid.style.cssText = "width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;";
+          rewGrid.style.cssText = "width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;";
           const coinsValEl = document.createElement("span");
           coinsValEl.className = "ar-game-text";
           coinsValEl.dir = "ltr";
-          coinsValEl.style.fontSize = "1.1rem";
+          coinsValEl.style.fontSize = "1.02rem";
           coinsValEl.textContent = `+${rewCoins}`;
           const cBox = document.createElement("div");
           cBox.className = "royal-card";
-          cBox.style.cssText = "flex-direction:column;gap:4px;padding:10px;";
-          cBox.innerHTML = `<img src="${getUiPackUrl("ui/icon_coin.png")}" style="width:36px;height:36px;object-fit:contain;" alt="عملات" />`;
+          cBox.style.cssText = "flex-direction:row;justify-content:center;gap:6px;padding:6px 10px;";
+          cBox.innerHTML = `<img src="${coinImg}" style="width:28px;height:28px;object-fit:contain;" alt="عملات" />`;
           cBox.appendChild(coinsValEl);
           rewGrid.appendChild(cBox);
 
           const gBox = document.createElement("div");
           gBox.className = "royal-card";
-          gBox.style.cssText = "flex-direction:column;gap:4px;padding:10px;";
+          gBox.style.cssText = "flex-direction:row;justify-content:center;gap:6px;padding:6px 10px;";
           gBox.innerHTML = `
-            <img src="${getUiPackUrl("ui/icon_gem.png")}" style="width:36px;height:36px;object-fit:contain;" alt="جواهر" />
-            <span class="ar-game-text" dir="ltr" style="font-size:1.1rem;color:#ff9fe5;">+${rewGems}</span>
+            <img src="${gemImg}" style="width:28px;height:28px;object-fit:contain;" alt="جواهر" />
+            <span class="ar-game-text" dir="ltr" style="font-size:1.02rem;color:#ff9fe5;">+${rewGems}</span>
           `;
           rewGrid.appendChild(gBox);
           body.appendChild(rewGrid);
 
           const stack = document.createElement("div");
-          stack.style.cssText = "width:100%;display:flex;flex-direction:column;gap:8px;margin-top:4px;";
+          stack.style.cssText = "width:100%;display:flex;flex-direction:column;gap:6px;margin-top:2px;";
 
           const dblBtn = makeArabicBtn("gold", "شاهد إعلان ← مضاعفة العملات (×2)", () => {
             if (doubled) return;
@@ -9664,6 +10653,7 @@
               player.coins += rewCoins;
               savePlayer();
               renderLobbyBars();
+              launchFlyingHudRewards(rewCoins, 0);
               showToast(`تمت مضاعفة العملات! +${rewCoins} عملة إضافية!`);
               openVictoryModal(earnedStars, rewCoins * 2, rewGems, unlockedNewLivingRealm);
             });
@@ -9678,7 +10668,9 @@
               if (unlockedNewLivingRealm) {
                 showScreen("worldMap");
               } else {
-                player.selectedRealmIndex = Math.floor((toStage - 1) / 50) + 1;
+                player.selectedRealmIndex = window.CMRStorybook
+                  ? window.CMRStorybook.getKingdomForStage(toStage).id
+                  : Math.floor((toStage - 1) / 50) + 1;
                 pendingStageWalk = { fromStage, toStage };
                 showScreen("stageMap");
               }
@@ -9692,6 +10684,7 @@
           );
           body.appendChild(stack);
         }, { closable: false, kingPose: "king/king_victory.png" });
+        launchFlyingHudRewards(rewCoins, rewGems);
       }
 
       async function finishStageVictory(skipFinale = false) {
@@ -9796,15 +10789,18 @@
         if (game.stageNumber >= player.highestStage) {
           player.highestStage = game.stageNumber + 1;
         }
-        const nextRealm = M3.getRealmForStage(player.highestStage);
-        player.selectedRealmIndex = nextRealm.index;
+        const nextRealm = window.CMRStorybook
+          ? window.CMRStorybook.getKingdomForStage(player.highestStage)
+          : M3.getRealmForStage(player.highestStage);
+        const nextId = nextRealm.id || nextRealm.index || 1;
+        player.selectedRealmIndex = nextId;
         const unlockedNewLivingRealm =
-          [50, 100, 150, 200].includes(game.stageNumber) &&
+          [50, 100, 150, 200, 250, 300, 350, 400, 450].includes(game.stageNumber) &&
           prevHighest <= game.stageNumber &&
-          nextRealm.index <= 5 &&
-          !player.unlockedRealmsSeen[String(nextRealm.index)];
+          nextId <= 10 &&
+          !player.unlockedRealmsSeen[String(nextId)];
         if (unlockedNewLivingRealm) {
-          player.pendingUnlockRealm = nextRealm.index;
+          player.pendingUnlockRealm = nextId;
         }
         savePlayer();
 
@@ -9826,7 +10822,14 @@
         player.winStreak = 0;
         savePlayer();
 
+        const defeatBanner = getMegaUrl("banner_defeat_ice.png", "");
         openModal(outOfMoves ? "انتهت الحركات!" : "حاول مرة أخرى!", (body) => {
+          if (defeatBanner) {
+            const dWrap = document.createElement("div");
+            dWrap.className = "banner-outcome-wrap";
+            dWrap.innerHTML = `<img class="banner-outcome-img" src="${defeatBanner}" alt="انتهت المحاولة" /><span class="ar-game-text banner-outcome-label">حاول مجدداً!</span>`;
+            body.appendChild(dWrap);
+          }
           const info = document.createElement("div");
           info.className = "royal-card";
           info.style.cssText = "flex-direction:column;gap:6px;padding:12px;text-align:center;";
@@ -10701,6 +11704,7 @@
         fn();
       };
       $("livingProfileBtn").onclick = () => ensurePackThen(() => openProfileModal());
+      if ($("livingHeartsBtn")) $("livingHeartsBtn").onclick = () => ensurePackThen(() => openShopModal("hearts"));
       $("livingCoinsBtn").onclick = () => ensurePackThen(() => openShopModal("boosters"));
       $("livingGemsBtn").onclick = () => ensurePackThen(() => openShopModal("gems"));
       $("livingSettingsBtn").onclick = () => ensurePackThen(() => openSettingsModal(false));
@@ -10709,6 +11713,25 @@
       $("livingNavMissions").onclick = () => ensurePackThen(() => openQuestsModal());
       $("livingNavRewards").onclick = () => ensurePackThen(() => openDailyRewardModal());
       $("livingNavShop").onclick = () => ensurePackThen(() => openShopModal("offers"));
+
+      if ($("btnBookPrev")) $("btnBookPrev").onclick = () => { Sound.click(); flipStorybookToSpread(activeBookSpread - 1, -1); };
+      if ($("btnBookNext")) $("btnBookNext").onclick = () => { Sound.click(); flipStorybookToSpread(activeBookSpread + 1, 1); };
+      if ($("btnStageBackToBook")) $("btnStageBackToBook").onclick = () => { Sound.click(); showScreen("worldMap"); };
+
+      const bookCardEl = $("storybookBookCard");
+      if (bookCardEl) {
+        let bookSwipeStartX = null;
+        bookCardEl.addEventListener("pointerdown", (ev) => { bookSwipeStartX = ev.clientX; });
+        bookCardEl.addEventListener("pointerup", (ev) => {
+          if (bookSwipeStartX == null) return;
+          const dx = ev.clientX - bookSwipeStartX;
+          bookSwipeStartX = null;
+          if (Math.abs(dx) > 42) {
+            flipStorybookToSpread(activeBookSpread + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+          }
+        });
+        bookCardEl.addEventListener("pointercancel", () => { bookSwipeStartX = null; });
+      }
 
       $("btnEventStreak").onclick = () => ensurePackThen(() => openStreakModal());
       $("btnEventWheel").onclick = () => ensurePackThen(() => openLuckyWheelModal());
@@ -10794,6 +11817,17 @@
           assetsLoaded: assetUrls.size,
           masterPackReady,
         }),
+        getStorybookState: () => ({
+          activeSpread: activeBookSpread,
+          spreads: window.CMRStorybook?.STORYBOOK_SPREADS?.length || 5,
+          kingdomsCount: LIVING_REALMS.length,
+          unlockedKingdoms: LIVING_REALMS.filter((r) => player.highestStage >= r.unlockStage).map((r) => r.index),
+        }),
+        flipBook: (spreadIdx, dir = 1) => flipStorybookToSpread(spreadIdx, dir),
+        enterKingdom: (id = 1) => {
+          const k = window.CMRStorybook?.getKingdomById(id) || LIVING_REALMS[0];
+          return enterKingdomFromBook(k);
+        },
         getLivingMapState: () => {
           const sv = $("startScreenVideo");
           const lv = $("loadingScreenVideo");
@@ -10808,6 +11842,7 @@
             worldVideoMuted: mv ? mv.muted : true,
             musicPaused: aud ? aud.paused : true,
             musicVolume: aud ? aud.volume : 0,
+            activeBookSpread,
             unlockedRealms: LIVING_REALMS.filter((r) => player.highestStage >= r.unlockStage).map((r) => r.index),
           };
         },
@@ -10906,6 +11941,7 @@
           ready: Boolean(window.CMRFB),
           summary: window.CMRFB ? window.CMRFB.getAuthSummary() : null,
           account: player.account,
+          loggedIn: Boolean(player.loggedIn),
           cloudPayloadSample: buildCloudPlayerPayload(),
         }),
         openShop: (tab = "offers") => openShopModal(tab),
@@ -10937,7 +11973,9 @@
         triggerDefeatDemo: () => finishStageDefeat(true),
         triggerStageWalkDemo: (fromStage = 1, toStage = 2) => {
           player.highestStage = Math.max(player.highestStage, toStage);
-          player.selectedRealmIndex = Math.floor((toStage - 1) / 50) + 1;
+          player.selectedRealmIndex = window.CMRStorybook
+            ? window.CMRStorybook.getKingdomForStage(toStage).id
+            : Math.floor((toStage - 1) / 50) + 1;
           pendingStageWalk = { fromStage, toStage };
           showScreen("stageMap");
         },
@@ -10949,31 +11987,58 @@
       if (window.CMRFB) attachFirebaseBridge(window.CMRFB);
       window.addEventListener("cmrfb-ready", (ev) => attachFirebaseBridge(ev.detail || window.CMRFB));
 
-      // Boot: Show Video Start Screen immediately while Master Gameplay Pack & Crystal/Final Packs unpack cleanly in background
+      // Boot: Unpack packs cleanly in background, resolve persisted auth without flashing Login Screen
       requestAnimationFrame(renderBoardFrame);
       resolveUiPackFallbackIfNeeded().catch(() => {});
       resolveV2PackFallbackIfNeeded().catch(() => {});
       resolveFinalPackFallbackIfNeeded().catch(() => {});
-      resolveCrystalPackFallbackIfNeeded().catch(() => {});
+      crystalPackPromise = resolveCrystalPackFallbackIfNeeded().catch(() => {});
+      storybookPackPromise = resolveStorybookPack().catch(() => {});
+      megaPackPromise = resolveMegaPack().catch(() => {});
+      resolveArAudioPack().catch(() => {});
       Sound.preloadBuffers();
       checkInactivityNotification();
       masterPackPromise = unpackMasterPack().catch(() => {});
+      preloadCoreStorybookAssets().catch(() => {});
 
       const bootParams = new URLSearchParams(window.location.search);
       window._skipAutoKingGuide = bootParams.get("skipGuide") === "1";
       if (bootParams.get("autostart") === "1") {
         masterPackPromise.then(() => {
           if (M3) {
-            player.selectedRealmIndex = M3.getRealmForStage(player.highestStage).index;
+            player.selectedRealmIndex = window.CMRStorybook
+              ? window.CMRStorybook.getKingdomForStage(player.highestStage).id
+              : M3.getRealmForStage(player.highestStage).index;
             startStage(player.highestStage);
           }
         });
       } else if (bootParams.get("screen") === "worldMap") {
-        showScreen("worldMap");
+        preloadCoreStorybookAssets().then(() => showScreen("worldMap"));
       } else if (bootParams.get("screen") === "stageMap") {
         masterPackPromise.then(() => showScreen("stageMap"));
       } else {
-        showScreen("login");
+        (async () => {
+          const authOverlay = $("authLoadingOverlay");
+          if (authOverlay) authOverlay.classList.remove("hidden");
+          let fbUser = null;
+          try {
+            if (window.CMRFB?.waitForAuthInit) {
+              fbUser = await Promise.race([window.CMRFB.waitForAuthInit(), sleep(2200).then(() => null)]);
+            }
+          } catch {}
+          if (authOverlay) authOverlay.classList.add("hidden");
+          if ((fbUser || player.loggedIn) && bootParams.get("forceLogin") !== "1") {
+            player.loggedIn = true;
+            if (fbUser) await syncUserFromFirebase(fbUser, false).catch(() => {});
+            player.selectedRealmIndex = window.CMRStorybook
+              ? window.CMRStorybook.getKingdomForStage(player.highestStage).id
+              : Math.min(10, Math.floor((player.highestStage - 1) / 50) + 1);
+            savePlayer();
+            showScreen("loading");
+          } else {
+            showScreen("login");
+          }
+        })();
       }
     })();
   </script>

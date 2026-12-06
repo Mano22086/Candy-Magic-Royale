@@ -1,5 +1,8 @@
 {
   "name": "Candy Magic Royale",
   "description": "Candy Magic Royale — 3D Match-Three Kingdom Game",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
