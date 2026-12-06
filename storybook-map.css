@@ -1,0 +1,19 @@
+/* Candy Magic Royale — safe storybook map layer */
+#cmrStorybook{position:absolute;inset:0;z-index:12;display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y;pointer-events:none}
+#cmrStorybook.is-active{display:flex}
+#cmrStorybook .cmr-book-shell{position:relative;width:min(96vw,540px);max-height:78dvh;aspect-ratio:1.28/1;perspective:1400px;pointer-events:auto;filter:drop-shadow(0 18px 28px #09051caa)}
+#cmrStorybook .cmr-book-spread{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;animation:cmrBookFloat 5s ease-in-out infinite;transform-origin:center}
+#cmrStorybook .cmr-book-spread.cmr-flip{animation:cmrBookFlip .62s ease-in-out}
+#cmrStorybook .cmr-wing{position:absolute;top:8%;bottom:8%;width:49%;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation}
+#cmrStorybook .cmr-wing.left{left:1%}#cmrStorybook .cmr-wing.right{right:1%}
+#cmrStorybook .cmr-wing:focus-visible{outline:3px solid #ffe58a;outline-offset:-8px;border-radius:18px}
+#cmrStorybook .cmr-arrow{position:absolute;top:50%;z-index:4;width:44px;height:54px;object-fit:contain;transform:translateY(-50%);filter:drop-shadow(0 3px 7px #0009);pointer-events:none}
+#cmrStorybook .cmr-arrow.left{left:-2px}#cmrStorybook .cmr-arrow.right{right:-2px}
+#cmrStorybook .cmr-chapters{position:absolute;left:50%;bottom:-44px;transform:translateX(-50%);display:flex;gap:5px;max-width:96vw;overflow-x:auto;padding:5px;pointer-events:auto}
+#cmrStorybook .cmr-chapters button{flex:0 0 25px;width:25px;height:25px;border-radius:50%;border:1px solid #ffe6a0;background:linear-gradient(#fff8d4,#b98524);color:#42230b;font-weight:900;box-shadow:0 2px 8px #0008}
+#cmrStorybook .cmr-chapters button[aria-current=true]{outline:2px solid #fff;outline-offset:2px;transform:scale(1.12)}
+#cmrStorybook .cmr-return{position:absolute;top:calc(env(safe-area-inset-top) + 68px);left:12px;z-index:30;pointer-events:auto;border:1px solid #ffe8a0;border-radius:24px;padding:9px 14px;color:#fff4c6;background:linear-gradient(145deg,#263b62,#111b37);font:900 14px Lalezar, sans-serif;box-shadow:0 4px 12px #0008}
+#cmrStorybook .cmr-dust{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#ffe9a022,transparent 55%)}
+@keyframes cmrBookFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes cmrBookFlip{0%{transform:rotateY(0)}45%{transform:rotateY(-88deg);filter:brightness(1.6)}100%{transform:rotateY(0)}}
+@media(max-height:560px){#cmrStorybook .cmr-book-shell{width:min(88vw,520px);max-height:72dvh}#cmrStorybook .cmr-chapters{bottom:-35px}}
