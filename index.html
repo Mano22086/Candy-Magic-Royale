@@ -3044,6 +3044,8 @@
       signInWithPopup,
       signInWithRedirect,
       getRedirectResult,
+      browserLocalPersistence,
+      setPersistence,
       linkWithPopup,
       linkWithRedirect,
       signOut,
@@ -3078,6 +3080,11 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    try {
+      await setPersistence(auth, browserLocalPersistence);
+    } catch (error) {
+      console.warn("Firebase local persistence could not be enabled:", error?.code || error);
+    }
     // Use long-polling so Cloud Firestore connects cleanly inside sandboxed iframes & proxies without WebChannel offline errors
     const db = initializeFirestore(app, {
       experimentalForceLongPolling: true,
@@ -3296,6 +3303,7 @@
     window.CMRFB = api;
     window.dispatchEvent(new CustomEvent("cmrfb-ready", { detail: api }));
   </script>
+  <link rel="stylesheet" href="./storybook-map.css" />
 </head>
 <body data-state="login">
   <audio id="mapMusicAudio" src="./assets/map/map_music.mp3" loop preload="auto"></audio>
@@ -10942,6 +10950,18 @@
           showScreen("stageMap");
         },
         startStage,
+        openBookRealm: (realmIndex) => {
+          const index = Math.max(1, Math.min(10, Number(realmIndex) || 1));
+          const requiredStage = (index - 1) * 50 + 1;
+          if (player.highestStage < requiredStage) {
+            showToast(`أكمل المرحلة ${requiredStage - 1} لفتح المملكة!`);
+            return false;
+          }
+          player.selectedRealmIndex = index;
+          savePlayer();
+          showScreen("stageMap");
+          return true;
+        },
         showScreen,
       };
 
@@ -10977,5 +10997,6 @@
       }
     })();
   </script>
+  <script src="./storybook-map.js"></script>
 </body>
 </html>
