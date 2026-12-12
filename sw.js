@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'cmr-final-v3';
+const CACHE_VERSION = 'cmr-final-v5';
 const CORE_SHELL = [
   '/',
   '/index.html',
@@ -6,22 +6,23 @@ const CORE_SHELL = [
   '/icon-192.png',
   '/icon-512.png',
   '/apple-touch-icon.png',
-  '/assets/map/start_screen_poster.webp',
-  '/assets/map/loading_screen_poster.webp',
-  '/assets/map/map_clean.webp',
-  '/assets/final/hud_crystal/hud_crystal_goals_panel.png',
-  '/assets/final/hud_crystal/hud_gold_moves_shield.png',
+  '/js/candy/royal-ui-logic.js',
+  '/assets/aistudio/1797002952630_fd70e16b.png',
+  '/assets/aistudio/1797023805262_37412e16.png',
+  '/assets/aistudio/1797023681552_80b8c8e4.png',
+  '/assets/ui_sliced/hud_profile_widget.png',
+  '/assets/ui_sliced/hud_btn_play.png',
+  '/assets/ui_sliced/hud_btn_missions.png',
+  '/assets/ui_sliced/hud_btn_achievements.png',
+  '/assets/ui_sliced/hud_btn_shop.png',
+  '/assets/ui_sliced/hud_btn_leaderboard.png',
+  '/assets/ui_sliced/hud_btn_inbox.png',
+  '/assets/ui_sliced/hud_btn_luckyspin.png',
+  '/assets/ui_sliced/alert_bang.png',
   '/assets/final/hud_crystal/hud_crystal_settings_btn.png',
-  '/assets/final/hud_crystal/hud_crystal_boosters_dock.png',
-  '/assets/final/avatars/avatar_1_prince.png',
-  '/assets/final/frames/frame_1_joy.png',
-  '/assets/v2/king/king_victory.png',
-  '/assets/v2/king/king_defeat.png',
-  '/assets/v2/king/king_guide.png',
-  '/assets/v2/ui/star_gold.png',
-  '/assets/v2/ui/star_empty.png',
-  '/assets/v2/ui/icon_heart.png',
-  '/assets/v2/ui/btn_close_red.png'
+  '/assets/map/ui/icon_coin.png',
+  '/assets/map/ui/icon_gem.png',
+  '/assets/v2/ui/icon_heart.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -72,7 +73,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Static media & ZIP assets: Cache-first + background refresh for instant <1s repeat opens
-  const isMedia = /\.(?:png|webp|gif|mp3|mp4|zip|json|svg|woff2?)$/i.test(url.pathname);
+  const isMedia = /\.(?:png|jpe?g|webp|gif|mp3|mp4|zip|json|svg|woff2?)$/i.test(url.pathname);
   if (isMedia) {
     event.respondWith(
       caches.open(CACHE_VERSION).then(async (cache) => {
