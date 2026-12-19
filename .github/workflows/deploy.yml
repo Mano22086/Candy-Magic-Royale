@@ -29,6 +29,8 @@ jobs:
         run: npm ci
       - name: Validate game JavaScript
         run: npm run build
+      - name: Verify service worker copies match
+        run: cmp sw.js public/sw.js
       - name: Run automated tests
         run: npm test
       - name: Convert candy artwork to PNG
