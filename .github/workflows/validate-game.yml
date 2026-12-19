@@ -23,5 +23,7 @@ jobs:
         run: npm ci
       - name: Check JavaScript syntax
         run: npm run build
+      - name: Verify service worker copies match
+        run: cmp sw.js public/sw.js
       - name: Run automated tests
         run: npm test
