@@ -1,11 +1,15 @@
-name: Validate game code and art
+name: Validate game code and tests
+
 on:
   push:
     branches:
-      - feature/special-candies-backgrounds-performance
+      - main
+      - cleanup/**
   pull_request:
     branches:
       - main
+  workflow_dispatch:
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -14,21 +18,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
       - name: Check JavaScript syntax
-        run: node --check game.js && node --check world-map.js
-      - name: Validate SVG art assets
-        run: |
-          python - <<'PY'
-          import xml.etree.ElementTree as ET
-          from pathlib import Path
-          paths = [
-              "assets/board-bg-01.svg",
-              "assets/board-bg-02.svg",
-              "assets/board-bg-03.svg",
-              "assets/queen-luma.svg",
-              "assets/dragon-prince.svg",
-          ]
-          for path in paths:
-              ET.parse(Path(path))
-              print("OK", path)
-          PY
+        run: npm run build
+      - name: Verify service worker copies match
+        run: cmp sw.js public/sw.js
+      - name: Run automated tests
+        run: npm test
