@@ -1,34 +1,27 @@
-const CACHE_VERSION = 'cmr-final-v5';
+// GitHub Pages-safe service worker: all cache URLs stay inside the project scope.
+const CACHE_VERSION = 'cmr-cleanup-v6';
+const BASE_URL = new URL('./', self.registration.scope);
 const CORE_SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/apple-touch-icon.png',
-  '/js/candy/royal-ui-logic.js',
-  '/assets/aistudio/1797002952630_fd70e16b.png',
-  '/assets/aistudio/1797023805262_37412e16.png',
-  '/assets/aistudio/1797023681552_80b8c8e4.png',
-  '/assets/ui_sliced/hud_profile_widget.png',
-  '/assets/ui_sliced/hud_btn_play.png',
-  '/assets/ui_sliced/hud_btn_missions.png',
-  '/assets/ui_sliced/hud_btn_achievements.png',
-  '/assets/ui_sliced/hud_btn_shop.png',
-  '/assets/ui_sliced/hud_btn_leaderboard.png',
-  '/assets/ui_sliced/hud_btn_inbox.png',
-  '/assets/ui_sliced/hud_btn_luckyspin.png',
-  '/assets/ui_sliced/alert_bang.png',
-  '/assets/final/hud_crystal/hud_crystal_settings_btn.png',
-  '/assets/map/ui/icon_coin.png',
-  '/assets/map/ui/icon_gem.png',
-  '/assets/v2/ui/icon_heart.png'
-];
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './js/candy/storybook-crystal-logic.js',
+  './js/candy/unified-build-engine.js',
+  './js/candy/apache-forest-map.js',
+  './js/candy/world-map-4k-engine.js',
+  './js/candy/royal-ui-logic.js'
+].map((path) => new URL(path, BASE_URL).toString());
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(CORE_SHELL).catch(() => {}))
+      .then((cache) => cache.addAll(CORE_SHELL).catch((error) => {
+        // A missing optional shell resource must not prevent the game from loading.
+        console.warn('[CMR] Precache incomplete:', error);
+      }))
       .then(() => self.skipWaiting())
   );
 });
@@ -36,57 +29,48 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
+  const request = event.request;
+  if (request.method !== 'GET') return;
 
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(new URL('./', BASE_URL).pathname)) return;
 
-  // Never intercept byte-range video requests into cache.put (status 206 throws)
-  if (req.headers.has('range')) {
+  // Let the browser handle partial media requests; Cache.put cannot store 206 responses.
+  if (request.headers.has('range')) {
+    event.respondWith(fetch(request).catch(() => caches.match(request)));
+    return;
+  }
+
+  if (request.mode === 'navigate' || url.pathname === BASE_URL.pathname || url.pathname === new URL('index.html', BASE_URL).pathname) {
     event.respondWith(
-      fetch(req).catch(() => caches.match(req))
+      fetch(request).then((response) => {
+        if (response && response.status === 200) {
+          caches.open(CACHE_VERSION).then((cache) => cache.put(request, response.clone())).catch(() => {});
+        }
+        return response;
+      }).catch(() => caches.match(request).then((cached) => cached || caches.match(new URL('index.html', BASE_URL).toString())))
     );
     return;
   }
 
-  // Navigation / index.html: Network-first with fast cached fallback
-  if (req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_VERSION).then((c) => c.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.match(req).then((r) => r || caches.match('/index.html')))
-    );
-    return;
-  }
-
-  // Static media & ZIP assets: Cache-first + background refresh for instant <1s repeat opens
-  const isMedia = /\.(?:png|jpe?g|webp|gif|mp3|mp4|zip|json|svg|woff2?)$/i.test(url.pathname);
+  const isMedia = /\\.(?:png|jpe?g|webp|gif|mp3|mp4|zip|json|svg|woff2?)$/i.test(url.pathname);
   if (isMedia) {
     event.respondWith(
       caches.open(CACHE_VERSION).then(async (cache) => {
-        const cached = await cache.match(req);
+        const cached = await cache.match(request);
         if (cached) return cached;
         try {
-          const netRes = await fetch(req);
-          if (netRes && netRes.status === 200) {
-            cache.put(req, netRes.clone()).catch(() => {});
-          }
-          return netRes;
-        } catch (err) {
-          return cached || Response.error();
+          const response = await fetch(request);
+          if (response && response.status === 200) cache.put(request, response.clone()).catch(() => {});
+          return response;
+        } catch (error) {
+          return Response.error();
         }
       })
     );
