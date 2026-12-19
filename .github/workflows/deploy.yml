@@ -50,7 +50,7 @@ jobs:
         run: |
           mkdir -p _site
           rsync -a --exclude='.git/' --exclude='.github/' --exclude='node_modules/' --exclude='public/' ./ _site/
-          cp -R public/assets _site/assets
+          cp -R public/assets/. _site/assets/
           for folder in 01_candies 02_boosters_and_obstacles 03_avatars_6 05_backgrounds 06_audio 07_levels 08_config; do
             if [ -d "public/$folder" ]; then cp -R "public/$folder" _site/; fi
           done
