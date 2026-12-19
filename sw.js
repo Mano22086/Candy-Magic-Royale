@@ -59,7 +59,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isMedia = /\.(?:png|jpe?g|webp|gif|mp3|mp4|zip|json|svg|woff2?)$/i.test(url.pathname);
+  const isMedia = /\.(?:png|jpe?g|webp|gif|mp3|mp4|zip|json|svg|woff2?|js|mjs|css|html|wasm|webmanifest)$/i.test(url.pathname);
   if (isMedia) {
     event.respondWith(
       caches.open(CACHE_VERSION).then(async (cache) => {
