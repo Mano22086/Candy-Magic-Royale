@@ -26,7 +26,7 @@ test('Express server serves index.html, static assets, and .glb MIME type, and h
     const rootRes = await fetch(`${base}/`);
     assert.equal(rootRes.status, 200);
     const html = await rootRes.text();
-    assert.ok(html.includes('Candy Magic Royale'));
+    assert.ok(html.includes('كاندي ماجيك رويال') || html.includes('Candy Magic Royale'));
 
     const jsRes = await fetch(`${base}/game.js`);
     assert.equal(jsRes.status, 200);

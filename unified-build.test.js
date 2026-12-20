@@ -96,13 +96,21 @@ test('Date.now() timers persist and format accurately across heartRegenAt, daily
   assert.equal(U.formatCountdownHMS(3661 * 1000), '01:01:01');
 });
 
-test('Stage 5+ progressive obstacles and Finale Hit Sync return strictly targeted blast cells', () => {
+test('Royal 9-obstacle unified sheet, Lv 1-10 curve (0 then <=3), and Finale Hit Sync return strictly targeted blast cells', () => {
+  assert.equal(U.ROYAL_OBSTACLES.length, 9);
   assert.equal(U.getObstaclesForStage(1).length, 0);
-  assert.equal(U.getObstaclesForStage(4).length, 0);
-  const s5 = U.getObstaclesForStage(5);
-  assert.equal(s5[0].def.id, 'obs_41_time_bomb');
+
+  for (let s = 2; s <= 10; s++) {
+    const obsList = U.getObstaclesForStage(s);
+    const total = obsList.reduce((acc, item) => acc + item.count, 0);
+    assert.ok(total >= 1 && total <= 3, `Stage ${s} total obstacles (${total}) must be in [1..3]`);
+    assert.ok(obsList.length <= 3, `Stage ${s} obstacle types (${obsList.length}) must be <= 3`);
+  }
+
+  const s2 = U.getObstaclesForStage(2);
+  assert.equal(s2[0].def.id, 'crystal_ice_dome');
   const s35 = U.getObstaclesForStage(35);
-  assert.equal(s35[0].def.id, 'obs_50_firework_crate');
+  assert.ok(s35.some((x) => x.def.id === 'royal_elixir_bottle'));
 
   const hCells = U.computeFinaleBlastCells('striped_h', 3, 4, 10, 8, null);
   assert.equal(hCells.length, 8);

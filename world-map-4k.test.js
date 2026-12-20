@@ -2,12 +2,12 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const M4K = require("./js/candy/world-map-4k-engine.js");
 
-test("BAKED_STAGE_NODES contains all 92 normalized path-ordered nodes and 4 crowns", () => {
-  assert.equal(M4K.STAGES_PER_CYCLE, 92);
-  assert.equal(M4K.BAKED_STAGE_NODES.length, 92);
+test("BAKED_STAGE_NODES contains all 98 normalized path-ordered nodes and 4 crowns matching endless-map.html", () => {
+  assert.equal(M4K.STAGES_PER_CYCLE, 98);
+  assert.equal(M4K.BAKED_STAGE_NODES.length, 98);
 
   const crowns = M4K.BAKED_STAGE_NODES.filter((n) => n.isCrown).map((n) => n.index);
-  assert.deepEqual(crowns, [24, 47, 68, 92]);
+  assert.deepEqual(crowns, [25, 49, 73, 98]);
 
   for (let i = 0; i < M4K.BAKED_STAGE_NODES.length; i++) {
     const n = M4K.BAKED_STAGE_NODES[i];
@@ -17,76 +17,64 @@ test("BAKED_STAGE_NODES contains all 92 normalized path-ordered nodes and 4 crow
     assert.ok(n.wPercent > 0 && n.hPercent > 0);
   }
   assert.ok(M4K.BAKED_STAGE_NODES[0].yPercent > 0.99);
-  assert.ok(M4K.BAKED_STAGE_NODES[91].yPercent < 0.03);
+  assert.ok(M4K.BAKED_STAGE_NODES[97].yPercent < 0.02);
 });
 
-test("computeTileDrawHeight preserves 2160x14538 native aspect ratio", () => {
+test("computeTileDrawHeight preserves 1080x7269 native aspect ratio", () => {
   const th390 = M4K.computeTileDrawHeight(390);
-  assert.ok(Math.abs(th390 - (14538 / 2160) * 390) < 1e-6);
+  assert.ok(Math.abs(th390 - (7269 / 1080) * 390) < 1e-6);
   const th560 = M4K.computeTileDrawHeight(560);
-  assert.ok(Math.abs(th560 - (14538 / 2160) * 560) < 1e-6);
+  assert.ok(Math.abs(th560 - (7269 / 1080) * 560) < 1e-6);
 });
 
-test("clampScrollY locks bottom boundary and allows infinite negative upward scroll", () => {
-  const th = M4K.computeTileDrawHeight(390);
-  const vh = 844;
-  const maxDefault = M4K.computeMaxScrollY(th, vh);
-  assert.ok(Math.abs(maxDefault - (th - vh)) < 1e-6);
-
-  assert.equal(M4K.clampScrollY(maxDefault + 500, th, vh), maxDefault);
-  assert.equal(M4K.clampScrollY(0, th, vh), 0);
-  assert.equal(M4K.clampScrollY(-12000, th, vh), -12000);
-  assert.equal(M4K.clampScrollY(th - vh + 200, th, vh, 0), th - vh);
-});
-
-test("computeTileSlices seamlessly wraps modulo tiles upward without cycle -1", () => {
+test("clampPos and computeEndlessTiles seamlessly recycle 3 tiles upward without negative cycles", () => {
   const th = M4K.computeTileDrawHeight(390);
   const vh = 844;
 
-  // Bottom-most start position: only cycle 0 appears
-  const maxS = M4K.computeMaxScrollY(th, vh);
-  const bottomSlices = M4K.computeTileSlices(maxS, th, vh);
-  assert.deepEqual(bottomSlices.map((s) => s.cycleIndex), [0]);
+  assert.equal(M4K.clampPos(-120), 0);
+  assert.equal(M4K.clampPos(0), 0);
+  assert.equal(M4K.clampPos(5000), 5000);
 
-  // Crossing seam between cycle 0 and cycle 1 (y = 0 -> 14538)
-  const seamSlices = M4K.computeTileSlices(-180, th, vh);
-  assert.deepEqual(seamSlices.map((s) => s.cycleIndex), [1, 0]);
-  assert.ok(Math.abs(seamSlices[1].drawY - seamSlices[0].drawY - th) < 1e-6);
-  assert.ok(seamSlices[1].drawY > 0 && seamSlices[1].drawY < vh);
+  const startTiles = M4K.computeEndlessTiles(0, th, vh, 16);
+  assert.deepEqual(startTiles.map((t) => t.cycleIndex), [0, 1, 2]);
+  assert.ok(Math.abs(startTiles[0].drawY - (vh - 16 - th)) < 1e-6);
+  assert.ok(Math.abs(startTiles[0].drawY - startTiles[1].drawY - th) < 1e-6);
 
-  // Far upward crossing seam between cycle 2 and cycle 3
-  const highScroll = -2 * th - 220;
-  const highSlices = M4K.computeTileSlices(highScroll, th, vh);
-  assert.deepEqual(highSlices.map((s) => s.cycleIndex), [3, 2]);
+  const seamPos = th - 180;
+  const seamTiles = M4K.computeEndlessTiles(seamPos, th, vh, 16);
+  assert.deepEqual(seamTiles.map((t) => t.cycleIndex), [0, 1, 2]);
+  assert.ok(seamTiles[1].drawY < seamTiles[0].drawY);
+
+  const highPos = th * 2 + 220;
+  const highTiles = M4K.computeEndlessTiles(highPos, th, vh, 16);
+  assert.deepEqual(highTiles.map((t) => t.cycleIndex), [1, 2, 3]);
 });
 
-test("getVisibleStageNodes increments stages infinitely across cycle seams and distinguishes state/stars", () => {
+test("getVisibleStageNodes increments stages infinitely across 98->99 cycle seams and distinguishes state/stars", () => {
   const vw = 390;
   const vh = 844;
   const th = M4K.computeTileDrawHeight(vw);
-  const stars = { "1": 3, "92": 2 };
+  const stars = { "1": 3, "98": 2 };
 
-  // Bottom start: Stage 1 is visible above the bottom dock and unlocked
   const maxS = M4K.computeMaxScrollY(th, vh);
   const bottomNodes = M4K.getVisibleStageNodes(maxS, vw, vh, th, 1, stars);
   const s1 = bottomNodes.find((n) => n.stageNumber === 1);
   assert.ok(s1, "Stage 1 should be visible at bottom start");
   assert.equal(s1.status, "current");
   assert.equal(s1.unlocked, true);
-  assert.ok(s1.y > 0 && s1.y < vh, `Stage 1 (${s1.y}) should be visible inside viewport (${vh})`);
+  assert.ok(s1.y > 0 && s1.y < vh);
 
-  // Seam scroll around Stage 92 & Stage 93
-  const seamNodes = M4K.getVisibleStageNodes(-150, vw, vh, th, 93, stars);
-  const s92 = seamNodes.find((n) => n.stageNumber === 92);
-  const s93 = seamNodes.find((n) => n.stageNumber === 93);
-  const s94 = seamNodes.find((n) => n.stageNumber === 94);
-  assert.ok(s92 && s93 && s94);
-  assert.equal(s92.status, "completed");
-  assert.equal(s92.stars, 2);
-  assert.equal(s92.isCrown, true);
-  assert.equal(s93.status, "current");
-  assert.equal(s94.status, "locked");
-  assert.ok(s93.y < s92.y, "Stage 93 sits above Stage 92 along the road");
+  const seamNodes = M4K.getVisibleStageNodes(-150, vw, vh, th, 99, stars);
+  const s98 = seamNodes.find((n) => n.stageNumber === 98);
+  const s99 = seamNodes.find((n) => n.stageNumber === 99);
+  const s100 = seamNodes.find((n) => n.stageNumber === 100);
+  assert.ok(s98 && s99 && s100);
+  assert.equal(s98.status, "completed");
+  assert.equal(s98.stars, 2);
+  assert.equal(s98.isCrown, true);
+  assert.equal(s99.status, "current");
+  assert.equal(s100.status, "locked");
+  assert.ok(s99.y < s98.y, "Stage 99 sits above Stage 98 along the road");
 });
 
 test("hitTestStageNode and isTapMovement distinguish drag vs tap accurately", () => {
@@ -106,16 +94,20 @@ test("hitTestStageNode and isTapMovement distinguish drag vs tap accurately", ()
   assert.equal(M4K.isTapMovement(100, 200, 100, 212), false);
 });
 
-test("computeScrollYForStage centers higher/cycled stages and stepInertia decays with 0.94", () => {
+test("computePosForStage centers cycled stages and stepInertia decays with 0.95", () => {
   const vh = 844;
   const th = M4K.computeTileDrawHeight(390);
-  const sy95 = M4K.computeScrollYForStage(95, vh, th);
-  const nodes = M4K.getVisibleStageNodes(sy95, 390, vh, th, 95, {});
-  const s95 = nodes.find((n) => n.stageNumber === 95);
-  assert.ok(s95);
-  assert.ok(s95.y > 120 && s95.y < vh - 140);
+  assert.equal(M4K.computePosForStage(1, vh, th, 16), 0);
+
+  const pos102 = M4K.computePosForStage(102, vh, th, 16);
+  const tiles = M4K.computeEndlessTiles(pos102, th, vh, 16);
+  const tile1 = tiles.find((t) => t.cycleIndex === 1);
+  assert.ok(tile1, "Cycle 1 tile should be visible for stage 102");
+  const node4 = M4K.BAKED_STAGE_NODES[3];
+  const screenY = tile1.drawY + node4.yPercent * th;
+  assert.ok(screenY > 120 && screenY < vh - 140);
 
   const v1 = M4K.stepInertia(10, 16.6667);
-  assert.ok(Math.abs(v1 - 9.4) < 0.05);
-  assert.equal(M4K.stepInertia(0.02, 16.6667), 0);
+  assert.ok(Math.abs(v1 - 9.5) < 0.05);
+  assert.equal(M4K.stepInertia(0.15, 16.6667), 0);
 });

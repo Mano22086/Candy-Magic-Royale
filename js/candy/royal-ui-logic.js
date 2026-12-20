@@ -30,7 +30,7 @@
     { id: "avatar_07", legacyIds: ["avatar_6_knight"], file: "avatar_07.png", nameEn: "Caramel Knight", nameAr: "فارس الكراميل" },
     { id: "avatar_08", legacyIds: ["avatar_4_fairy"], file: "avatar_08.png", nameEn: "Crystal Queen", nameAr: "ملكة الكريستال" },
     { id: "avatar_09", legacyIds: [], file: "avatar_09.png", nameEn: "Emperor Gold", nameAr: "الإمبراطور الذهبي" },
-    { id: "avatar_10", legacyIds: [], file: "avatar_10.png", nameEn: "Royal Jester", nameAr: "مهرج القصر" },
+    { id: "avatar_10", legacyIds: [], file: "avatar_10.png", nameEn: "Royal Jester", nameAr: "مهرج الحلوى" },
   ]);
 
   const FRAMES_10 = Object.freeze([
@@ -74,38 +74,46 @@
     return Math.max(1, Number(player?.highestStage) || 1) >= (frameDef.unlockStage || 1);
   }
 
-  // Exact 4-screen JPG shop catalog aligned to 01_shop_gems, 02_shop_coins, 03_shop_hearts, 04_shop_special
+  // Unified Royal Shop backed by scr_shop_hd.png + card_shop_gold/purple.png
   const SHOP_TABS = Object.freeze([
-    { id: "gems", labelKey: "tabGems", img: "./assets/aistudio/01_shop_gems_a6baadca.jpg" },
-    { id: "coins", labelKey: "tabCoins", img: "./assets/aistudio/02_shop_coins_6ade072e.jpg" },
-    { id: "hearts", labelKey: "tabHearts", img: "./assets/aistudio/03_shop_hearts_63764c27.jpg" },
-    { id: "special", labelKey: "tabSpecial", img: "./assets/aistudio/04_shop_special_96e62dd3.jpg" },
+    { id: "gems", labelKey: "gems", img: "./assets/royal_pack/02_screens_transparent/scr_shop_hd.png" },
+    { id: "coins", labelKey: "coins", img: "./assets/royal_pack/02_screens_transparent/scr_shop_hd.png" },
+    { id: "hearts", labelKey: "hearts", img: "./assets/royal_pack/02_screens_transparent/scr_shop_hd.png" },
+    { id: "special", labelKey: "special", img: "./assets/royal_pack/02_screens_transparent/scr_shop_hd.png" },
   ]);
 
   const SHOP_CATALOG = Object.freeze({
     gems: [
-      { id: "gems_feast_500", titleEn: "Feast of Gems", titleAr: "كنز الجواهر (+500)", currency: "iap", displayPrice: "$4.99", grant: { gems: 500 }, icon: "./assets/map/ui/icon_chest.png" },
-      { id: "gems_treasure_coins", titleEn: "Treasure Chest", titleAr: "صندوق العملات (+15,000)", currency: "iap", displayPrice: "$9.99", grant: { coins: 15000 }, icon: "./assets/map/ui/icon_coin.png" },
-      { id: "gems_royal_hearts", titleEn: "Royal Hearts", titleAr: "قلوب ملكية (+5)", currency: "iap", displayPrice: "$4.99", grant: { hearts: 5 }, icon: "./assets/v2/ui/icon_heart.png" },
-      { id: "gems_fortune_bundle", titleEn: "Fortune Bundle", titleAr: "حزمة الحظ الملكية", currency: "iap", displayPrice: "$9.99", hasTimer: true, grant: { gems: 300, coins: 5000, hearts: 5 }, icon: "./assets/map/ui/icon_gem.png" },
+      { id: "gems_pouch_120", titleEn: "Gem Pouch", titleAr: "حقيبة جواهر", amountLabel: "+120", currency: "iap", displayPrice: "$1.99", grant: { gems: 120 }, icon: "./assets/map/ui/icon_gem.png", cardStyle: "purple" },
+      { id: "gems_feast_500", titleEn: "Feast of Gems", titleAr: "كنز الجواهر", amountLabel: "+500", currency: "iap", displayPrice: "$4.99", grant: { gems: 500 }, icon: "./assets/map/ui/icon_gem.png", cardStyle: "gold" },
+      { id: "gems_royal_vault", titleEn: "Royal Gem Chest", titleAr: "صندوق الجواهر", amountLabel: "+1,200", currency: "iap", displayPrice: "$9.99", grant: { gems: 1200 }, icon: "./assets/map/ui/icon_chest.png", cardStyle: "gold" },
+      { id: "gems_treasure_coins", titleEn: "Exchange 1,500 Coins", titleAr: "تحويل عملات", amountLabel: "+40 Gems", currency: "coins", price: 1500, grant: { gems: 40 }, icon: "./assets/map/ui/icon_gem.png", cardStyle: "purple" },
+      { id: "gems_fortune_bundle", titleEn: "Fortune Bundle", titleAr: "حزمة الحظ الملكية", amountLabel: "+300 Gems", currency: "coins", price: 5000, hasTimer: true, grant: { gems: 300, hearts: 5 }, icon: "./assets/map/ui/icon_chest.png", cardStyle: "gold" },
+      { id: "gems_crown_stash", titleEn: "Crown Stash", titleAr: "كنز التاج", amountLabel: "+100 Gems", currency: "coins", price: 3200, grant: { gems: 100 }, icon: "./assets/map/ui/icon_gem.png", cardStyle: "purple" },
     ],
     coins: [
-      { id: "coins_pile_1000", titleEn: "Pile of Coins", titleAr: "كومة عملات (+1,000)", currency: "gems", price: 150, grant: { coins: 1000 }, icon: "./assets/map/ui/icon_coin.png" },
-      { id: "coins_pouch_3000", titleEn: "Pouch of Coins", titleAr: "كيس عملات (+3,000)", currency: "gems", price: 350, grant: { coins: 3000 }, icon: "./assets/map/ui/icon_coin.png" },
-      { id: "coins_chest_7500", titleEn: "Chest of Coins", titleAr: "صندوق عملات (+7,500)", currency: "gems", price: 700, grant: { coins: 7500 }, icon: "./assets/map/ui/icon_chest.png" },
-      { id: "coins_vault_20000", titleEn: "Royal Vault", titleAr: "الخزنة الملكية (+20,000)", currency: "gems", price: 1500, grant: { coins: 20000 }, icon: "./assets/map/ui/icon_chest.png" },
+      { id: "coins_pile_1000", titleEn: "Pile of Coins", titleAr: "كومة عملات", amountLabel: "+1,000", currency: "gems", price: 25, grant: { coins: 1000 }, icon: "./assets/map/ui/icon_coin.png", cardStyle: "purple" },
+      { id: "coins_pouch_3000", titleEn: "Pouch of Coins", titleAr: "كيس عملات", amountLabel: "+3,000", currency: "gems", price: 60, grant: { coins: 3000 }, icon: "./assets/map/ui/icon_coin.png", cardStyle: "purple" },
+      { id: "coins_chest_7500", titleEn: "Chest of Coins", titleAr: "صندوق عملات", amountLabel: "+7,500", currency: "gems", price: 130, grant: { coins: 7500 }, icon: "./assets/map/ui/icon_chest.png", cardStyle: "gold" },
+      { id: "coins_vault_20000", titleEn: "Royal Vault", titleAr: "الخزنة الملكية", amountLabel: "+20,000", currency: "gems", price: 300, grant: { coins: 20000 }, icon: "./assets/map/ui/icon_chest.png", cardStyle: "gold" },
+      { id: "coins_treasure_15000", titleEn: "Starter Gold", titleAr: "ذهب البداية", amountLabel: "+15,000", currency: "iap", displayPrice: "$4.99", grant: { coins: 15000 }, icon: "./assets/map/ui/icon_coin.png", cardStyle: "purple" },
+      { id: "coins_emperor_50k", titleEn: "Emperor Treasury", titleAr: "خزينة الإمبراطور", amountLabel: "+50,000", currency: "iap", displayPrice: "$9.99", grant: { coins: 50000 }, icon: "./assets/map/ui/icon_chest.png", cardStyle: "gold" },
     ],
     hearts: [
-      { id: "hearts_full_refill", titleEn: "Full Refill", titleAr: "تعبئة كاملة (5 قلوب)", currency: "coins", price: 10000, grant: { hearts: 5 }, icon: "./assets/v2/ui/icon_heart.png" },
-      { id: "hearts_unlim_30m", titleEn: "30 Min Hearts", titleAr: "قلوب لا نهائية 30 دقيقة", currency: "gems", price: 150, grant: { unlimitedMinutes: 30 }, icon: "./assets/final/events/icon_unlimited_heart.png" },
-      { id: "hearts_unlim_1h", titleEn: "1 Hour Hearts", titleAr: "قلوب لا نهائية ساعة", currency: "gems", price: 250, grant: { unlimitedMinutes: 60 }, icon: "./assets/final/events/icon_unlimited_heart.png" },
-      { id: "hearts_unlim_24h", titleEn: "24 Hour Hearts", titleAr: "قلوب لا نهائية 24 ساعة", currency: "gems", price: 600, grant: { unlimitedMinutes: 1440 }, icon: "./assets/final/events/icon_unlimited_heart.png" },
+      { id: "hearts_full_refill", titleEn: "Full Refill (5/5)", titleAr: "تعبئة كاملة", amountLabel: "5/5", currency: "coins", price: 900, grant: { hearts: 5 }, icon: "./assets/v2/ui/icon_heart.png", cardStyle: "purple" },
+      { id: "hearts_gem_refill", titleEn: "Instant Full Hearts", titleAr: "قلوب فورية", amountLabel: "5/5", currency: "gems", price: 20, grant: { hearts: 5 }, icon: "./assets/v2/ui/icon_heart.png", cardStyle: "purple" },
+      { id: "hearts_unlim_30m", titleEn: "30 Min Unlimited", titleAr: "قلوب لا نهائية 30د", amountLabel: "30m ∞", currency: "gems", price: 45, grant: { unlimitedMinutes: 30 }, icon: "./assets/final/events/icon_unlimited_heart.png", cardStyle: "gold" },
+      { id: "hearts_unlim_1h", titleEn: "1 Hour Unlimited", titleAr: "قلوب لا نهائية 1س", amountLabel: "1h ∞", currency: "gems", price: 80, grant: { unlimitedMinutes: 60 }, icon: "./assets/final/events/icon_unlimited_heart.png", cardStyle: "gold" },
+      { id: "hearts_unlim_24h", titleEn: "24 Hour Unlimited", titleAr: "قلوب 24 ساعة", amountLabel: "24h ∞", currency: "gems", price: 220, grant: { unlimitedMinutes: 1440 }, icon: "./assets/final/events/icon_unlimited_heart.png", cardStyle: "gold" },
+      { id: "hearts_weekend_pass", titleEn: "Royal Vitality Pack", titleAr: "حزمة الحيوية", amountLabel: "2h ∞ +500", currency: "coins", price: 2500, grant: { unlimitedMinutes: 120, coins: 500 }, icon: "./assets/final/events/icon_unlimited_heart.png", cardStyle: "purple" },
     ],
     special: [
-      { id: "spec_basic_boosters", titleEn: "Basic Boosters", titleAr: "مساعدات أساسية (×3 مطرقة + ×3 قنبلة)", currency: "coins", price: 1500, grant: { boosters: { hammer: 3, wrapped: 3 } }, icon: "./assets/ui_sliced/hud_btn_shop.png" },
-      { id: "spec_power_boosters", titleEn: "Power Boosters", titleAr: "مساعدات القوة (×3 صاروخ + ×3 عصا)", currency: "gems", price: 150, grant: { boosters: { rocket: 3, wand: 3 } }, icon: "./assets/ui_sliced/hud_btn_shop.png" },
-      { id: "spec_allstar_combo", titleEn: "All-Star Combo", titleAr: "كومبو النجوم (×2 من كل المساعدات)", currency: "gems", price: 250, grant: { boosters: { hammer: 2, rocket: 2, wrapped: 2, wand: 2 } }, icon: "./assets/ui_sliced/hud_btn_shop.png" },
-      { id: "spec_royal_mega_pack", titleEn: "Royal Mega Pack", titleAr: "الباقة الملكية الكبرى", currency: "gems", price: 450, hasTimer: true, grant: { coins: 5000, unlimitedMinutes: 60, boosters: { wand: 3 } }, icon: "./assets/map/ui/icon_chest.png" },
+      { id: "spec_basic_boosters", titleEn: "Hammer & Bomb Duo", titleAr: "مطرقة وقنبلة", amountLabel: "×3 + ×3", currency: "coins", price: 1500, grant: { boosters: { hammer: 3, wrapped: 3 } }, icon: "./assets/royal_pack/sliced/bst_hammer.png", cardStyle: "purple" },
+      { id: "spec_power_boosters", titleEn: "Rocket & Wand Duo", titleAr: "صاروخ وعصا", amountLabel: "×3 + ×3", currency: "gems", price: 65, grant: { boosters: { rocket: 3, wand: 3 } }, icon: "./assets/royal_pack/sliced/bst_wand.png", cardStyle: "gold" },
+      { id: "spec_allstar_combo", titleEn: "All-Star Arsenal", titleAr: "ترسانة النجوم", amountLabel: "×2 ALL", currency: "gems", price: 120, grant: { boosters: { hammer: 2, swap: 2, rocket: 2, wrapped: 2, wand: 2 } }, icon: "./assets/royal_pack/sliced/bst_rocket.png", cardStyle: "gold" },
+      { id: "spec_swap_kit", titleEn: "Glove & Hammer Kit", titleAr: "قفاز ومطرقة", amountLabel: "×4 + ×4", currency: "coins", price: 1800, grant: { boosters: { swap: 4, hammer: 4 } }, icon: "./assets/royal_pack/sliced/bst_swap.png", cardStyle: "purple" },
+      { id: "spec_royal_mega_pack", titleEn: "Royal Mega Pack", titleAr: "الباقة الملكية الكبرى", amountLabel: "+5,000 +1h∞", currency: "gems", price: 240, hasTimer: true, grant: { coins: 5000, unlimitedMinutes: 60, boosters: { wand: 3, rocket: 3 } }, icon: "./assets/map/ui/icon_chest.png", cardStyle: "gold" },
+      { id: "spec_vip_champion", titleEn: "Champion Bundle", titleAr: "حزمة البطل", amountLabel: "+10k +5 Wands", currency: "iap", displayPrice: "$7.99", grant: { coins: 10000, gems: 150, boosters: { wand: 5 } }, icon: "./assets/map/ui/icon_chest.png", cardStyle: "gold" },
     ],
   });
 
@@ -163,22 +171,23 @@
     return { ok: true, item: found };
   }
 
-  // Exact 8 clockwise wheel slices on 1797023516350_ed7f90ed.png starting 12:00 clockwise
+  // Exact 8 clockwise slices on sprite_lucky_wheel_8slice.png where Slice 0 is at 0deg (12:00 straight UP)
   const LUCKY_WHEEL_SLICES = Object.freeze([
-    { idx: 0, labelEn: "+15 Gems", labelAr: "+15 جوهرة", icon: "./assets/map/ui/icon_gem.png", grant: { gems: 15 } },
-    { idx: 1, labelEn: "x2 Rockets", labelAr: "صاروخ مخطط ×2", icon: "./assets/ui_sliced/hud_btn_shop.png", grant: { boosters: { rocket: 2 } } },
-    { idx: 2, labelEn: "30m Hearts", labelAr: "قلوب لا نهائية 30 د", icon: "./assets/final/events/icon_unlimited_heart.png", grant: { unlimitedMinutes: 30 } },
-    { idx: 3, labelEn: "x2 Candy Bombs", labelAr: "قنبلة حلوى ×2", icon: "./assets/v2/ui/star_gold.png", grant: { boosters: { wrapped: 2 } } },
-    { idx: 4, labelEn: "x1 Rainbow Lollipop", labelAr: "عصا قوس قزح ×1", icon: "./assets/v2/ui/star_gold.png", grant: { boosters: { wand: 1 } } },
-    { idx: 5, labelEn: "Mystery Gift", labelAr: "هدية ملكية (×1 مطرقة + ×1 قنبلة)", icon: "./assets/map/ui/icon_gift.png", grant: { boosters: { hammer: 1, wrapped: 1 } } },
-    { idx: 6, labelEn: "Royal Chest", labelAr: "صندوق الكنز (+300 عملة +10 جواهر)", icon: "./assets/map/ui/icon_chest.png", grant: { coins: 300, gems: 10 } },
-    { idx: 7, labelEn: "+200 Coins", labelAr: "+200 عملة ذهبية", icon: "./assets/map/ui/icon_coin.png", grant: { coins: 200 } },
+    { idx: 0, labelEn: "+200 Coins", labelAr: "+200 عملة ذهبية", icon: "./assets/map/ui/icon_coin.png", grant: { coins: 200 } },
+    { idx: 1, labelEn: "+15 Gems", labelAr: "+15 جوهرة", icon: "./assets/map/ui/icon_gem.png", grant: { gems: 15 } },
+    { idx: 2, labelEn: "x2 Rockets", labelAr: "صاروخ مخطط ×2", icon: "./assets/royal_pack/sliced/bst_rocket.png", grant: { boosters: { rocket: 2 } } },
+    { idx: 3, labelEn: "30m Hearts", labelAr: "قلوب لا نهائية 30 د", icon: "./assets/final/events/icon_unlimited_heart.png", grant: { unlimitedMinutes: 30 } },
+    { idx: 4, labelEn: "x2 Candy Bombs", labelAr: "قنبلة حلوى ×2", icon: "./assets/aistudio/03_booster_candy_bomb_8bfca840.png", grant: { boosters: { wrapped: 2 } } },
+    { idx: 5, labelEn: "x1 Rainbow Wand", labelAr: "عصا قوس قزح ×1", icon: "./assets/royal_pack/sliced/bst_wand.png", grant: { boosters: { wand: 1 } } },
+    { idx: 6, labelEn: "Mystery Gift", labelAr: "هدية ملكية", icon: "./assets/royal_pack/01_lobby_royal_cutouts/icon_daily_gift.png", grant: { boosters: { hammer: 1, wrapped: 1 } } },
+    { idx: 7, labelEn: "Royal Chest", labelAr: "صندوق الكنز (+300 عملة +10 جواهر)", icon: "./assets/map/ui/icon_chest.png", grant: { coins: 300, gems: 10 } },
   ]);
 
   function computeWheelTargetDeg(curDeg, sliceIdx, extraTurns) {
     const idx = ((Math.floor(Number(sliceIdx) || 0) % 8) + 8) % 8;
     const turns = Math.max(3, Math.floor(Number(extraTurns) || 5));
-    const sliceCenterClockwiseFromTop = 22.5 + idx * 45;
+    // Slice 0 is centered at 0deg straight UP on sprite_lucky_wheel_8slice.png
+    const sliceCenterClockwiseFromTop = idx * 45;
     const desiredMod = (360 - sliceCenterClockwiseFromTop) % 360;
     const curMod = ((Number(curDeg) % 360) + 360) % 360;
     const delta = (desiredMod - curMod + 360) % 360;
@@ -236,15 +245,19 @@
 
     if (tab === "weekly") {
       return [
-        { id: "wk_clear_10", titleEn: "Clear 10 Stages", titleAr: "أكمل 10 مراحل", cur: cleared, target: 10, rewardText: "+500 Coins", grant: { coins: 500 } },
-        { id: "wk_matches_120", titleEn: "Make 120 Candy Matches", titleAr: "اصنع 120 مطابقة", cur: matches, target: 120, rewardText: "+25 Gems", grant: { gems: 25 } },
-        { id: "wk_stage_15", titleEn: "Reach Stage 15", titleAr: "الوصول للمرحلة 15", cur: stage, target: 15, rewardText: "+2 Bombs", grant: { boosters: { wrapped: 2 } } },
+        { id: "wk_clear_10", titleEn: "Clear 10 Stages", titleAr: "أكمل 10 مراحل", cur: cleared, target: 10, rewardText: "+500 Coins", rewardTextAr: "+500 عملة", grant: { coins: 500 } },
+        { id: "wk_matches_120", titleEn: "Make 120 Candy Matches", titleAr: "اصنع 120 مطابقة", cur: matches, target: 120, rewardText: "+25 Gems", rewardTextAr: "+25 جوهرة", grant: { gems: 25 } },
+        { id: "wk_stage_15", titleEn: "Reach Stage 15", titleAr: "الوصول للمرحلة 15", cur: stage, target: 15, rewardText: "+2 Bombs", rewardTextAr: "+2 قنبلة", grant: { boosters: { wrapped: 2 } } },
+        { id: "wk_clear_25", titleEn: "Win 25 Kingdom Stages", titleAr: "اربح 25 مرحلة", cur: cleared, target: 25, rewardText: "+40 Gems", rewardTextAr: "+40 جوهرة", grant: { gems: 40 } },
+        { id: "wk_streak_5", titleEn: "5-Win Royal Streak", titleAr: "سلسلة 5 انتصارات", cur: Math.max(streak, Number(p.streakMax || 0)), target: 5, rewardText: "+800 Coins", rewardTextAr: "+800 عملة", grant: { coins: 800 } },
       ];
     }
     return [
-      { id: "q_clear_1", titleEn: "Clear 1 Stage", titleAr: "أكمل مرحلة واحدة", cur: cleared, target: 1, rewardText: "+150 Coins", grant: { coins: 150 } },
-      { id: "q_match_15", titleEn: "Match 15 Candies", titleAr: "اصنع 15 مطابقة", cur: matches, target: 15, rewardText: "+200 Coins", grant: { coins: 200 } },
-      { id: "q_streak_2", titleEn: "2-Win Streak", titleAr: "سلسلة فوز من مرحلتين", cur: streak, target: 2, rewardText: "+10 Gems", grant: { gems: 10 } },
+      { id: "q_clear_1", titleEn: "Clear 1 Stage", titleAr: "أكمل مرحلة واحدة", cur: cleared, target: 1, rewardText: "+150 Coins", rewardTextAr: "+150 عملة", grant: { coins: 150 } },
+      { id: "q_match_15", titleEn: "Match 15 Candies", titleAr: "اصنع 15 مطابقة", cur: matches, target: 15, rewardText: "+200 Coins", rewardTextAr: "+200 عملة", grant: { coins: 200 } },
+      { id: "q_streak_2", titleEn: "2-Win Streak", titleAr: "سلسلة فوز من مرحلتين", cur: streak, target: 2, rewardText: "+10 Gems", rewardTextAr: "+10 جواهر", grant: { gems: 10 } },
+      { id: "q_match_40", titleEn: "Match 40 Candies", titleAr: "اصنع 40 مطابقة", cur: matches, target: 40, rewardText: "+1 Rocket", rewardTextAr: "+1 صاروخ", grant: { boosters: { rocket: 1 } } },
+      { id: "q_clear_3", titleEn: "Clear 3 Stages", titleAr: "أكمل 3 مراحل", cur: cleared, target: 3, rewardText: "+300 Coins", rewardTextAr: "+300 عملة", grant: { coins: 300 } },
     ];
   }
 
@@ -255,17 +268,18 @@
     const matches = Number(p.totalMatches || 0);
     const maxStreak = Math.max(Number(p.streakMax || 0), Number(p.winStreak || 0));
     return [
-      { id: "ach_stage_5", titleEn: "Royal Explorer (Stage 5)", titleAr: "مستكشف المملكة (المرحلة 5)", cur: stage, target: 5, rewardText: "+150 Coins", grant: { coins: 150 } },
-      { id: "ach_matches_50", titleEn: "Master Matcher (50 Matches)", titleAr: "خبير المطابقة (50 مطابقة)", cur: matches, target: 50, rewardText: "+15 Gems", grant: { gems: 15 } },
-      { id: "ach_streak_3", titleEn: "Unstoppable (3 Streak)", titleAr: "فوز متتالي (3 انتصارات)", cur: maxStreak, target: 3, rewardText: "+300 Coins", grant: { coins: 300 } },
-      { id: "ach_clear_15", titleEn: "Candy Conqueror (15 Wins)", titleAr: "بطل الحلويات (15 فوز)", cur: cleared, target: 15, rewardText: "+25 Gems", grant: { gems: 25 } },
+      { id: "ach_stage_5", titleEn: "Royal Explorer (Stage 5)", titleAr: "مستكشف البيوت (المرحلة 5)", cur: stage, target: 5, rewardText: "+150 Coins", rewardTextAr: "+150 عملة", grant: { coins: 150 } },
+      { id: "ach_matches_50", titleEn: "Master Matcher (50 Matches)", titleAr: "خبير المطابقة (50 مطابقة)", cur: matches, target: 50, rewardText: "+15 Gems", rewardTextAr: "+15 جوهرة", grant: { gems: 15 } },
+      { id: "ach_streak_3", titleEn: "Unstoppable (3 Streak)", titleAr: "فوز متتالي (3 انتصارات)", cur: maxStreak, target: 3, rewardText: "+300 Coins", rewardTextAr: "+300 عملة", grant: { coins: 300 } },
+      { id: "ach_clear_15", titleEn: "Candy Conqueror (15 Wins)", titleAr: "بطل الحلويات (15 فوز)", cur: cleared, target: 15, rewardText: "+25 Gems", rewardTextAr: "+25 جوهرة", grant: { gems: 25 } },
+      { id: "ach_stage_25", titleEn: "Castle Guardian (Stage 25)", titleAr: "حارس القلعة (المرحلة 25)", cur: stage, target: 25, rewardText: "+2 Wands", rewardTextAr: "+2 عصا سحرية", grant: { boosters: { wand: 2 } } },
     ];
   }
 
   const DEFAULT_INBOX_MESSAGES = Object.freeze([
-    { id: "mail_welcome_gift", titleEn: "Royal Welcome Gift!", titleAr: "هدية الترحيب الملكية!", bodyEn: "Welcome to Candy Magic Royale! Enjoy bonus gems & coins.", bodyAr: "أهلاً بك في كاندي ماجيك رويال! إليك هديتك الترحيبية.", rewardText: "+300 Coins & +20 Gems", grant: { coins: 300, gems: 20 } },
-    { id: "mail_booster_pack", titleEn: "Candy Forest Arsenal", titleAr: "مساعدات غابة الحلوى", bodyEn: "Fresh Hammer & Candy Bomb delivered to your bag!", bodyAr: "تم إرسال مطرقة وقنبلة حلوى لحقيبتك!", rewardText: "x1 Hammer + x1 Bomb", grant: { boosters: { hammer: 1, wrapped: 1 } } },
-    { id: "mail_heart_care", titleEn: "Queen Luma's Blessing", titleAr: "بركة الملكة لوما", bodyEn: "Extra Hearts blessing for your journey!", bodyAr: "قلوب لا نهائية لمدة 15 دقيقة لمواصلة مغامرتك!", rewardText: "15m Hearts", grant: { unlimitedMinutes: 15 } },
+    { id: "mail_welcome_gift", titleEn: "Royal Welcome Gift!", titleAr: "هدية الترحيب الملكية!", bodyEn: "Welcome to Candy Magic Royale! Enjoy bonus gems & coins.", bodyAr: "أهلاً بك في كاندي ماجيك رويال! إليك هديتك الترحيبية.", rewardText: "+300 Coins & +20 Gems", rewardTextAr: "+300 عملة و +20 جوهرة", grant: { coins: 300, gems: 20 } },
+    { id: "mail_booster_pack", titleEn: "Candy Forest Arsenal", titleAr: "مساعدات غابة الحلوى", bodyEn: "Fresh Hammer & Candy Bomb delivered to your bag!", bodyAr: "تم إرسال مطرقة وقنبلة حلوى لحقيبتك!", rewardText: "x1 Hammer + x1 Bomb", rewardTextAr: "×1 مطرقة + ×1 قنبلة", grant: { boosters: { hammer: 1, wrapped: 1 } } },
+    { id: "mail_heart_care", titleEn: "Queen Luma's Blessing", titleAr: "بركة الملكة لوما", bodyEn: "Extra Hearts blessing for your journey!", bodyAr: "قلوب لا نهائية لمدة 15 دقيقة لمواصلة مغامرتك!", rewardText: "15m Hearts", rewardTextAr: "قلوب لا نهائية 15 د", grant: { unlimitedMinutes: 15 } },
   ]);
 
   function getInboxList(player) {
@@ -292,6 +306,7 @@
 
     const inboxHasAlert = getInboxList(p).some((m) => !m.claimed);
     const wheelHasAlert = p.lastSpinDate !== today;
+    const dailyGiftHasAlert = p.lastDailyClaim !== today;
     const shopHasAlert = p.dailyAdDate !== today || Number(p.dailyAdCount || 0) < 3;
 
     return {
@@ -299,6 +314,7 @@
       achievements: achievementsHasAlert,
       inbox: inboxHasAlert,
       luckySpin: wheelHasAlert,
+      dailyGift: dailyGiftHasAlert,
       shop: shopHasAlert,
     };
   }
@@ -318,10 +334,12 @@
 
   const UI_STRINGS = Object.freeze({
     en: {
-      missions: "Missions",
-      achievements: "Achievements",
-      shop: "Shop",
-      leaderboard: "Rank",
+      missions: "MISSIONS",
+      achievements: "ACHIEVEMENTS",
+      shop: "SHOP",
+      ranks: "RANKS",
+      leaderboard: "LEADERBOARD",
+      spin: "SPIN",
       play: "PLAY",
       level: "LEVEL",
       moves: "MOVES",
@@ -330,22 +348,52 @@
       boosters: "BOOSTERS",
       claim: "CLAIM",
       claimed: "CLAIMED",
+      claimAll: "CLAIM ALL",
       music: "MUSIC",
       soundFx: "SOUND FX",
       notifications: "NOTIFICATIONS",
-      noMovesLeft: "NO MOVES LEFT!",
+      noMovesLeft: "OUT OF MOVES!",
       score: "SCORE",
       x2Ad: "x2 AD",
       guestStatus: "Guest Account — Link to sync cloud saves",
       connectedGoogle: "Connected via Google",
       connectedFacebook: "Connected via Facebook",
-      noInbox: "All rewards claimed!",
+      noInbox: "Your royal inbox is clear — all gifts claimed!",
+      daily: "DAILY",
+      weekly: "WEEKLY",
+      gems: "GEMS",
+      coins: "COINS",
+      hearts: "HEARTS",
+      special: "SPECIAL",
+      language: "LANGUAGE",
+      profile: "PROFILE",
+      settings: "SETTINGS",
+      account: "ACCOUNT",
+      dailyGift: "DAILY GIFT",
+      team: "ROYAL TEAM",
+      nextLevel: "NEXT LEVEL",
+      retry: "RETRY",
+      map: "MAP",
+      resume: "RESUME",
+      exit: "EXIT",
+      collect: "COLLECT",
+      freeSpinReady: "FREE DAILY SPIN READY!",
+      extraSpinAd: "EXTRA SPIN VIA AD",
+      spinsDone: "COME BACK TOMORROW!",
+      plus5Moves: "+5 MOVES",
+      linkGoogle: "LINK GOOGLE",
+      linkFacebook: "LINK FACEBOOK",
+      logOut: "LOG OUT",
+      mail: "ROYAL MAIL",
+      royalVictory: "ROYAL VICTORY!",
     },
     ar: {
       missions: "المهام",
       achievements: "الإنجازات",
       shop: "المتجر",
-      leaderboard: "المتصدرون",
+      ranks: "المتصدرون",
+      leaderboard: "لوحة الشرف",
+      spin: "الحظ",
       play: "العب",
       level: "المرحلة",
       moves: "حركات",
@@ -354,6 +402,7 @@
       boosters: "المساعدات",
       claim: "استلام",
       claimed: "تم",
+      claimAll: "استلام الكل",
       music: "الموسيقى",
       soundFx: "المؤثرات",
       notifications: "الإشعارات",
@@ -363,16 +412,43 @@
       guestStatus: "حساب ضيف — اربط حسابك لحفظ تقدمك",
       connectedGoogle: "متصل بحساب جوجل ✓",
       connectedFacebook: "متصل بحساب فيسبوك ✓",
-      noInbox: "تم استلام جميع المكافآت!",
+      noInbox: "تم استلام جميع رسائل وهدايا البريد!",
+      daily: "يومي",
+      weekly: "أسبوعي",
+      gems: "جواهر",
+      coins: "عملات",
+      hearts: "قلوب",
+      special: "عروض",
+      language: "اللغة",
+      profile: "الملف",
+      settings: "الإعدادات",
+      account: "الحساب",
+      dailyGift: "الهدية اليومية",
+      team: "الفريق الملكي",
+      nextLevel: "المرحلة التالية",
+      retry: "إعادة",
+      map: "الخريطة",
+      resume: "استكمال",
+      exit: "خروج",
+      collect: "استلام",
+      freeSpinReady: "دوّرتك المجانية اليوم جاهزة!",
+      extraSpinAd: "دوّرة إضافية بالإعلان",
+      spinsDone: "عد غداً لدوّرة جديدة!",
+      plus5Moves: "+5 حركات",
+      linkGoogle: "ربط جوجل",
+      linkFacebook: "ربط فيسبوك",
+      logOut: "تسجيل الخروج",
+      mail: "البريد الملكي",
+      royalVictory: "نصر ملكي!",
     },
-    fr: { missions: "Missions", achievements: "Succès", shop: "Boutique", leaderboard: "Classement", play: "JOUER", level: "NIVEAU", moves: "COUPS", locate: "Actuel", claim: "PRENDRE", claimed: "REÇU", score: "SCORE", x2Ad: "x2 PUB" },
-    es: { missions: "Misiones", achievements: "Logros", shop: "Tienda", leaderboard: "Ranking", play: "JUGAR", level: "NIVEL", moves: "MOVS", locate: "Actual", claim: "RECLAMAR", claimed: "LISTO", score: "PUNTOS", x2Ad: "x2 PUB" },
-    de: { missions: "Missionen", achievements: "Erfolge", shop: "Shop", leaderboard: "Rangliste", play: "SPIELEN", level: "LEVEL", moves: "ZÜGE", locate: "Aktuell", claim: "HOLEN", claimed: "FERTIG", score: "PUNKTE", x2Ad: "x2 WERB" },
-    tr: { missions: "Görevler", achievements: "Başarılar", shop: "Mağaza", leaderboard: "Sıralama", play: "OYNA", level: "SEVİYE", moves: "HAMLE", locate: "Şimdi", claim: "AL", claimed: "ALINDI", score: "PUAN", x2Ad: "x2 REK" },
-    pt: { missions: "Missões", achievements: "Conquistas", shop: "Loja", leaderboard: "Ranking", play: "JOGAR", level: "NÍVEL", moves: "JOGADAS", locate: "Atual", claim: "PEGAR", claimed: "FEITO", score: "PONTOS", x2Ad: "x2 AD" },
-    it: { missions: "Missioni", achievements: "Obiettivi", shop: "Negozio", leaderboard: "Classifica", play: "GIOCA", level: "LIVELLO", moves: "MOSSE", locate: "Attuale", claim: "PRENDI", claimed: "PRESO", score: "PUNTI", x2Ad: "x2 AD" },
-    ru: { missions: "Миссии", achievements: "Успехи", shop: "Магазин", leaderboard: "Топ", play: "ИГРАТЬ", level: "УРОВЕНЬ", moves: "ХОДЫ", locate: "Текущий", claim: "ВЗЯТЬ", claimed: "ВЗЯТО", score: "СЧЁТ", x2Ad: "x2 РЕК" },
-    ja: { missions: "ミッション", achievements: "実績", shop: "ショップ", leaderboard: "順位", play: "プレイ", level: "レベル", moves: "手数", locate: "現在地", claim: "受取", claimed: "済", score: "スコア", x2Ad: "x2 広告" },
+    fr: { missions: "MISSIONS", achievements: "SUCCÈS", shop: "BOUTIQUE", ranks: "RANGS", leaderboard: "CLASSEMENT", spin: "ROUE", play: "JOUER", level: "NIVEAU", moves: "COUPS", locate: "Actuel", goals: "OBJECTIFS", boosters: "BONUS", claim: "PRENDRE", claimed: "REÇU", claimAll: "TOUT PRENDRE", music: "MUSIQUE", soundFx: "SONS", notifications: "ALERTES", noMovesLeft: "PLUS DE COUPS !", plus5Moves: "+5 COUPS", score: "SCORE", x2Ad: "x2 PUB", daily: "JOUR", weekly: "SEMAINE", gems: "GEMMES", coins: "PIÈCES", hearts: "CŒURS", special: "SPÉCIAL", language: "LANGUE", profile: "PROFIL", settings: "PARAMÈTRES", account: "COMPTE", mail: "COURRIER", royalVictory: "VICTOIRE ROYALE !", dailyGift: "CADEAU", team: "ÉQUIPE", collect: "PRENDRE", nextLevel: "SUIVANT", retry: "REJOUER", map: "CARTE", resume: "REPRENDRE", exit: "QUITTER" },
+    es: { missions: "MISIONES", achievements: "LOGROS", shop: "TIENDA", ranks: "RANGOS", leaderboard: "RANKING", spin: "RULETA", play: "JUGAR", level: "NIVEL", moves: "MOVS", locate: "Actual", goals: "METAS", boosters: "EXTRAS", claim: "RECLAMAR", claimed: "LISTO", claimAll: "TODO", music: "MÚSICA", soundFx: "SONIDO", notifications: "AVISOS", noMovesLeft: "¡SIN MOVS!", plus5Moves: "+5 MOVS", score: "PUNTOS", x2Ad: "x2 PUB", daily: "DIARIO", weekly: "SEMANAL", gems: "GEMAS", coins: "MONEDAS", hearts: "VIDAS", special: "ESPECIAL", language: "IDIOMA", profile: "PERFIL", settings: "AJUSTES", account: "CUENTA", mail: "CORREO", royalVictory: "¡VICTORIA REAL!", dailyGift: "REGALO", team: "EQUIPO", collect: "RECOGER", nextLevel: "SIGUIENTE", retry: "REINTENTAR", map: "MAPA", resume: "SEGUIR", exit: "SALIR" },
+    de: { missions: "MISSIONEN", achievements: "ERFOLGE", shop: "SHOP", ranks: "RÄNGE", leaderboard: "RANGLISTE", spin: "DREHEN", play: "SPIELEN", level: "LEVEL", moves: "ZÜGE", locate: "Aktuell", goals: "ZIELE", boosters: "BOOSTER", claim: "HOLEN", claimed: "FERTIG", claimAll: "ALLES HOLEN", music: "MUSIK", soundFx: "TON", notifications: "HINWEISE", noMovesLeft: "KEINE ZÜGE!", plus5Moves: "+5 ZÜGE", score: "PUNKTE", x2Ad: "x2 WERB", daily: "TÄGLICH", weekly: "WOCHE", gems: "JUWELEN", coins: "MÜNZEN", hearts: "HERZEN", special: "SPEZIAL", language: "SPRACHE", profile: "PROFIL", settings: "EINSTELLUNG", account: "KONTO", mail: "POST", royalVictory: "KÖNIGLICHER SIEG!", dailyGift: "GESCHENK", team: "TEAM", collect: "HOLEN", nextLevel: "WEITER", retry: "NEUSTART", map: "KARTE", resume: "WEITER", exit: "BEENDEN" },
+    tr: { missions: "GÖREVLER", achievements: "BAŞARILAR", shop: "MAĞAZA", ranks: "SIRALAMA", leaderboard: "LİDERLER", spin: "ÇARK", play: "OYNA", level: "SEVİYE", moves: "HAMLE", locate: "Şimdi", goals: "HEDEFLER", boosters: "GÜÇLER", claim: "AL", claimed: "ALINDI", claimAll: "HEPSİNİ AL", music: "MÜZİK", soundFx: "SES", notifications: "BİLDİRİM", noMovesLeft: "HAMLE BİTTİ!", plus5Moves: "+5 HAMLE", score: "PUAN", x2Ad: "x2 REK", daily: "GÜNLÜK", weekly: "HAFTALIK", gems: "ELMAS", coins: "ALTIN", hearts: "KALP", special: "ÖZEL", language: "DİL", profile: "PROFİL", settings: "AYARLAR", account: "HESAP", mail: "POSTA", royalVictory: "KRALİYET ZAFERİ!", dailyGift: "HEDİYE", team: "TAKIM", collect: "TOPLA", nextLevel: "SONRAKİ", retry: "TEKRAR", map: "HARİTA", resume: "DEVAM", exit: "ÇIKIŞ" },
+    pt: { missions: "MISSÕES", achievements: "CONQUISTAS", shop: "LOJA", ranks: "RANKING", leaderboard: "PLACAR", spin: "GIRAR", play: "JOGAR", level: "NÍVEL", moves: "JOGADAS", locate: "Atual", goals: "METAS", boosters: "PODERES", claim: "PEGAR", claimed: "FEITO", claimAll: "PEGAR TUDO", music: "MÚSICA", soundFx: "SONS", notifications: "AVISOS", noMovesLeft: "SEM JOGADAS!", plus5Moves: "+5 JOGADAS", score: "PONTOS", x2Ad: "x2 AD", daily: "DIÁRIO", weekly: "SEMANAL", gems: "GEMAS", coins: "MOEDAS", hearts: "VIDAS", special: "ESPECIAL", language: "IDIOMA", profile: "PERFIL", settings: "AJUSTES", account: "CONTA", mail: "CORREIO", royalVictory: "VITÓRIA REAL!", dailyGift: "PRESENTE", team: "EQUIPE", collect: "COLETAR", nextLevel: "PRÓXIMO", retry: "REPETIR", map: "MAPA", resume: "RETOMAR", exit: "SAIR" },
+    it: { missions: "MISSIONI", achievements: "OBIETTIVI", shop: "NEGOZIO", ranks: "CLASSIFICA", leaderboard: "CLASSIFICA", spin: "RUOTA", play: "GIOCA", level: "LIVELLO", moves: "MOSSE", locate: "Attuale", goals: "OBIETTIVI", boosters: "AIUTI", claim: "PRENDI", claimed: "PRESO", claimAll: "PRENDI TUTTO", music: "MUSICA", soundFx: "AUDIO", notifications: "AVVISI", noMovesLeft: "MOSSE FINITE!", plus5Moves: "+5 MOSSE", score: "PUNTI", x2Ad: "x2 AD", daily: "GIORNO", weekly: "SETTIMANA", gems: "GEMME", coins: "MONETE", hearts: "CUORI", special: "SPECIALE", language: "LINGUA", profile: "PROFILO", settings: "OPZIONI", account: "ACCOUNT", mail: "POSTA", royalVictory: "VITTORIA REALE!", dailyGift: "REGALO", team: "SQUADRA", collect: "RACCOGLI", nextLevel: "AVANTI", retry: "RIPROVA", map: "MAPPA", resume: "RIPRENDI", exit: "ESCI" },
+    ru: { missions: "МИССИИ", achievements: "УСПЕХИ", shop: "МАГАЗИН", ranks: "ТОП", leaderboard: "ЛИДЕРЫ", spin: "КОЛЕСО", play: "ИГРАТЬ", level: "УРОВЕНЬ", moves: "ХОДЫ", locate: "Текущий", goals: "ЦЕЛИ", boosters: "БУСТЕРЫ", claim: "ВЗЯТЬ", claimed: "ВЗЯТО", claimAll: "ВЗЯТЬ ВСЁ", music: "МУЗЫКА", soundFx: "ЗВУКИ", notifications: "УВЕДОМЛ.", noMovesLeft: "ХОДОВ НЕТ!", plus5Moves: "+5 ХОДОВ", score: "СЧЁТ", x2Ad: "x2 РЕК", daily: "ДЕНЬ", weekly: "НЕДЕЛЯ", gems: "САПФИРЫ", coins: "МОНЕТЫ", hearts: "СЕРДЦА", special: "ОСОБОЕ", language: "ЯЗЫК", profile: "ПРОФИЛЬ", settings: "НАСТРОЙКИ", account: "АККАУНТ", mail: "ПОЧТА", royalVictory: "ПОБЕДА!", dailyGift: "ПОДАРОК", team: "КЛАН", collect: "ЗАБРАТЬ", nextLevel: "ДАЛЬШЕ", retry: "ЗАНОВО", map: "КАРТА", resume: "ИГРАТЬ", exit: "ВЫХОД" },
+    ja: { missions: "ミッション", achievements: "実績", shop: "ショップ", ranks: "順位", leaderboard: "ランキング", spin: "スピン", play: "プレイ", level: "レベル", moves: "手数", locate: "現在地", goals: "目標", boosters: "アイテム", claim: "受取", claimed: "済", claimAll: "すべて受取", music: "音楽", soundFx: "効果音", notifications: "通知", noMovesLeft: "手数切れ！", plus5Moves: "+5手追加", score: "スコア", x2Ad: "x2 広告", daily: "デイリー", weekly: "週間", gems: "ジェム", coins: "コイン", hearts: "ハート", special: "特別", language: "言語", profile: "プロフィール", settings: "設定", account: "アカウント", mail: "メール", royalVictory: "ロイヤル勝利！", dailyGift: "ギフト", team: "チーム", collect: "受け取る", nextLevel: "次へ", retry: "やり直し", map: "マップ", resume: "再開", exit: "終了" },
   });
 
   function isRtlLanguage(code) {

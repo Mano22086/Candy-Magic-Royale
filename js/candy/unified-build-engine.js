@@ -370,143 +370,232 @@
   const STAGE1_TUTORIAL_STEPS = [
     {
       id: "match3",
+      titleEn: "Step 1: Match 3",
+      hintEn: "Swipe a candy to match 3 of the same color!",
       titleAr: "الخطوة 1: مطابقة ثلاثية",
       hintAr: "اسحب الحلوى لجمع 3 قطع متشابهة!",
       expectedSpecial: null,
     },
     {
       id: "rocket",
+      titleEn: "Step 2: Striped Rocket (Match 4)",
+      hintEn: "Match 4 candies in a line to forge a row or column Rocket!",
       titleAr: "الخطوة 2: صاروخ مخطط (4 حلوى)",
       hintAr: "طابق 4 حلوى في صف واحد لصنع صاروخ يمسح الصف أو العمود!",
       expectedSpecial: "striped",
     },
     {
       id: "bomb",
+      titleEn: "Step 3: Wrapped Bomb (L / T Shape)",
+      hintEn: "Make an L or T intersection to blast a 3×3 Royal Bomb!",
       titleAr: "الخطوة 3: قنبلة ملفوفة (شكل L / T)",
       hintAr: "اصنع تقاطع L أو T لتفجير مساحة 3×3 بالكامل!",
       expectedSpecial: "wrapped",
     },
     {
       id: "color_bomb",
+      titleEn: "Step 4: Color Bomb (Match 5)",
+      hintEn: "Match 5 candies in a straight line to create a legendary Color Bomb!",
       titleAr: "الخطوة 4: كرة الألوان السحرية (5 حلوى)",
       hintAr: "طابق 5 حلوى على استقامة واحدة لصنع كرة الألوان الأسطورية!",
       expectedSpecial: "color_bomb",
     },
   ];
 
-  const STAGE5_PLUS_OBSTACLES = [
+  const ROYAL_OBSTACLE_SHEET = "./assets/royal_pack/05_royal_obstacles/obstacles_all_27_transparent.png";
+
+  const ROYAL_OBSTACLES = [
     {
-      id: "obs_41_time_bomb",
-      sprite: "/assets/obs_41_time_bomb.png",
-      unlockStage: 5,
+      id: "crystal_ice_dome",
+      row: 0,
+      sprite: "./assets/royal_pack/sliced/obs_0_intact.png",
+      unlockStage: 2,
+      defaultHp: 2,
+      placement: "overlay",
+      movable: true,
+      swapLocked: false,
+      color: "#7dd3fc",
+      nameEn: "Crystal Ice Dome",
+      nameAr: "قبة الجليد الملكية",
+      descEn: "Match or blast the candy trapped inside twice to shatter the dome!",
+      descAr: "طابق الحلوى المحبوسة بداخلها أو فجّرها مرتين لكسر القبة!",
+    },
+    {
+      id: "royal_gold_chain",
+      row: 1,
+      sprite: "./assets/royal_pack/sliced/obs_1_intact.png",
+      unlockStage: 3,
       defaultHp: 1,
-      movable: true,
-      nameAr: "القنبلة الموقوتة",
-      descAr: "طابق هذه القنبلة أو فجّرها بالصواريخ قبل نفاد الحركات!",
-    },
-    {
-      id: "obs_42_magic_vortex",
-      sprite: "/assets/obs_42_magic_vortex.png",
-      unlockStage: 7,
-      defaultHp: 2,
+      placement: "overlay",
       movable: false,
-      nameAr: "الدوامة السحرية",
-      descAr: "دوامة بلورية تُدمَّر بتطابق مجاور أو انفجار صاروخ وقنبلة (ضربتان).",
+      swapLocked: true,
+      color: "#fbbf24",
+      nameEn: "Royal Gold Chain Lock",
+      nameAr: "سلسلة الذهب الملكية",
+      descEn: "Locks the tile in place until matched in a line or blasted by a booster.",
+      descAr: "تثبت القطعة في مكانها حتى تطابقها أو تفجّرها بمعزز!",
     },
     {
-      id: "obs_43_magic_potion",
-      sprite: "/assets/obs_43_magic_potion.png",
-      unlockStage: 9,
+      id: "velvet_sugar_box",
+      row: 2,
+      sprite: "./assets/royal_pack/sliced/obs_2_intact.png",
+      unlockStage: 4,
       defaultHp: 2,
-      movable: true,
-      nameAr: "إكسير السحر",
-      descAr: "اكسر قارورة الإكسير بتطابق بجانبها لتعبئة شحناتك السحرية!",
+      placement: "obstacle",
+      movable: false,
+      coinBonus: 25,
+      color: "#f472b6",
+      nameEn: "Velvet Sugar Box",
+      nameAr: "صندوق السكر المخملي",
+      descEn: "Make adjacent matches or hit with boosters to break and reveal +25 bonus coins!",
+      descAr: "طابق بجواره لتحطيمه وكشف +25 عملة مكافأة!",
     },
     {
-      id: "obs_44_candy_toaster",
-      sprite: "/assets/obs_44_candy_toaster.png",
-      unlockStage: 12,
+      id: "amber_honey_vault",
+      row: 3,
+      sprite: "./assets/royal_pack/sliced/obs_3_intact.png",
+      unlockStage: 6,
+      defaultHp: 2,
+      placement: "obstacle",
+      movable: false,
+      spreads: true,
+      color: "#f59e0b",
+      nameEn: "Golden Amber Honey Vault",
+      nameAr: "خزنة العسل الكهرماني",
+      descEn: "Sticky royal honey! Break one each turn or it spreads to a nearby candy.",
+      descAr: "عسل ملكي لزج! حطم واحداً كل حركة وإلا انتشر لقطعة مجاورة.",
+    },
+    {
+      id: "starlight_mirror",
+      row: 4,
+      sprite: "./assets/royal_pack/sliced/obs_4_intact.png",
+      unlockStage: 8,
+      defaultHp: 2,
+      placement: "floor",
+      movable: false,
+      color: "#38bdf8",
+      nameEn: "Starlight Enchanted Mirror",
+      nameAr: "مرآة ضوء النجوم",
+      descEn: "Sits beneath candies. Match or blast candies on top of it twice to clear!",
+      descAr: "مرآة سحرية أسفل الحلوى. طابق الحلوى فوقها مرتين لإزالتها!",
+    },
+    {
+      id: "frost_macaron_safe",
+      row: 5,
+      sprite: "./assets/royal_pack/sliced/obs_5_intact.png",
+      unlockStage: 11,
       defaultHp: 3,
+      placement: "obstacle",
       movable: false,
-      nameAr: "محمصة الحلوى",
-      descAr: "محمصة قوية بـ 3 طبقات — فجّر الحلوى بجانبها لإخراج الوافل الذهبي!",
+      color: "#93c5fd",
+      nameEn: "Frost Macaron Safe",
+      nameAr: "خزنة الماكرون الجليدي",
+      descEn: "Heavy 3-layer frost vault! Hit it with adjacent matches, rockets, or bombs.",
+      descAr: "خزنة جليدية بـ 3 طبقات — حطمها بالمطابقات المجاورة أو الصواريخ!",
     },
     {
-      id: "obs_45_chameleon_tile",
-      sprite: "/assets/obs_45_chameleon_tile.png",
-      unlockStage: 15,
-      defaultHp: 1,
-      movable: true,
-      nameAr: "البلاطة المتلونة",
-      descAr: "يتغير لونها باستمرار — طابق بجانبها أو اضربها بالصاروخ لتحطيمها!",
-    },
-    {
-      id: "obs_46_sleeping_owl",
-      sprite: "/assets/obs_46_sleeping_owl.png",
-      unlockStage: 18,
+      id: "enchanted_rose",
+      row: 6,
+      sprite: "./assets/royal_pack/sliced/obs_6_intact.png",
+      unlockStage: 14,
       defaultHp: 2,
-      movable: true,
-      nameAr: "البومة النائمة",
-      descAr: "أيقظ البومة السحرية بمطابقتين مجاورتين أو بانفجار مباشر!",
+      placement: "obstacle",
+      movable: false,
+      spreads: true,
+      color: "#fb7185",
+      nameEn: "Enchanted Crystal Rose",
+      nameAr: "الوردة البلورية المسحورة",
+      descEn: "Blooms across the board if left untouched! Clear it with nearby matches.",
+      descAr: "تتوسع في اللوحة إذا لم تُحطم! أزلها بالمطابقات المجاورة.",
     },
     {
-      id: "obs_47_mirror_portal",
-      sprite: "/assets/obs_47_mirror_portal.png",
+      id: "amethyst_geode",
+      row: 7,
+      sprite: "./assets/royal_pack/sliced/obs_7_intact.png",
+      unlockStage: 18,
+      defaultHp: 3,
+      placement: "obstacle",
+      movable: false,
+      color: "#c084fc",
+      nameEn: "Amethyst Crown Geode",
+      nameAr: "جيود التاج الأرجواني",
+      descEn: "Royal crystal geode (3 hits). Special combos shatter it faster!",
+      descAr: "بلورة أميثيست صلبة (3 ضربات). الكومبوهات تحطمها بسرعة!",
+    },
+    {
+      id: "royal_elixir_bottle",
+      row: 8,
+      sprite: "./assets/royal_pack/sliced/obs_8_intact.png",
       unlockStage: 22,
       defaultHp: 2,
-      movable: false,
-      nameAr: "مرآة البوابة",
-      descAr: "مرآة عاكسة محصنة — استهدفها بالمطابقات المجاورة أو الصواريخ!",
-    },
-    {
-      id: "obs_48_pinata_star",
-      sprite: "/assets/obs_48_pinata_star.png",
-      unlockStage: 26,
-      defaultHp: 3,
+      placement: "obstacle",
       movable: true,
-      nameAr: "بينيانا النجوم",
-      descAr: "اكسر بينيانا النجوم بـ 3 ضربات لإطلاق الحلوى اللامعة!",
-    },
-    {
-      id: "obs_49_golden_bell",
-      sprite: "/assets/obs_49_golden_bell.png",
-      unlockStage: 30,
-      defaultHp: 2,
-      movable: true,
-      nameAr: "الجرس الذهبي",
-      descAr: "اقرع الجرس الذهبي مرتين بالمطابقات المجاورة لإسقاطه!",
-    },
-    {
-      id: "obs_50_firework_crate",
-      sprite: "/assets/obs_50_firework_crate.png",
-      unlockStage: 35,
-      defaultHp: 3,
-      movable: false,
-      nameAr: "صندوق الألعاب النارية",
-      descAr: "صندوق احتفالي بـ 3 ضربات ينفجر بأشعة ساطعة عند تحطيمه!",
+      splashRadius: 1,
+      color: "#e879f9",
+      nameEn: "Royal Elixir Potion Bottle",
+      nameAr: "قارورة الإكسير الملكي",
+      descEn: "When shattered, bursts magical elixir across the surrounding 3×3 tiles!",
+      descAr: "عند كسرها تنفجر بسحر الإكسير على مساحة 3×3 حولها!",
     },
   ];
 
+  const STAGE5_PLUS_OBSTACLES = ROYAL_OBSTACLES;
+
   function getObstaclesForStage(stageNum) {
     const s = Math.max(1, Math.floor(Number(stageNum) || 1));
-    if (s < 5) return [];
-    const unlocked = STAGE5_PLUS_OBSTACLES.filter((o) => s >= o.unlockStage);
+    // Strict Level 1-10 difficulty curve:
+    // Lv 1: 0 obstacles (pure match-3 tutorial)
+    // Lv 2-10: MAX 3 obstacles total & MAX 3 types
+    if (s === 1) return [];
+    const unlocked = ROYAL_OBSTACLES.filter((o) => s >= o.unlockStage);
     if (!unlocked.length) return [];
-    // Progressive scaling: primary newest obstacle + optional secondary obstacle at later stages
-    const primary = unlocked[(s - 5) % unlocked.length];
-    const newest = unlocked[unlocked.length - 1];
-    const count = Math.min(8, 3 + Math.floor((s - 5) / 4));
-    const list = [];
-    if (s === newest.unlockStage) {
-      list.push({ def: newest, count });
-    } else {
-      list.push({ def: primary, count });
-      if (s >= 10 && unlocked.length > 1) {
-        const secondary = unlocked[(s - 3) % unlocked.length];
-        if (secondary.id !== primary.id) {
-          list.push({ def: secondary, count: Math.max(2, Math.floor(count / 2)) });
-        }
+
+    if (s <= 10) {
+      const totalAllowed = s === 2 ? 1 : s <= 5 ? 2 : 3;
+      const list = [];
+      let remaining = totalAllowed;
+      const newest = unlocked[unlocked.length - 1];
+      if (s === newest.unlockStage) {
+        const take = Math.min(remaining, totalAllowed);
+        list.push({ def: newest, count: take });
+        remaining -= take;
       }
+      let idx = (s - 2) % unlocked.length;
+      while (remaining > 0 && list.length < 3) {
+        const candidate = unlocked[idx % unlocked.length];
+        idx++;
+        if (list.some((x) => x.def.id === candidate.id)) {
+          if (unlocked.length === 1) {
+            list[0].count += remaining;
+            remaining = 0;
+          }
+          continue;
+        }
+        const take = list.length === 0 && remaining >= 2 ? 2 : 1;
+        list.push({ def: candidate, count: take });
+        remaining -= take;
+      }
+      return list.slice(0, 3);
+    }
+
+    // Progressive ramp for Lv 11+: smoothly scales from 4 up to 9 blockers across max 3 types
+    const totalCount = Math.min(9, 4 + Math.floor((s - 11) / 4));
+    const typeCount = Math.min(3, unlocked.length, s >= 20 ? 3 : 2);
+    const chosen = [];
+    const newest = unlocked[unlocked.length - 1];
+    if (s === newest.unlockStage) chosen.push(newest);
+    for (let i = 0; chosen.length < typeCount && i < unlocked.length; i++) {
+      const cand = unlocked[(s + i * 2) % unlocked.length];
+      if (!chosen.some((x) => x.id === cand.id)) chosen.push(cand);
+    }
+
+    const list = [];
+    let rem = totalCount;
+    for (let i = 0; i < chosen.length && rem > 0; i++) {
+      const leftSlots = chosen.length - i;
+      const take = i === chosen.length - 1 ? rem : Math.max(1, Math.round(rem / leftSlots));
+      list.push({ def: chosen[i], count: take });
+      rem -= take;
     }
     return list;
   }
@@ -546,6 +635,8 @@
     WEEKLY_CUP_MS,
     WORLD_THEMES,
     STAGE1_TUTORIAL_STEPS,
+    ROYAL_OBSTACLE_SHEET,
+    ROYAL_OBSTACLES,
     STAGE5_PLUS_OBSTACLES,
     getWorldIndex,
     getLocalLevel,

@@ -28,25 +28,27 @@ test("10 Avatars & 10 Frames normalize legacy IDs and evaluate unlocks", () => {
 test("4-Screen Shop catalog & applyShopPurchase grants currencies, hearts, and new boosters", () => {
   assert.equal(UI.SHOP_TABS.length, 4);
   for (const tab of ["gems", "coins", "hearts", "special"]) {
-    assert.equal(UI.SHOP_CATALOG[tab].length, 4);
+    assert.equal(UI.SHOP_CATALOG[tab].length, 6);
+    assert.equal(UI.SHOP_TABS.find((t) => t.id === tab).img, "./assets/royal_pack/02_screens_transparent/scr_shop_hd.png");
   }
   assert.equal(UI.normalizeShopTab("boosters"), "special");
   assert.equal(UI.normalizeShopTab("unknown"), "gems");
 
   const now = 1_700_000_000_000;
   const p = {
-    coins: 2000,
+    coins: 500,
     gems: 500,
     hearts: 2,
     unlimitedHeartUntil: 0,
     boosters: { hammer: 0, rocket: 0, wrapped: 0, wand: 0 },
   };
 
-  // Insufficient coins check
+  // Insufficient coins check (900 coins > 500)
   const failHearts = UI.applyShopPurchase(p, "hearts_full_refill", now);
   assert.equal(failHearts.ok, false);
   assert.equal(failHearts.reason, "insufficient_coins");
 
+  p.coins = 2000;
   // Basic Boosters (1500 coins -> +3 hammer, +3 wrapped bomb)
   const buyBasic = UI.applyShopPurchase(p, "spec_basic_boosters", now);
   assert.equal(buyBasic.ok, true);
@@ -59,10 +61,10 @@ test("4-Screen Shop catalog & applyShopPurchase grants currencies, hearts, and n
   assert.equal(buyGems.ok, true);
   assert.equal(p.gems, 1000);
 
-  // Royal Mega Pack (450 gems -> +5000 coins, 1h unlimited hearts, +3 wand)
+  // Royal Mega Pack (240 gems -> +5000 coins, 1h unlimited hearts, +3 wand)
   const buyMega = UI.applyShopPurchase(p, "spec_royal_mega_pack", now);
   assert.equal(buyMega.ok, true);
-  assert.equal(p.gems, 550);
+  assert.equal(p.gems, 760);
   assert.equal(p.coins, 5500);
   assert.equal(p.hearts, 5);
   assert.equal(p.boosters.wand, 3);
@@ -76,7 +78,7 @@ test("Lucky Spin wheel computes exact clockwise angle alignment for all 8 slices
     const next = UI.computeWheelTargetDeg(cur, idx, 5);
     assert.ok(next > cur + 5 * 360 - 1e-6);
     const mod = ((next % 360) + 360) % 360;
-    const expectedCenterAtTop = (mod + 22.5 + idx * 45) % 360;
+    const expectedCenterAtTop = (mod + idx * 45) % 360;
     assert.ok(Math.abs(expectedCenterAtTop) < 1e-6 || Math.abs(expectedCenterAtTop - 360) < 1e-6);
     cur = next;
   }
@@ -130,12 +132,16 @@ test("Alert badges, Missions, Achievements, Inbox & 10-Language localization wor
   assert.equal(clearedBadges.missions, false);
   assert.equal(clearedBadges.inbox, false);
   assert.equal(clearedBadges.luckySpin, false);
+  assert.equal(clearedBadges.dailyGift, true);
+  p.lastDailyClaim = today;
+  assert.equal(UI.computeAlertBadges(p, now).dailyGift, false);
   assert.equal(clearedBadges.shop, false);
 
   assert.equal(UI.LANGUAGES_10.length, 10);
   assert.equal(UI.isRtlLanguage("ar"), true);
   assert.equal(UI.isRtlLanguage("en"), false);
   assert.equal(UI.t("ar", "play"), "العب");
+  assert.equal(UI.t("ar", "mail"), "البريد الملكي");
   assert.equal(UI.t("en", "play"), "PLAY");
   assert.equal(UI.glyphFileForChar("A"), "font_A.png");
   assert.equal(UI.glyphFileForChar("+"), "font_plus.png");

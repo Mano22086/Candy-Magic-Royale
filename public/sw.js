@@ -1,4 +1,4 @@
-const CACHE_NAME = 'candy-magic-royale-pwa-v1';
+const CACHE_NAME = 'candy-magic-royale-pwa-v4';
 const PRECACHE_URLS = [
   './',
   './index.html',

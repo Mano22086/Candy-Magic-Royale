@@ -1,28 +1,35 @@
-const CACHE_VERSION = 'cmr-final-v5';
+const CACHE_VERSION = 'cmr-final-v11';
 const CORE_SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/apple-touch-icon.png',
-  '/js/candy/royal-ui-logic.js',
-  '/assets/aistudio/1797002952630_fd70e16b.png',
-  '/assets/aistudio/1797023805262_37412e16.png',
-  '/assets/aistudio/1797023681552_80b8c8e4.png',
-  '/assets/ui_sliced/hud_profile_widget.png',
-  '/assets/ui_sliced/hud_btn_play.png',
-  '/assets/ui_sliced/hud_btn_missions.png',
-  '/assets/ui_sliced/hud_btn_achievements.png',
-  '/assets/ui_sliced/hud_btn_shop.png',
-  '/assets/ui_sliced/hud_btn_leaderboard.png',
-  '/assets/ui_sliced/hud_btn_inbox.png',
-  '/assets/ui_sliced/hud_btn_luckyspin.png',
-  '/assets/ui_sliced/alert_bang.png',
-  '/assets/final/hud_crystal/hud_crystal_settings_btn.png',
-  '/assets/map/ui/icon_coin.png',
-  '/assets/map/ui/icon_gem.png',
-  '/assets/v2/ui/icon_heart.png'
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './js/candy/royal-ui-logic.js',
+  './js/candy/world-map-4k-engine.js',
+  './js/candy/unified-build-engine.js',
+  './assets/map/endless_map.webp',
+  './assets/royal_pack/01_lobby_royal_cutouts/logo_candy_magic_royale.png',
+  './assets/royal_pack/01_lobby_royal_cutouts/btn_play_royal_winged.png',
+  './assets/royal_pack/01_lobby_royal_cutouts/pin_player_map_hollow.png',
+  './assets/royal_pack/01_lobby_royal_cutouts/node_level_locked.png',
+  './assets/royal_pack/01_lobby_royal_cutouts/node_level_unlocked_blank.png',
+  './assets/royal_pack/01_lobby_royal_cutouts/badge_alert_red.png',
+  './assets/royal_pack/01_lobby_royal_cutouts/icon_daily_gift.png',
+  './assets/royal_pack/01_lobby_royal_cutouts/icon_team.png',
+  './assets/royal_pack/01_lobby_royal_cutouts/icon_mail.png',
+  './assets/royal_pack/01_lobby_royal_cutouts/icon_achievements_trophy.png',
+  './assets/royal_pack/05_royal_obstacles/obstacles_all_27_transparent.png',
+  './assets/royal_pack/03_sheets_and_sprites_from_user/sprite_lucky_wheel_8slice.png',
+  './assets/royal_pack/sliced/victory_star_gold.png',
+  './assets/royal_pack/02_screens_transparent/scr_shop_hd.png',
+  './assets/royal_pack/02_screens_transparent/scr_level_start.png',
+  './assets/royal_pack/02_screens_transparent/scr_royal_victory.png',
+  './assets/royal_pack/02_screens_transparent/scr_out_of_moves.png',
+  './assets/map/ui/icon_coin.png',
+  './assets/map/ui/icon_gem.png',
+  './assets/v2/ui/icon_heart.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -57,7 +64,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Navigation / index.html: Network-first with fast cached fallback
-  if (req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
+  const scopePath = new URL(self.registration.scope).pathname;
+  if (req.mode === 'navigate' || url.pathname === scopePath || url.pathname === scopePath + 'index.html') {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -67,7 +75,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('/index.html')))
+        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html') || caches.match('./')))
     );
     return;
   }

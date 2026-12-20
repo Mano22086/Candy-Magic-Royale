@@ -98,7 +98,7 @@ test('realistic fish attack animation and sliding obstacle physics are wired cle
   assert.match(INDEX_HTML, /function makeObstacle\(/);
   assert.match(INDEX_HTML, /function stepSpringEntity\(/);
   assert.match(INDEX_HTML, /async function processDetonationQueue\(/);
-  assert.match(INDEX_HTML, /movable:\s*!isFixedSpawner/);
+  assert.match(INDEX_HTML, /movable:\s*Boolean\(uDef\.movable\)/);
   assert.match(INDEX_HTML, /Smooth Diagonal Cascade Slide/);
   assert.match(INDEX_HTML, /spawnSplashRing\(/);
   assert.match(INDEX_HTML, /function spawnRocketBeam\(/);
@@ -159,16 +159,14 @@ test('Start Screen, Loading Screen, Living World Map videos, music, icons, and 1
   assert.match(storybookLogic, /مملكة المارشملو/);
   assert.match(storybookLogic, /مملكة التوت الأزرق/);
   assert.match(storybookLogic, /مملكة الفشار والحلوى/);
-  assert.match(INDEX_HTML, /book_spread_1\.webp/);
-  assert.match(INDEX_HTML, /cosmic_space_bg_loop\.mp4/);
-  assert.match(INDEX_HTML, /btn_arrow_left\.png/);
-  assert.match(INDEX_HTML, /btn_arrow_right\.png/);
-  assert.match(INDEX_HTML, /perspective\(1400px\)/);
-  assert.match(INDEX_HTML, /@keyframes lockGoldenShake/);
-  assert.match(INDEX_HTML, /@keyframes lockGoldenBurst/);
-  assert.match(INDEX_HTML, /@keyframes goldenShockwaveRing/);
-  assert.match(INDEX_HTML, /عوالم لا نهائية/);
-  assert.match(INDEX_HTML, /ابدأ اللعب/);
+  assert.match(INDEX_HTML, /logo_candy_magic_royale\.png/);
+  assert.match(INDEX_HTML, /btn_play_royal_winged\.png/);
+  assert.match(INDEX_HTML, /pin_player_map_hollow\.png/);
+  assert.match(INDEX_HTML, /node_level_locked\.png/);
+  assert.match(INDEX_HTML, /node_level_unlocked_blank\.png/);
+  assert.match(INDEX_HTML, /badge_alert_red\.png/);
+  assert.match(INDEX_HTML, /worldMapPlayerPin/);
+  assert.match(INDEX_HTML, /obstacles_all_27_transparent\.png/);
 });
 
 test('V2 upgrade assets (30 files), full-landmark masks, balanced economy, scoring, slow finale, and Arabic modals are wired', () => {
@@ -209,11 +207,11 @@ test('V2 upgrade assets (30 files), full-landmark masks, balanced economy, scori
     assert.ok(fs.existsSync(f), `Missing staged V2 asset: ${f}`);
   }
 
-  // Storybook 10-kingdom progression & 3D flip stage assertions
-  assert.match(INDEX_HTML, /btnStageBackToBook/);
-  assert.match(INDEX_HTML, /storybookChapterBar/);
-  assert.match(INDEX_HTML, /is-zooming-in/);
-  assert.match(INDEX_HTML, /pack_4_books_10_kingdoms\.zip/);
+  // Royal Edition Lobby & Endless 4K World Map assertions
+  assert.match(INDEX_HTML, /royalLobbyRoot/);
+  assert.match(INDEX_HTML, /lobbyBottomDock/);
+  assert.match(INDEX_HTML, /scr_shop_hd\.png/);
+  assert.match(INDEX_HTML, /scr_royal_victory\.png/);
 
   // 30-min heart regen & 5h inactivity luxury notifications
   assert.match(INDEX_HTML, /HEART_REGEN_MS\s*=\s*30\s*\*\s*60\s*\*\s*1000/);
@@ -321,14 +319,14 @@ test('Ultimate Final Upgrade: staged final pack assets, PWA manifest/sw, GIANT 8
   assert.ok(manifest.icons.some((i) => i.purpose === 'any'));
   assert.ok(manifest.icons.some((i) => i.purpose === 'maskable'));
   const swSrc = fs.readFileSync('sw.js', 'utf8');
-  assert.match(swSrc, /cmr-final-v3/);
+  assert.match(swSrc, /cmr-final-v11/);
   assert.match(swSrc, /headers\.has\(['"]range['"]\)/i);
 
-  // GIANT 8x10 Board & World 1 Obstacle Ramp
+  // GIANT 8x10 Board & Royal 9-Obstacle Curve
   assert.match(INDEX_HTML, /aspect-ratio:\s*8\s*\/\s*10/);
   assert.match(INDEX_HTML, /const ROWS\s*=\s*10;\s*\n\s*const COLS\s*=\s*8;/);
   assert.match(INDEX_HTML, /cols:\s*8,\s*\n\s*rows:\s*10/);
-  assert.match(INDEX_HTML, /cfg\.grid\[r\]\[c\]\s*=\s*\{\s*type:\s*"ice_cube",\s*hp:\s*1\s*\}/);
+  assert.match(INDEX_HTML, /getObstaclesForStage\(sNum\)/);
 
   // Wrapped Bomb 2-Stage Double Explosion & Auto-Shuffle & Unbreakable Touch Watchdog
   assert.match(INDEX_HTML, /p\.wrappedStage\s*=\s*2/);
@@ -434,20 +432,24 @@ test('Crystal 3D UI pack, animated event halls, 6 animated event icons, Firestor
   assert.match(INDEX_HTML, /btn_3d_emerald\.png/);
   assert.match(INDEX_HTML, /btn_3d_gold\.png/);
   assert.match(INDEX_HTML, /btn_3d_crystal_blue\.png/);
-  assert.match(INDEX_HTML, /crystal_row_bar\.png/);
-  assert.match(INDEX_HTML, /lucky_wheel_with_prizes\.png/);
-  assert.match(INDEX_HTML, /hall_crystal_menus_loop\.mp4/);
-  assert.match(INDEX_HTML, /hall_league_stadium_loop\.mp4/);
-  assert.match(INDEX_HTML, /league-podium-grid/);
+  assert.match(INDEX_HTML, /sprite_lucky_wheel_8slice\.png/);
+  assert.match(INDEX_HTML, /scr_lucky_spin_frame\.png/);
+  assert.match(INDEX_HTML, /scr_leaderboard\.png/);
+  assert.match(INDEX_HTML, /scr_missions\.png/);
+  assert.match(INDEX_HTML, /scr_achievements\.png/);
+  assert.match(INDEX_HTML, /scr_language_10_buttons\.png/);
+  assert.match(INDEX_HTML, /scr_out_of_moves\.png/);
+  assert.match(INDEX_HTML, /victory_star_gold\.png/);
 
-  // All 6 animated World Map event badges
-  assert.match(INDEX_HTML, /live-event-btn ev-streak/);
-  assert.match(INDEX_HTML, /live-event-btn ev-wheel/);
-  assert.match(INDEX_HTML, /live-event-btn ev-league/);
-  assert.match(INDEX_HTML, /live-event-btn ev-vault/);
-  assert.match(INDEX_HTML, /live-event-btn ev-rush/);
-  assert.match(INDEX_HTML, /live-event-btn ev-team/);
-  assert.match(INDEX_HTML, /id="teamHeartNotifDot"/);
+  // Side compact lobby quick-buttons & bottom dock
+  assert.match(INDEX_HTML, /id="btnOpenDaily"/);
+  assert.match(INDEX_HTML, /id="btnOpenTeam"/);
+  assert.match(INDEX_HTML, /id="btnOpenInbox"/);
+  assert.match(INDEX_HTML, /id="btnOpenAchievements"/);
+  assert.match(INDEX_HTML, /id="btnDockShop"/);
+  assert.match(INDEX_HTML, /id="btnDockMissions"/);
+  assert.match(INDEX_HTML, /id="btnDockLeaderboard"/);
+  assert.match(INDEX_HTML, /id="btnDockSpin"/);
 
   // 50-Stage 5200px spacing + walking avatar + HUD star pop + immediate post-blast gravity refill
   assert.match(INDEX_HTML, /min-height:\s*5200px;/);
