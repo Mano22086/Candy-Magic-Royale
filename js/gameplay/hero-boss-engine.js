@@ -22,12 +22,12 @@
   });
 
   const SPRITE_SHEETS = Object.freeze({
-    cleopatra: "./mega_pack/06_characters_50frames_10x5/sheet_cleopatra_queen_50frames_10x5.png",
-    golden_dragon: "./mega_pack/06_characters_50frames_10x5/sheet_golden_dragon_50frames_10x5.png",
-    boss_anubis: "./mega_pack/06_characters_50frames_10x5/sheet_boss_anubis_50frames_10x5.png",
+    cleopatra: "./mega_pack/06_characters_50frames_10x5/sheet_cleopatra_queen_50frames_10x5.webp",
+    golden_dragon: "./mega_pack/06_characters_50frames_10x5/sheet_golden_dragon_50frames_10x5.webp",
+    boss_anubis: "./mega_pack/06_characters_50frames_10x5/sheet_boss_anubis_50frames_10x5.webp",
   });
 
-  const BOSS_HP_BAR_FRAME = "./mega_pack/09_pharaonic_ui_frames/ui_boss_hp_bar_empty.png";
+  const BOSS_HP_BAR_FRAME = "./mega_pack/09_pharaonic_ui_frames/ui_boss_hp_bar_empty.webp";
 
   const BOSS_STAGE_NUMBERS_IN_PALACE = Object.freeze([50, 100]);
 

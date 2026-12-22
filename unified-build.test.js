@@ -80,10 +80,10 @@ test('ProgressStore tracks highestUnlockedLevel, lastPlayedLevel, stars, bestSco
   assert.equal(p.levels['1'].stars, 3);
   assert.equal(p.levels['1'].bestScore, 9400);
 
-  assert.equal(U.getOrbSpriteForLevel(1, p).sprite, '/assets/orb_completed_emerald.png');
-  assert.equal(U.getOrbSpriteForLevel(2, p).sprite, '/assets/orb_active_gold.png');
-  assert.equal(U.getOrbSpriteForLevel(10, p).sprite, '/assets/orb_frosted_blue.png');
-  assert.equal(U.getOrbSpriteForLevel(11, p).sprite, '/assets/orb_locked_padlock.png');
+  assert.equal(U.getOrbSpriteForLevel(1, p).sprite, './assets/orb_completed_emerald.webp');
+  assert.equal(U.getOrbSpriteForLevel(2, p).sprite, './assets/orb_active_gold.webp');
+  assert.equal(U.getOrbSpriteForLevel(10, p).sprite, './assets/orb_frosted_blue.webp');
+  assert.equal(U.getOrbSpriteForLevel(11, p).sprite, './assets/orb_locked_padlock.webp');
 });
 
 test('Date.now() timers persist and format accurately across heartRegenAt, dailyOfferEndsAt, weeklyCupEndsAt', () => {

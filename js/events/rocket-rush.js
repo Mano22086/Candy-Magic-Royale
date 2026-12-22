@@ -20,11 +20,11 @@
   const DURATION_MS = 48 * 60 * 60 * 1000; // 48 hours
 
   const ASSETS = busPkg?.EVENT_ASSETS || {
-    rocketRushFrame: "./public/assets/aistudio/event_ui_rocket_rush_74634efb.png",
-    rocketIcon: "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.png",
-    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png",
-    wandIcon: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.png",
-    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.png",
+    rocketRushFrame: "./public/assets/aistudio/event_ui_rocket_rush_74634efb.webp",
+    rocketIcon: "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.webp",
+    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp",
+    wandIcon: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.webp",
+    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.webp",
   };
 
   const MILESTONES = Object.freeze([

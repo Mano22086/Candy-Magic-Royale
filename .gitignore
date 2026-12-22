@@ -1,2 +1,8 @@
 # Ignore archive files
 *.zip
+
+# Ignore heavy local/system directories
+node_modules/
+.aistudio/
+.playwright-cli/
+_site/

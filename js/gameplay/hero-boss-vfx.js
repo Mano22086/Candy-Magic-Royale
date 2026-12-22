@@ -1086,7 +1086,7 @@
     const obsImg = new Image();
     obsImg.src =
       window.CMRAnubisPack?.MEGA_PACK_ASSETS?.obstacles22?.sandstone_block ||
-      "./mega_pack/10_obstacles_all/obs_09_sandstone_block.png";
+      "./mega_pack/10_obstacles_all/obs_09_sandstone_block.webp";
 
     bossActor.playBossPunishmentSequence(
       () => {

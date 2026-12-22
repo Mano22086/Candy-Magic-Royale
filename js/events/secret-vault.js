@@ -29,14 +29,14 @@
   });
 
   const ASSETS = busPkg?.EVENT_ASSETS || {
-    secretVaultFrame: "./public/assets/aistudio/event_ui_secret_vault_af844ced.png",
-    chestClosedIcon: "./public/assets/aistudio/icon_chest_closed_egyptian_40e6290f.png",
-    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.png",
-    goldenKeyIcon: "./public/assets/aistudio/icon_golden_key_a3b6321c.png",
-    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png",
-    rocketIcon: "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.png",
-    wandIcon: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.png",
-    bombIcon: "./public/assets/aistudio/03_booster_candy_bomb_8bfca840.png",
+    secretVaultFrame: "./public/assets/aistudio/event_ui_secret_vault_af844ced.webp",
+    chestClosedIcon: "./public/assets/aistudio/icon_chest_closed_egyptian_40e6290f.webp",
+    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.webp",
+    goldenKeyIcon: "./public/assets/aistudio/icon_golden_key_a3b6321c.webp",
+    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp",
+    rocketIcon: "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.webp",
+    wandIcon: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.webp",
+    bombIcon: "./public/assets/aistudio/03_booster_candy_bomb_8bfca840.webp",
     gemIcon: "./assets/extracted/ui/icon_gem_purple.png",
   };
 

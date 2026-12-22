@@ -235,51 +235,51 @@
   };
 
   const ROYAL_FRAME_URLS = Object.freeze({
-    mail: "./public/assets/aistudio/ui_1_royal_mail_270fc2e1.png",
-    achievements: "./public/assets/aistudio/ui_2_royal_achievements_5dc43009.png",
-    calendar: "./public/assets/aistudio/ui_3_daily_calendar_c966c2ca.png",
-    champions: "./public/assets/aistudio/ui_4_kingdom_champions_5dc36eea.png",
+    mail: "./public/assets/aistudio/ui_1_royal_mail_270fc2e1.webp",
+    achievements: "./public/assets/aistudio/ui_2_royal_achievements_5dc43009.webp",
+    calendar: "./public/assets/aistudio/ui_3_daily_calendar_c966c2ca.webp",
+    champions: "./public/assets/aistudio/ui_4_kingdom_champions_5dc36eea.webp",
   });
 
   const DAILY_REWARDS = [
     {
       day: 1,
-      icon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png",
+      icon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp",
       labelAr: "+150 عملة",
       labelEn: "+150 Coins",
       reward: { coins: 150 },
     },
     {
       day: 2,
-      icon: "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.png",
+      icon: "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.webp",
       labelAr: "+200 · ×1 صاروخ",
       labelEn: "+200 · ×1 Rocket",
       reward: { coins: 200, rockets: 1 },
     },
     {
       day: 3,
-      icon: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.png",
+      icon: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.webp",
       labelAr: "+250 · ×1 عصا",
       labelEn: "+250 · ×1 Wand",
       reward: { coins: 250, paints: 1 },
     },
     {
       day: 4,
-      icon: "./public/assets/aistudio/03_booster_candy_bomb_8bfca840.png",
+      icon: "./public/assets/aistudio/03_booster_candy_bomb_8bfca840.webp",
       labelAr: "+300 · ×1 قنبلة",
       labelEn: "+300 · ×1 Bomb",
       reward: { coins: 300, hammer: 1 },
     },
     {
       day: 5,
-      icon: "./public/assets/aistudio/04_booster_striped_candy_7749b182.png",
+      icon: "./public/assets/aistudio/04_booster_striped_candy_7749b182.webp",
       labelAr: "+400 · ×1 مخططة",
       labelEn: "+400 · ×1 Striped",
       reward: { coins: 400, colors: 1 },
     },
     {
       day: 6,
-      icon: "./public/assets/aistudio/combo_1_rocket_wand_bomb_coins_28a68e57.png",
+      icon: "./public/assets/aistudio/combo_1_rocket_wand_bomb_coins_28a68e57.webp",
       labelAr: "+500 · ×2 معززات",
       labelEn: "+500 · ×2 Boosters",
       reward: { coins: 500, rockets: 1, hammer: 1 },
@@ -287,7 +287,7 @@
     {
       day: 7,
       isGrand: true,
-      icon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.png",
+      icon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.webp",
       labelAr: "صندوق ملكي + 800 عملة + 15 جوهرة",
       labelEn: "Royal Chest + 800 Coins + 15 Gems",
       reward: { coins: 800, gems: 15, rockets: 2, paints: 1 },
@@ -297,7 +297,7 @@
   const ROYAL_MAIL_MESSAGES = [
     {
       id: "welcome_chest",
-      senderIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.png",
+      senderIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.webp",
       titleAr: "هدية الترحيب الملكية",
       titleEn: "Royal Welcome Gift",
       bodyAr: "أهلاً بك في مملكة Candy Magic Royale! استلم ذهبك وصواريخ البداية.",
@@ -315,7 +315,7 @@
     },
     {
       id: "pharaoh_event",
-      senderIcon: "./public/assets/aistudio/05_booster_mystery_box_864a8fca.png",
+      senderIcon: "./public/assets/aistudio/05_booster_mystery_box_864a8fca.webp",
       titleAr: "جائزة مهرجان القصور",
       titleEn: "Palace Festival Prize",
       bodyAr: "مكافأة فعالية القصر الذهبي: عملات ذهبية وعصا سحرية نجمية.",
@@ -324,7 +324,7 @@
     },
     {
       id: "friend_hearts_luma",
-      senderIcon: "./assets/Picsart_26-11-17_02-37-45-792.png",
+      senderIcon: "./assets/Picsart_26-11-17_02-37-45-792.webp",
       titleAr: "هدية قلوب من الملكة لوما",
       titleEn: "Hearts Gift from Queen Luma",
       bodyAr: "أرسلت لك الملكة لوما قلوباً وعملات لدعمك في المراحل القادمة!",
@@ -475,9 +475,9 @@
     const tokens = [];
     if (reward.coins) {
       tokens.push(
-        { src: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png", targetSel: "#vmapResCoinsBtn" },
-        { src: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png", targetSel: "#vmapResCoinsBtn" },
-        { src: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png", targetSel: "#vmapResCoinsBtn" }
+        { src: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp", targetSel: "#vmapResCoinsBtn" },
+        { src: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp", targetSel: "#vmapResCoinsBtn" },
+        { src: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp", targetSel: "#vmapResCoinsBtn" }
       );
     }
     if (reward.gems) {
@@ -490,16 +490,16 @@
       tokens.push({ src: "./assets/extracted/ui/icon_heart_ruby.png", targetSel: "#vmapResHeartsBtn" });
     }
     if (reward.rockets) {
-      tokens.push({ src: "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.png", targetSel: "#vmapResCoinsBtn" });
+      tokens.push({ src: "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.webp", targetSel: "#vmapResCoinsBtn" });
     }
     if (reward.hammer) {
-      tokens.push({ src: "./public/assets/aistudio/03_booster_candy_bomb_8bfca840.png", targetSel: "#vmapResCoinsBtn" });
+      tokens.push({ src: "./public/assets/aistudio/03_booster_candy_bomb_8bfca840.webp", targetSel: "#vmapResCoinsBtn" });
     }
     if (reward.paints) {
-      tokens.push({ src: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.png", targetSel: "#vmapResCoinsBtn" });
+      tokens.push({ src: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.webp", targetSel: "#vmapResCoinsBtn" });
     }
     if (reward.colors) {
-      tokens.push({ src: "./public/assets/aistudio/04_booster_striped_candy_7749b182.png", targetSel: "#vmapResCoinsBtn" });
+      tokens.push({ src: "./public/assets/aistudio/04_booster_striped_candy_7749b182.webp", targetSel: "#vmapResCoinsBtn" });
     }
 
     tokens.forEach((tok, idx) => {
@@ -537,7 +537,7 @@
   function formatRewardBadgesHtml(reward = {}, isEn = false) {
     const pills = [];
     if (reward.coins) {
-      pills.push(`<span class="rf-rew-pill"><img src="./public/assets/aistudio/06_shop_gold_coin_50095eb1.png" alt="">+${reward.coins}</span>`);
+      pills.push(`<span class="rf-rew-pill"><img src="./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp" alt="">+${reward.coins}</span>`);
     }
     if (reward.gems) {
       pills.push(`<span class="rf-rew-pill is-gem"><img src="./assets/extracted/ui/icon_gem_purple.png" alt="">+${reward.gems}</span>`);
@@ -546,16 +546,16 @@
       pills.push(`<span class="rf-rew-pill is-heart"><img src="./assets/extracted/ui/icon_heart_ruby.png" alt="">+${reward.lives}</span>`);
     }
     if (reward.rockets) {
-      pills.push(`<span class="rf-rew-pill is-booster"><img src="./public/assets/aistudio/01_booster_candy_rocket_b53df03d.png" alt="">×${reward.rockets}</span>`);
+      pills.push(`<span class="rf-rew-pill is-booster"><img src="./public/assets/aistudio/01_booster_candy_rocket_b53df03d.webp" alt="">×${reward.rockets}</span>`);
     }
     if (reward.hammer) {
-      pills.push(`<span class="rf-rew-pill is-booster"><img src="./public/assets/aistudio/03_booster_candy_bomb_8bfca840.png" alt="">×${reward.hammer}</span>`);
+      pills.push(`<span class="rf-rew-pill is-booster"><img src="./public/assets/aistudio/03_booster_candy_bomb_8bfca840.webp" alt="">×${reward.hammer}</span>`);
     }
     if (reward.paints) {
-      pills.push(`<span class="rf-rew-pill is-booster"><img src="./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.png" alt="">×${reward.paints}</span>`);
+      pills.push(`<span class="rf-rew-pill is-booster"><img src="./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.webp" alt="">×${reward.paints}</span>`);
     }
     if (reward.colors) {
-      pills.push(`<span class="rf-rew-pill is-booster"><img src="./public/assets/aistudio/04_booster_striped_candy_7749b182.png" alt="">×${reward.colors}</span>`);
+      pills.push(`<span class="rf-rew-pill is-booster"><img src="./public/assets/aistudio/04_booster_striped_candy_7749b182.webp" alt="">×${reward.colors}</span>`);
     }
     return pills.join("") || (isEn ? "Gift" : "هدية");
   }
@@ -662,7 +662,7 @@
     const canClaimDailyToday = canClaimDailyCalendarToday();
     const rawAvatar = core()
       ? core().getAvatarById(prefs.avatarId)
-      : { id: "pharaoh_prince", src: "./assets/extracted/ui/avatar_pharaoh_portrait.png" };
+      : { id: "pharaoh_prince", src: "./assets/extracted/ui/avatar_pharaoh_portrait.webp" };
     const avatar = { ...rawAvatar, img: rawAvatar.src || rawAvatar.img };
 
     // Display localized default guest name if still default
@@ -839,11 +839,11 @@
       <div class="prof-stage" id="profStage" dir="ltr">
         <!-- Live Avatar positioned cleanly behind the transparent golden winged avatar ring -->
         <div class="prof-avatar-well" aria-hidden="true">
-          <img id="profAvatarImg" src="./assets/extracted/ui/avatar_pharaoh_portrait.png" alt="">
+          <img id="profAvatarImg" src="./assets/extracted/ui/avatar_pharaoh_portrait.webp" alt="">
         </div>
 
         <!-- Authentic Supplied Egyptian Royal Profile Frame (cleaned interiors, untouched gold borders) -->
-        <img class="prof-frame-img" src="./assets/extracted/profile/profile_frame_clean.png" alt="" aria-hidden="true">
+        <img class="prof-frame-img" src="./assets/extracted/profile/profile_frame_clean.webp" alt="" aria-hidden="true">
 
         <!-- Title Banner -->
         <h2 class="prof-title-text" id="profTitleText">تعديل الملف الشخصي</h2>
@@ -1111,7 +1111,7 @@
       <div class="cmr-dialog-card">
         <button type="button" class="cmr-dialog-close" id="avatarPickerCloseBtn" aria-label="إغلاق">✕</button>
         <div class="cmr-dialog-header">
-          <img src="./assets/extracted/ui/avatar_pharaoh_frame.png" alt="">
+          <img src="./assets/extracted/ui/avatar_pharaoh_frame.webp" alt="">
           <h2 id="avatarPickerTitle">اختر صورتك الملكية</h2>
         </div>
         <div class="cmr-avatar-grid" id="cmrAvatarGrid"></div>
@@ -1622,7 +1622,7 @@
             stage: 845,
             stars: 2420,
             score: 501650,
-            avatar: "./assets/Picsart_26-11-17_02-37-45-792.png",
+            avatar: "./assets/Picsart_26-11-17_02-37-45-792.webp",
             isYou: false,
           },
           {
@@ -1631,7 +1631,7 @@
             stage: 632,
             stars: 1790,
             score: 372800,
-            avatar: "./assets/extracted/ui/avatar_pharaoh_portrait.png",
+            avatar: "./assets/extracted/ui/avatar_pharaoh_portrait.webp",
             isYou: false,
           },
           {
@@ -1640,7 +1640,7 @@
             stage: 455,
             stars: 1210,
             score: 258950,
-            avatar: "./assets/Picsart_26-11-17_02-38-02-164.png",
+            avatar: "./assets/Picsart_26-11-17_02-38-02-164.webp",
             isYou: false,
           },
           {

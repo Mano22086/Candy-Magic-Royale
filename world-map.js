@@ -116,7 +116,7 @@
       <header class="vmap-topbar" id="vmapTopbar">
         <button type="button" class="vmap-player-banner" id="vmapPlayerBannerBtn" dir="ltr" aria-label="${i18n("openProfileAria")}">
           <div class="vmap-banner-avatar-well" aria-hidden="true">
-            <img id="vmapBannerAvatar" src="./assets/extracted/ui/avatar_pharaoh_portrait.png" alt="">
+            <img id="vmapBannerAvatar" src="./assets/extracted/ui/avatar_pharaoh_portrait.webp" alt="">
           </div>
           <img class="vmap-banner-frame" src="./assets/extracted/ui/player_map_banner_clean.png" alt="" aria-hidden="true">
           <div class="vmap-banner-info">
@@ -137,7 +137,7 @@
 
         <div class="vmap-resources" aria-label="Resources">
           <button type="button" class="vmap-res-pill vmap-res-coins" id="vmapResCoinsBtn" aria-label="${i18n("openShopAria")}">
-            <img src="./public/assets/aistudio/06_shop_gold_coin_50095eb1.png" alt="">
+            <img src="./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp" alt="">
             <b id="wmCoins">500</b>
           </button>
           <button type="button" class="vmap-res-pill vmap-res-gems" id="vmapResGemsBtn" aria-label="${i18n("openShopAria")}">
@@ -161,7 +161,7 @@
 
       <!-- Floating Daily Lucky Spin Wheel Trigger (Bottom-Left of World Map) -->
       <button type="button" class="vmap-wheel-fab" id="wmWheelBtn" aria-label="عجلة الحظ اليومية" title="عجلة الحظ اليومية">
-        <img src="./public/assets/aistudio/lucky_wheel_1_compact_1_1_e76b2f6a.png" alt="">
+        <img src="./public/assets/aistudio/lucky_wheel_1_compact_1_1_e76b2f6a.webp" alt="">
         <span class="vmap-wheel-fab-label" id="wmWheelLabel">عجلة الحظ</span>
         <span class="vmap-wheel-fab-badge" id="wmWheelBadge">1/1</span>
       </button>
@@ -169,7 +169,7 @@
       <!-- Free Gift Chest Every 4 Hours (Compact Animated World Map Badge) -->
       <button type="button" class="vmap-free-chest-fab is-ready" id="wmFreeChestBtn" aria-label="صندوق الهدية المجانية كل 4 ساعات" title="صندوق الهدية المجانية">
         <span class="vmap-chest-aura" aria-hidden="true"></span>
-        <img src="./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.png" alt="" draggable="false">
+        <img src="./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.webp" alt="" draggable="false">
         <span class="vmap-chest-tag" id="wmFreeChestTag">هدية جاهزة!</span>
         <span class="vmap-chest-timer" id="wmFreeChestTimer">00:00:00</span>
       </button>
@@ -177,22 +177,22 @@
       <!-- Phase 1 + Teams Animated Side-Badge Rail (Left Edge on Mobile) -->
       <aside class="vmap-events-rail" id="vmapEventsRail" aria-label="الفعاليات الملكية">
         <button type="button" class="vmap-ev-badge is-vault" id="evBadgeRoyalVault" aria-label="خزنة الملك" title="خزنة الملك">
-          <img src="./public/assets/aistudio/icon_golden_bastet_vault_411d03d1.png" alt="" draggable="false">
+          <img src="./public/assets/aistudio/icon_golden_bastet_vault_411d03d1.webp" alt="" draggable="false">
           <span class="vmap-ev-label">خزنة الملك</span>
           <span class="vmap-ev-dot hidden" id="evDotRoyalVault" aria-hidden="true"></span>
         </button>
         <button type="button" class="vmap-ev-badge is-rocket" id="evBadgeRocketRush" aria-label="عاصفة الصواريخ" title="عاصفة الصواريخ">
-          <img src="./public/assets/aistudio/01_booster_candy_rocket_b53df03d.png" alt="" draggable="false">
+          <img src="./public/assets/aistudio/01_booster_candy_rocket_b53df03d.webp" alt="" draggable="false">
           <span class="vmap-ev-label">الصواريخ</span>
           <span class="vmap-ev-dot hidden" id="evDotRocketRush" aria-hidden="true"></span>
         </button>
         <button type="button" class="vmap-ev-badge is-secret" id="evBadgeSecretVault" aria-label="غرفة الكنز" title="غرفة الكنز">
-          <img src="./public/assets/aistudio/icon_chest_closed_egyptian_40e6290f.png" alt="" draggable="false">
+          <img src="./public/assets/aistudio/icon_chest_closed_egyptian_40e6290f.webp" alt="" draggable="false">
           <span class="vmap-ev-label">غرفة الكنز</span>
           <span class="vmap-ev-dot hidden" id="evDotSecretVault" aria-hidden="true"></span>
         </button>
         <button type="button" class="vmap-ev-badge is-teams" id="evBadgeTeams" aria-label="فرق المملكة" title="فرق المملكة">
-          <img src="./public/assets/aistudio/icon_team_scarab_shield_9cc0cf8b.png" alt="" draggable="false">
+          <img src="./public/assets/aistudio/icon_team_scarab_shield_9cc0cf8b.webp" alt="" draggable="false">
           <span class="vmap-ev-label">الفرق</span>
           <span class="vmap-ev-dot hidden" id="evDotTeams" aria-hidden="true"></span>
         </button>
@@ -201,22 +201,22 @@
       <!-- Phases 2 & 3 Events Animated Side-Badge Rail (Right Edge on Mobile) -->
       <aside class="vmap-events-rail vmap-events-rail-right" id="vmapEventsRailRight" aria-label="تحديات المملكة">
         <button type="button" class="vmap-ev-badge is-lava" id="evBadgeLavaQuest" aria-label="تحدي البركان" title="تحدي البركان">
-          <img src="./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.png" alt="" draggable="false">
+          <img src="./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.webp" alt="" draggable="false">
           <span class="vmap-ev-label">البركان</span>
           <span class="vmap-ev-dot hidden" id="evDotLavaQuest" aria-hidden="true"></span>
         </button>
         <button type="button" class="vmap-ev-badge is-album" id="evBadgeCardAlbum" aria-label="ألبوم الفراعنة" title="ألبوم الفراعنة">
-          <img src="./public/assets/aistudio/icon_card_pack_pharaoh_cbc27457.png" alt="" draggable="false">
+          <img src="./public/assets/aistudio/icon_card_pack_pharaoh_cbc27457.webp" alt="" draggable="false">
           <span class="vmap-ev-label">الألبوم</span>
           <span class="vmap-ev-dot hidden" id="evDotCardAlbum" aria-hidden="true"></span>
         </button>
         <button type="button" class="vmap-ev-badge is-league" id="evBadgeNileLeague" aria-label="بطولة النيل" title="بطولة النيل">
-          <img src="./public/assets/aistudio/league_4_pharaoh_4f175723.png" alt="" draggable="false">
+          <img src="./public/assets/aistudio/league_4_pharaoh_4f175723.webp" alt="" draggable="false">
           <span class="vmap-ev-label">النيل</span>
           <span class="vmap-ev-dot hidden" id="evDotNileLeague" aria-hidden="true"></span>
         </button>
         <button type="button" class="vmap-ev-badge is-sphinx" id="evBadgeCoopSphinx" aria-label="تحدي الأصدقاء" title="تحدي الأصدقاء">
-          <img src="./public/assets/aistudio/icon_golden_candy_sphinx_0c0aee3b.png" alt="" draggable="false">
+          <img src="./public/assets/aistudio/icon_golden_candy_sphinx_0c0aee3b.webp" alt="" draggable="false">
           <span class="vmap-ev-label">أبو الهول</span>
           <span class="vmap-ev-dot hidden" id="evDotCoopSphinx" aria-hidden="true"></span>
         </button>
@@ -232,7 +232,7 @@
           <b id="wmZoomLabel">1×</b>
         </button>
         <button type="button" class="vmap-mini-fab" id="wmHomeBtn" aria-label="${i18n("mainMenu")}" title="${i18n("mainMenu")}">
-          <img src="./assets/packs/buttons/icon_home.png" alt="">
+          <img src="./assets/packs/buttons/icon_home.webp" alt="">
           <span id="wmHomeLabel">${i18n("mainMenu")}</span>
         </button>
       </div>
@@ -253,7 +253,7 @@
           <span class="vmap-dock-badge hidden" id="dockCalBadge">!</span>
         </button>
         <button type="button" class="vmap-dock-icon" id="dockAlbumBtn" aria-label="ألبوم البطاقات">
-          <img src="./public/assets/aistudio/icon_card_pack_pharaoh_cbc27457.png" alt="">
+          <img src="./public/assets/aistudio/icon_card_pack_pharaoh_cbc27457.webp" alt="">
           <span class="vmap-dock-label">الألبوم</span>
           <span class="vmap-dock-badge hidden" id="dockAlbumBadge">!</span>
         </button>
@@ -690,7 +690,7 @@
 
     const palaceHeaderSrc =
       window.CMRAnubisPack?.MEGA_PACK_ASSETS?.uiFrames?.palaceHeader ||
-      "./mega_pack/09_pharaonic_ui_frames/ui_pharaonic_palace_header.png";
+      "./mega_pack/09_pharaonic_ui_frames/ui_pharaonic_palace_header.webp";
     const activeStageMeta = core().getStageMeta(unlocked);
     const activeRealmTitle = en
       ? activeStageMeta.palace?.nameEn || activeStageMeta.palace?.name || "Royal Kingdom"
@@ -776,7 +776,7 @@
           summary.isLocked
             ? `<span class="vmap-palace-lock" aria-hidden="true"><img src="./assets/packs/buttons/icon_lock.png" alt=""></span>`
             : summary.isCompleted
-            ? `<span class="vmap-palace-check" aria-hidden="true"><img src="./assets/packs/buttons/icon_check.png" alt=""></span>`
+            ? `<span class="vmap-palace-check" aria-hidden="true"><img src="./assets/packs/buttons/icon_check.webp" alt=""></span>`
             : ""
         }
         <span class="vmap-palace-plate">
@@ -842,13 +842,13 @@
     const desc = en ? basePalace.descriptionEn || basePalace.description : basePalace.description;
     const palaceHeaderSrc =
       window.CMRAnubisPack?.MEGA_PACK_ASSETS?.uiFrames?.palaceHeader ||
-      "./mega_pack/09_pharaonic_ui_frames/ui_pharaonic_palace_header.png";
+      "./mega_pack/09_pharaonic_ui_frames/ui_pharaonic_palace_header.webp";
 
     const worldEl = overlay.querySelector("#wmWorld");
     worldEl.className = "vmap-world-host is-palace-levels";
     worldEl.innerHTML = `
       <div class="pls-shell" style="--palace-accent:${basePalace.accent || "#ffd86b"}">
-        <!-- Pharaonic Palace Banner Frame (ui_pharaonic_palace_header.png) -->
+        <!-- Pharaonic Palace Banner Frame (ui_pharaonic_palace_header.webp) -->
         <div class="wm-pharaonic-header is-palace-interior">
           <img class="wm-pharaonic-header-bg" src="${palaceHeaderSrc}" alt="" aria-hidden="true" draggable="false">
           <div class="wm-pharaonic-header-copy">
@@ -861,7 +861,7 @@
         <div class="pls-hero">
           <div class="pls-hero-top">
             <button type="button" class="pls-back-btn" id="plsBackToMapBtn">
-              <img src="./assets/packs/buttons/icon_home.png" alt="">
+              <img src="./assets/packs/buttons/icon_home.webp" alt="">
               <span>${i18n("returnToMap")}</span>
             </button>
             <span class="pls-range-badge">${i18n("levelsRange", { s: summary.startStage, e: summary.endStage })}</span>
@@ -1033,7 +1033,7 @@
             locked
               ? '<span class="pls-slot-badge pls-slot-lock" aria-hidden="true"><img src="./assets/packs/buttons/icon_lock.png" alt=""></span>'
               : isBoss
-              ? '<span class="pls-slot-badge pls-slot-crown" aria-hidden="true"><img src="./assets/packs/buttons/icon_crown.png" alt=""></span>'
+              ? '<span class="pls-slot-badge pls-slot-crown" aria-hidden="true"><img src="./assets/packs/buttons/icon_crown.webp" alt=""></span>'
               : isSuperHard
               ? '<span class="pls-slot-badge pls-slot-super-badge" aria-hidden="true">⚡</span>'
               : isHard
@@ -1057,7 +1057,7 @@
     const getPalaceAvatarSrc = () => {
       const profileSrc = st.avatar?.img || st.avatar?.src || "";
       if (profileSrc) return profileSrc;
-      return "./assets/extracted/ui/avatar_pharaoh_portrait.png";
+      return "./assets/extracted/ui/avatar_pharaoh_portrait.webp";
     };
 
     // Place the player's Golden-Ring Avatar Marker on the active unlocked slot (if inside this palace)

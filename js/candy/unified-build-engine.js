@@ -308,21 +308,21 @@
     const highest = Math.max(1, Math.floor(Number(progress?.highestUnlockedLevel || 1)));
     const entry = progress?.levels?.[String(lvl)];
     if (lvl === highest) {
-      return { kind: "active", sprite: "/assets/orb_active_gold.png", unlocked: true, completed: false, stars: entry?.stars || 0 };
+      return { kind: "active", sprite: "./assets/orb_active_gold.webp", unlocked: true, completed: false, stars: entry?.stars || 0 };
     }
     if (lvl < highest || entry?.completed) {
       return {
         kind: "completed",
-        sprite: "/assets/orb_completed_emerald.png",
+        sprite: "./assets/orb_completed_emerald.webp",
         unlocked: true,
         completed: true,
         stars: Math.max(1, Math.min(3, Number(entry?.stars || 1))),
       };
     }
     if (getLocalLevel(lvl) === 50 || lvl % 10 === 0) {
-      return { kind: "milestone", sprite: "/assets/orb_frosted_blue.png", unlocked: false, completed: false, stars: 0 };
+      return { kind: "milestone", sprite: "./assets/orb_frosted_blue.webp", unlocked: false, completed: false, stars: 0 };
     }
-    return { kind: "locked", sprite: "/assets/orb_locked_padlock.png", unlocked: false, completed: false, stars: 0 };
+    return { kind: "locked", sprite: "./assets/orb_locked_padlock.webp", unlocked: false, completed: false, stars: 0 };
   }
 
   /* =========================================================================
@@ -402,7 +402,7 @@
     },
   ];
 
-  const ROYAL_OBSTACLE_SHEET = "./assets/royal_pack/05_royal_obstacles/obstacles_all_27_transparent.png";
+  const ROYAL_OBSTACLE_SHEET = "./assets/royal_pack/05_royal_obstacles/obstacles_all_27_transparent.webp";
 
   const ROYAL_OBSTACLES = [
     {
@@ -468,7 +468,7 @@
     {
       id: "starlight_mirror",
       row: 4,
-      sprite: "./assets/royal_pack/sliced/obs_4_intact.png",
+      sprite: "./assets/royal_pack/sliced/obs_4_intact.webp",
       unlockStage: 8,
       defaultHp: 2,
       placement: "floor",
@@ -496,7 +496,7 @@
     {
       id: "enchanted_rose",
       row: 6,
-      sprite: "./assets/royal_pack/sliced/obs_6_intact.png",
+      sprite: "./assets/royal_pack/sliced/obs_6_intact.webp",
       unlockStage: 14,
       defaultHp: 2,
       placement: "obstacle",
@@ -511,7 +511,7 @@
     {
       id: "amethyst_geode",
       row: 7,
-      sprite: "./assets/royal_pack/sliced/obs_7_intact.png",
+      sprite: "./assets/royal_pack/sliced/obs_7_intact.webp",
       unlockStage: 18,
       defaultHp: 3,
       placement: "obstacle",

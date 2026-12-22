@@ -1,13 +1,13 @@
 /* Candy Magic Royale — Interactive Queen Cleopatra Onboarding Tutorial (6-Step Stage 1 Spotlight)
  * & Dynamic New-Obstacle Queen Cleopatra Tutorials (All 22 3D Obstacles).
- * Uses ./mega_pack/09_pharaonic_ui_frames/ui_pharaonic_tutorial_dialog.png & Queen Cleopatra sprite.
+ * Uses ./mega_pack/09_pharaonic_ui_frames/ui_pharaonic_tutorial_dialog.webp & Queen Cleopatra sprite.
  */
 (() => {
   "use strict";
 
   const TUTORIAL_DONE_KEY = "cmr_tutorial_done";
-  const CLEOPATRA_SHEET = "./mega_pack/06_characters_50frames_10x5/sheet_cleopatra_queen_50frames_10x5.png";
-  const DIALOG_FRAME_SRC = "./mega_pack/09_pharaonic_ui_frames/ui_pharaonic_tutorial_dialog.png";
+  const CLEOPATRA_SHEET = "./mega_pack/06_characters_50frames_10x5/sheet_cleopatra_queen_50frames_10x5.webp";
+  const DIALOG_FRAME_SRC = "./mega_pack/09_pharaonic_ui_frames/ui_pharaonic_tutorial_dialog.webp";
 
   let overlayRoot = null;
   let active = false;
@@ -69,7 +69,7 @@
       <div class="cmr-tut-spotlight-ring hidden" id="cmrTutSpotlightRing" aria-hidden="true"></div>
       <div class="cmr-tut-finger hidden" id="cmrTutFinger" aria-hidden="true">👆</div>
 
-      <!-- Pharaonic Queen Cleopatra Dialogue Card (ui_pharaonic_tutorial_dialog.png) -->
+      <!-- Pharaonic Queen Cleopatra Dialogue Card (ui_pharaonic_tutorial_dialog.webp) -->
       <section class="cmr-tut-card is-pharaonic-dialog hidden" id="cmrTutCard" role="dialog" aria-modal="false" aria-live="polite">
         <img class="cmr-tut-dialog-frame" src="${DIALOG_FRAME_SRC}" alt="" aria-hidden="true" draggable="false">
         <div class="cmr-tut-queen-avatar is-cleopatra-crop">
@@ -82,7 +82,7 @@
             <button type="button" class="cmr-tut-skip-btn hidden" id="cmrTutSkipBtn">تخطي</button>
           </div>
           <div class="cmr-tut-obstacle-showcase hidden" id="cmrTutObsShowcase">
-            <img id="cmrTutObsImg" src="" alt="" draggable="false">
+            <img id="cmrTutObsImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="" draggable="false">
             <strong id="cmrTutObsName"></strong>
           </div>
           <p class="cmr-tut-speech" id="cmrTutSpeech"></p>

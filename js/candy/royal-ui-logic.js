@@ -74,12 +74,12 @@
     return Math.max(1, Number(player?.highestStage) || 1) >= (frameDef.unlockStage || 1);
   }
 
-  // Unified Royal Shop backed by scr_shop_hd.png + card_shop_gold/purple.png
+  // Unified Royal Shop backed by scr_shop_hd.webp + card_shop_gold/purple.png
   const SHOP_TABS = Object.freeze([
-    { id: "gems", labelKey: "gems", img: "./assets/royal_pack/02_screens_transparent/scr_shop_hd.png" },
-    { id: "coins", labelKey: "coins", img: "./assets/royal_pack/02_screens_transparent/scr_shop_hd.png" },
-    { id: "hearts", labelKey: "hearts", img: "./assets/royal_pack/02_screens_transparent/scr_shop_hd.png" },
-    { id: "special", labelKey: "special", img: "./assets/royal_pack/02_screens_transparent/scr_shop_hd.png" },
+    { id: "gems", labelKey: "gems", img: "./assets/royal_pack/02_screens_transparent/scr_shop_hd.webp" },
+    { id: "coins", labelKey: "coins", img: "./assets/royal_pack/02_screens_transparent/scr_shop_hd.webp" },
+    { id: "hearts", labelKey: "hearts", img: "./assets/royal_pack/02_screens_transparent/scr_shop_hd.webp" },
+    { id: "special", labelKey: "special", img: "./assets/royal_pack/02_screens_transparent/scr_shop_hd.webp" },
   ]);
 
   const SHOP_CATALOG = Object.freeze({
@@ -102,10 +102,10 @@
     hearts: [
       { id: "hearts_full_refill", titleEn: "Full Refill (5/5)", titleAr: "تعبئة كاملة", amountLabel: "5/5", currency: "coins", price: 900, grant: { hearts: 5 }, icon: "./assets/v2/ui/icon_heart.png", cardStyle: "purple" },
       { id: "hearts_gem_refill", titleEn: "Instant Full Hearts", titleAr: "قلوب فورية", amountLabel: "5/5", currency: "gems", price: 20, grant: { hearts: 5 }, icon: "./assets/v2/ui/icon_heart.png", cardStyle: "purple" },
-      { id: "hearts_unlim_30m", titleEn: "30 Min Unlimited", titleAr: "قلوب لا نهائية 30د", amountLabel: "30m ∞", currency: "gems", price: 45, grant: { unlimitedMinutes: 30 }, icon: "./assets/final/events/icon_unlimited_heart.png", cardStyle: "gold" },
-      { id: "hearts_unlim_1h", titleEn: "1 Hour Unlimited", titleAr: "قلوب لا نهائية 1س", amountLabel: "1h ∞", currency: "gems", price: 80, grant: { unlimitedMinutes: 60 }, icon: "./assets/final/events/icon_unlimited_heart.png", cardStyle: "gold" },
-      { id: "hearts_unlim_24h", titleEn: "24 Hour Unlimited", titleAr: "قلوب 24 ساعة", amountLabel: "24h ∞", currency: "gems", price: 220, grant: { unlimitedMinutes: 1440 }, icon: "./assets/final/events/icon_unlimited_heart.png", cardStyle: "gold" },
-      { id: "hearts_weekend_pass", titleEn: "Royal Vitality Pack", titleAr: "حزمة الحيوية", amountLabel: "2h ∞ +500", currency: "coins", price: 2500, grant: { unlimitedMinutes: 120, coins: 500 }, icon: "./assets/final/events/icon_unlimited_heart.png", cardStyle: "purple" },
+      { id: "hearts_unlim_30m", titleEn: "30 Min Unlimited", titleAr: "قلوب لا نهائية 30د", amountLabel: "30m ∞", currency: "gems", price: 45, grant: { unlimitedMinutes: 30 }, icon: "./assets/final/events/icon_unlimited_heart.webp", cardStyle: "gold" },
+      { id: "hearts_unlim_1h", titleEn: "1 Hour Unlimited", titleAr: "قلوب لا نهائية 1س", amountLabel: "1h ∞", currency: "gems", price: 80, grant: { unlimitedMinutes: 60 }, icon: "./assets/final/events/icon_unlimited_heart.webp", cardStyle: "gold" },
+      { id: "hearts_unlim_24h", titleEn: "24 Hour Unlimited", titleAr: "قلوب 24 ساعة", amountLabel: "24h ∞", currency: "gems", price: 220, grant: { unlimitedMinutes: 1440 }, icon: "./assets/final/events/icon_unlimited_heart.webp", cardStyle: "gold" },
+      { id: "hearts_weekend_pass", titleEn: "Royal Vitality Pack", titleAr: "حزمة الحيوية", amountLabel: "2h ∞ +500", currency: "coins", price: 2500, grant: { unlimitedMinutes: 120, coins: 500 }, icon: "./assets/final/events/icon_unlimited_heart.webp", cardStyle: "purple" },
     ],
     special: [
       { id: "spec_basic_boosters", titleEn: "Hammer & Bomb Duo", titleAr: "مطرقة وقنبلة", amountLabel: "×3 + ×3", currency: "coins", price: 1500, grant: { boosters: { hammer: 3, wrapped: 3 } }, icon: "./assets/royal_pack/sliced/bst_hammer.png", cardStyle: "purple" },
@@ -171,13 +171,13 @@
     return { ok: true, item: found };
   }
 
-  // Exact 8 clockwise slices on sprite_lucky_wheel_8slice.png where Slice 0 is at 0deg (12:00 straight UP)
+  // Exact 8 clockwise slices on sprite_lucky_wheel_8slice.webp where Slice 0 is at 0deg (12:00 straight UP)
   const LUCKY_WHEEL_SLICES = Object.freeze([
     { idx: 0, labelEn: "+200 Coins", labelAr: "+200 عملة ذهبية", icon: "./assets/map/ui/icon_coin.png", grant: { coins: 200 } },
     { idx: 1, labelEn: "+15 Gems", labelAr: "+15 جوهرة", icon: "./assets/map/ui/icon_gem.png", grant: { gems: 15 } },
     { idx: 2, labelEn: "x2 Rockets", labelAr: "صاروخ مخطط ×2", icon: "./assets/royal_pack/sliced/bst_rocket.png", grant: { boosters: { rocket: 2 } } },
-    { idx: 3, labelEn: "30m Hearts", labelAr: "قلوب لا نهائية 30 د", icon: "./assets/final/events/icon_unlimited_heart.png", grant: { unlimitedMinutes: 30 } },
-    { idx: 4, labelEn: "x2 Candy Bombs", labelAr: "قنبلة حلوى ×2", icon: "./assets/aistudio/03_booster_candy_bomb_8bfca840.png", grant: { boosters: { wrapped: 2 } } },
+    { idx: 3, labelEn: "30m Hearts", labelAr: "قلوب لا نهائية 30 د", icon: "./assets/final/events/icon_unlimited_heart.webp", grant: { unlimitedMinutes: 30 } },
+    { idx: 4, labelEn: "x2 Candy Bombs", labelAr: "قنبلة حلوى ×2", icon: "./assets/aistudio/03_booster_candy_bomb_8bfca840.webp", grant: { boosters: { wrapped: 2 } } },
     { idx: 5, labelEn: "x1 Rainbow Wand", labelAr: "عصا قوس قزح ×1", icon: "./assets/royal_pack/sliced/bst_wand.png", grant: { boosters: { wand: 1 } } },
     { idx: 6, labelEn: "Mystery Gift", labelAr: "هدية ملكية", icon: "./assets/royal_pack/01_lobby_royal_cutouts/icon_daily_gift.png", grant: { boosters: { hammer: 1, wrapped: 1 } } },
     { idx: 7, labelEn: "Royal Chest", labelAr: "صندوق الكنز (+300 عملة +10 جواهر)", icon: "./assets/map/ui/icon_chest.png", grant: { coins: 300, gems: 10 } },
@@ -186,7 +186,7 @@
   function computeWheelTargetDeg(curDeg, sliceIdx, extraTurns) {
     const idx = ((Math.floor(Number(sliceIdx) || 0) % 8) + 8) % 8;
     const turns = Math.max(3, Math.floor(Number(extraTurns) || 5));
-    // Slice 0 is centered at 0deg straight UP on sprite_lucky_wheel_8slice.png
+    // Slice 0 is centered at 0deg straight UP on sprite_lucky_wheel_8slice.webp
     const sliceCenterClockwiseFromTop = idx * 45;
     const desiredMod = (360 - sliceCenterClockwiseFromTop) % 360;
     const curMod = ((Number(curDeg) % 360) + 360) % 360;

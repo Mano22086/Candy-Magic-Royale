@@ -13,13 +13,13 @@
   "use strict";
 
   const OUTCOME_ASSETS = Object.freeze({
-    victoryFrame: "./mega_pack/09_pharaonic_ui_frames/ui_victory_frame.png",
-    outOfMovesFrame: "./mega_pack/09_pharaonic_ui_frames/ui_out_of_moves_frame.png",
+    victoryFrame: "./mega_pack/09_pharaonic_ui_frames/ui_victory_frame.webp",
+    outOfMovesFrame: "./mega_pack/09_pharaonic_ui_frames/ui_out_of_moves_frame.webp",
     victoryStar: "./mega_pack/09_pharaonic_ui_frames/icon_victory_star.png",
-    adButton: "./mega_pack/09_pharaonic_ui_frames/ui_pharaonic_ad_button.png",
-    goldCoin: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png",
+    adButton: "./mega_pack/09_pharaonic_ui_frames/ui_pharaonic_ad_button.webp",
+    goldCoin: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp",
     gemIcon: "./assets/packs/buttons/icon_gem.png",
-    cleopatraSheet: "./mega_pack/06_characters_50frames_10x5/sheet_cleopatra_queen_50frames_10x5.png",
+    cleopatraSheet: "./mega_pack/06_characters_50frames_10x5/sheet_cleopatra_queen_50frames_10x5.webp",
   });
 
   const REVIVE_GEMS_COST = 15;

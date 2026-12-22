@@ -28,19 +28,19 @@
   });
 
   const ASSETS = busPkg?.EVENT_ASSETS || {
-    cardAlbumFrame: "./public/assets/aistudio/event_ui_card_album_6eca2161.png",
-    cardPackPharaoh: "./public/assets/aistudio/icon_card_pack_pharaoh_cbc27457.png",
-    card01Scarab: "./public/assets/aistudio/card_01_scarab_4247642c.png",
-    card02Pyramid: "./public/assets/aistudio/card_02_pyramid_5e27abf8.png",
-    card03Lotus: "./public/assets/aistudio/card_03_lotus_f15c517b.png",
-    card04Dragon: "./public/assets/aistudio/card_04_dragon_8cf36d15.png",
-    card05Crown: "./public/assets/aistudio/card_05_crown_063689d6.png",
-    card06HorusEye: "./public/assets/aistudio/card_06_horus_eye_7e5bc82b.png",
-    card07Ankh: "./public/assets/aistudio/card_07_ankh_5e98293a.png",
-    card08Bastet: "./public/assets/aistudio/card_08_bastet_8eb73ac7.png",
-    card09Sphinx: "./public/assets/aistudio/card_09_sphinx_12ce88c7.png",
-    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.png",
-    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png",
+    cardAlbumFrame: "./public/assets/aistudio/event_ui_card_album_6eca2161.webp",
+    cardPackPharaoh: "./public/assets/aistudio/icon_card_pack_pharaoh_cbc27457.webp",
+    card01Scarab: "./public/assets/aistudio/card_01_scarab_4247642c.webp",
+    card02Pyramid: "./public/assets/aistudio/card_02_pyramid_5e27abf8.webp",
+    card03Lotus: "./public/assets/aistudio/card_03_lotus_f15c517b.webp",
+    card04Dragon: "./public/assets/aistudio/card_04_dragon_8cf36d15.webp",
+    card05Crown: "./public/assets/aistudio/card_05_crown_063689d6.webp",
+    card06HorusEye: "./public/assets/aistudio/card_06_horus_eye_7e5bc82b.webp",
+    card07Ankh: "./public/assets/aistudio/card_07_ankh_5e98293a.webp",
+    card08Bastet: "./public/assets/aistudio/card_08_bastet_8eb73ac7.webp",
+    card09Sphinx: "./public/assets/aistudio/card_09_sphinx_12ce88c7.webp",
+    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.webp",
+    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp",
   };
 
   const CARD_CATALOG = Object.freeze([

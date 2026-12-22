@@ -28,9 +28,9 @@
   });
 
   const ASSETS = busPkg?.EVENT_ASSETS || {
-    lavaQuestFrame: "./public/assets/aistudio/event_ui_lava_quest_f8f87d4d.png",
-    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.png",
-    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png",
+    lavaQuestFrame: "./public/assets/aistudio/event_ui_lava_quest_f8f87d4d.webp",
+    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.webp",
+    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp",
   };
 
   // Exact % coordinates along the drawn 7-step golden lava bridge inside the safe stage
@@ -224,7 +224,7 @@
 
   function getPlayerAvatarSrc() {
     const st = window.CMRProfile?.getProfileState?.();
-    return st?.avatar?.img || "./assets/extracted/ui/avatar_pharaoh_portrait.png";
+    return st?.avatar?.img || "./assets/extracted/ui/avatar_pharaoh_portrait.webp";
   }
 
   function ensureModal() {

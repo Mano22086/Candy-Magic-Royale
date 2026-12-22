@@ -37,10 +37,18 @@ jobs:
                       image.convert('RGBA').save(target, format='PNG', optimize=True)
                   print(f'Converted {source} -> {target}')
           PY
+      - name: Prepare static site with public assets
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp -r index.html manifest.json sw.js icon-192.png icon-512.png apple-touch-icon.png dragon-character.glb *.js *.css js assets mega_pack _site/
+          if [ -d public ]; then
+            cp -rn public/. _site/
+          fi
       - name: Upload static game
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   deploy:
     environment:

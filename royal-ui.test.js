@@ -29,7 +29,7 @@ test("4-Screen Shop catalog & applyShopPurchase grants currencies, hearts, and n
   assert.equal(UI.SHOP_TABS.length, 4);
   for (const tab of ["gems", "coins", "hearts", "special"]) {
     assert.equal(UI.SHOP_CATALOG[tab].length, 6);
-    assert.equal(UI.SHOP_TABS.find((t) => t.id === tab).img, "./assets/royal_pack/02_screens_transparent/scr_shop_hd.png");
+    assert.equal(UI.SHOP_TABS.find((t) => t.id === tab).img, "./assets/royal_pack/02_screens_transparent/scr_shop_hd.webp");
   }
   assert.equal(UI.normalizeShopTab("boosters"), "special");
   assert.equal(UI.normalizeShopTab("unknown"), "gems");

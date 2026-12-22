@@ -292,7 +292,7 @@ test("all 10 extracted individual palaces, 10 interior maps, new vertical world 
   assert.ok(fs.existsSync(path.join(__dirname, "public/assets/aistudio/Picsart_26-11-25_18-52-31-817_a4649afd.jpg")));
   assert.ok(fs.existsSync(path.join(__dirname, "public/assets/aistudio/_____________13597d86.mp3")));
   assert.ok(fs.existsSync(path.join(__dirname, "assets/extracted/ui/player_map_banner_clean.png")));
-  assert.ok(fs.existsSync(path.join(__dirname, "assets/extracted/profile/profile_frame_clean.png")));
+  assert.ok(fs.existsSync(path.join(__dirname, "assets/extracted/profile/profile_frame_clean.webp")));
 
   const expectedInteriorPrefixes = [
     "palace_01_golden_sapphire",
@@ -506,8 +506,8 @@ test("all 4 Royal UI frame PNGs exist on disk and milestone achievements (obstac
   const expectedKeys = ["mail", "achievements", "calendar", "champions"];
   for (const key of expectedKeys) {
     const rel = core.ROYAL_MODAL_FRAMES[key];
-    assert.ok(rel && rel.endsWith(".png"), `Missing PNG path for royal frame ${key}`);
-    assert.ok(fs.existsSync(path.join(__dirname, rel)), `Royal frame PNG not found on disk: ${rel}`);
+    assert.ok(rel && /\.(png|webp)$/i.test(rel), `Missing image path for royal frame ${key}`);
+    assert.ok(fs.existsSync(path.join(__dirname, rel)), `Royal frame image not found on disk: ${rel}`);
   }
 
   const evaluated = core.evaluateAchievements(

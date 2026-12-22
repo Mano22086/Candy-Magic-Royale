@@ -26,9 +26,9 @@
   });
 
   const ASSETS = busPkg?.EVENT_ASSETS || {
-    royalVaultFrame: "./public/assets/aistudio/event_ui_royal_vault_d8e2bf76.png",
-    bastetVaultIcon: "./public/assets/aistudio/icon_golden_bastet_vault_411d03d1.png",
-    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png",
+    royalVaultFrame: "./public/assets/aistudio/event_ui_royal_vault_d8e2bf76.webp",
+    bastetVaultIcon: "./public/assets/aistudio/icon_golden_bastet_vault_411d03d1.webp",
+    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp",
   };
 
   // =========================================================================

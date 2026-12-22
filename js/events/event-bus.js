@@ -16,51 +16,51 @@
 
   const EVENT_ASSETS = Object.freeze({
     // Phase 1 Assets
-    royalVaultFrame: "./public/assets/aistudio/event_ui_royal_vault_d8e2bf76.png",
-    bastetVaultIcon: "./public/assets/aistudio/icon_golden_bastet_vault_411d03d1.png",
-    rocketRushFrame: "./public/assets/aistudio/event_ui_rocket_rush_74634efb.png",
-    secretVaultFrame: "./public/assets/aistudio/event_ui_secret_vault_af844ced.png",
-    chestClosedIcon: "./public/assets/aistudio/icon_chest_closed_egyptian_40e6290f.png",
-    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.png",
-    goldenKeyIcon: "./public/assets/aistudio/icon_golden_key_a3b6321c.png",
-    rocketIcon: "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.png",
-    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png",
-    wandIcon: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.png",
-    bombIcon: "./public/assets/aistudio/03_booster_candy_bomb_8bfca840.png",
-    stripedIcon: "./public/assets/aistudio/04_booster_striped_candy_7749b182.png",
+    royalVaultFrame: "./public/assets/aistudio/event_ui_royal_vault_d8e2bf76.webp",
+    bastetVaultIcon: "./public/assets/aistudio/icon_golden_bastet_vault_411d03d1.webp",
+    rocketRushFrame: "./public/assets/aistudio/event_ui_rocket_rush_74634efb.webp",
+    secretVaultFrame: "./public/assets/aistudio/event_ui_secret_vault_af844ced.webp",
+    chestClosedIcon: "./public/assets/aistudio/icon_chest_closed_egyptian_40e6290f.webp",
+    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.webp",
+    goldenKeyIcon: "./public/assets/aistudio/icon_golden_key_a3b6321c.webp",
+    rocketIcon: "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.webp",
+    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp",
+    wandIcon: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.webp",
+    bombIcon: "./public/assets/aistudio/03_booster_candy_bomb_8bfca840.webp",
+    stripedIcon: "./public/assets/aistudio/04_booster_striped_candy_7749b182.webp",
     gemIcon: "./assets/extracted/ui/icon_gem_purple.png",
 
     // Phase 2 & 3 Assets — 1. Lava Quest
-    lavaQuestFrame: "./public/assets/aistudio/event_ui_lava_quest_f8f87d4d.png",
+    lavaQuestFrame: "./public/assets/aistudio/event_ui_lava_quest_f8f87d4d.webp",
 
     // Phase 2 & 3 Assets — 2. Card Album
-    cardAlbumFrame: "./public/assets/aistudio/event_ui_card_album_6eca2161.png",
-    cardPackPharaoh: "./public/assets/aistudio/icon_card_pack_pharaoh_cbc27457.png",
-    card01Scarab: "./public/assets/aistudio/card_01_scarab_4247642c.png",
-    card02Pyramid: "./public/assets/aistudio/card_02_pyramid_5e27abf8.png",
-    card03Lotus: "./public/assets/aistudio/card_03_lotus_f15c517b.png",
-    card04Dragon: "./public/assets/aistudio/card_04_dragon_8cf36d15.png",
-    card05Crown: "./public/assets/aistudio/card_05_crown_063689d6.png",
-    card06HorusEye: "./public/assets/aistudio/card_06_horus_eye_7e5bc82b.png",
-    card07Ankh: "./public/assets/aistudio/card_07_ankh_5e98293a.png",
-    card08Bastet: "./public/assets/aistudio/card_08_bastet_8eb73ac7.png",
-    card09Sphinx: "./public/assets/aistudio/card_09_sphinx_12ce88c7.png",
+    cardAlbumFrame: "./public/assets/aistudio/event_ui_card_album_6eca2161.webp",
+    cardPackPharaoh: "./public/assets/aistudio/icon_card_pack_pharaoh_cbc27457.webp",
+    card01Scarab: "./public/assets/aistudio/card_01_scarab_4247642c.webp",
+    card02Pyramid: "./public/assets/aistudio/card_02_pyramid_5e27abf8.webp",
+    card03Lotus: "./public/assets/aistudio/card_03_lotus_f15c517b.webp",
+    card04Dragon: "./public/assets/aistudio/card_04_dragon_8cf36d15.webp",
+    card05Crown: "./public/assets/aistudio/card_05_crown_063689d6.webp",
+    card06HorusEye: "./public/assets/aistudio/card_06_horus_eye_7e5bc82b.webp",
+    card07Ankh: "./public/assets/aistudio/card_07_ankh_5e98293a.webp",
+    card08Bastet: "./public/assets/aistudio/card_08_bastet_8eb73ac7.webp",
+    card09Sphinx: "./public/assets/aistudio/card_09_sphinx_12ce88c7.webp",
 
     // Phase 2 & 3 Assets — 3. Teams
-    teamsFrame: "./public/assets/aistudio/event_ui_teams_814f0cee.png",
-    teamScarabShield: "./public/assets/aistudio/icon_team_scarab_shield_9cc0cf8b.png",
-    royalHeart3d: "./public/assets/aistudio/icon_royal_heart_3d_583b6300.png",
+    teamsFrame: "./public/assets/aistudio/event_ui_teams_814f0cee.webp",
+    teamScarabShield: "./public/assets/aistudio/icon_team_scarab_shield_9cc0cf8b.webp",
+    royalHeart3d: "./public/assets/aistudio/icon_royal_heart_3d_583b6300.webp",
 
     // Phase 2 & 3 Assets — 4. Nile League
-    nileLeagueFrame: "./public/assets/aistudio/event_ui_nile_league_d8e34672.png",
+    nileLeagueFrame: "./public/assets/aistudio/event_ui_nile_league_d8e34672.webp",
     league1Bronze: "./public/assets/aistudio/league_1_bronze_23744630.png",
-    league2Silver: "./public/assets/aistudio/league_2_silver_f992fb4b.png",
-    league3Gold: "./public/assets/aistudio/league_3_gold_0a8f5155.png",
-    league4Pharaoh: "./public/assets/aistudio/league_4_pharaoh_4f175723.png",
+    league2Silver: "./public/assets/aistudio/league_2_silver_f992fb4b.webp",
+    league3Gold: "./public/assets/aistudio/league_3_gold_0a8f5155.webp",
+    league4Pharaoh: "./public/assets/aistudio/league_4_pharaoh_4f175723.webp",
 
     // Phase 2 & 3 Assets — 5. Co-op Golden Candy Sphinx
-    coopSphinxFrame: "./public/assets/aistudio/event_ui_coop_sphinx_af779c23.png",
-    goldenCandySphinx: "./public/assets/aistudio/icon_golden_candy_sphinx_0c0aee3b.png",
+    coopSphinxFrame: "./public/assets/aistudio/event_ui_coop_sphinx_af779c23.webp",
+    goldenCandySphinx: "./public/assets/aistudio/icon_golden_candy_sphinx_0c0aee3b.webp",
   });
 
   function createEventBus() {

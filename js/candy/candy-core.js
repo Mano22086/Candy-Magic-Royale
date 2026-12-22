@@ -94,10 +94,10 @@
   const AVATARS = [
     { id: "prince", nameEn: "Candy Prince", nameAr: "أمير الحلوى", img: "/03_avatars_6/avatar_1_prince.png" },
     { id: "princess", nameEn: "Sugar Princess", nameAr: "أميرة السكر", img: "/03_avatars_6/avatar_2_princess.png" },
-    { id: "gingerbread", nameEn: "Ginger Knight", nameAr: "فارس البسكويت", img: "/03_avatars_6/avatar_3_gingerbread.png" },
-    { id: "wizard", nameEn: "Sweet Wizard", nameAr: "ساحر الحلوى", img: "/03_avatars_6/avatar_4_wizard.png" },
-    { id: "licorice", nameEn: "Licorice Rogue", nameAr: "بطل العرقسوس", img: "/03_avatars_6/avatar_5_licorice.png" },
-    { id: "cupcake_fairy", nameEn: "Cupcake Fairy", nameAr: "جنية الكب كيك", img: "/03_avatars_6/avatar_6_cupcake_fairy.png" },
+    { id: "gingerbread", nameEn: "Ginger Knight", nameAr: "فارس البسكويت", img: "/03_avatars_6/avatar_3_gingerbread.webp" },
+    { id: "wizard", nameEn: "Sweet Wizard", nameAr: "ساحر الحلوى", img: "/03_avatars_6/avatar_4_wizard.webp" },
+    { id: "licorice", nameEn: "Licorice Rogue", nameAr: "بطل العرقسوس", img: "/03_avatars_6/avatar_5_licorice.webp" },
+    { id: "cupcake_fairy", nameEn: "Cupcake Fairy", nameAr: "جنية الكب كيك", img: "/03_avatars_6/avatar_6_cupcake_fairy.webp" },
   ];
 
   const LEVEL_REALM_FOLDERS = [

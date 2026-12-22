@@ -9,12 +9,12 @@
 
   const CORE_ASSETS = [
     "./public/assets/aistudio/Picsart_26-11-25_18-52-31-817_a4649afd.jpg",
-    "./mega_pack/09_pharaonic_ui_frames/ui_pharaonic_palace_header.png",
-    "./mega_pack/09_pharaonic_ui_frames/ui_prelevel_frame.png",
-    "./mega_pack/09_pharaonic_ui_frames/hud_objective_panel_empty.png",
+    "./mega_pack/09_pharaonic_ui_frames/ui_pharaonic_palace_header.webp",
+    "./mega_pack/09_pharaonic_ui_frames/ui_prelevel_frame.webp",
+    "./mega_pack/09_pharaonic_ui_frames/hud_objective_panel_empty.webp",
     "./mega_pack/07_boards_regular_50/board_01.webp",
-    "./mega_pack/06_characters_50frames_10x5/sheet_cleopatra_queen_50frames_10x5.png",
-    "./mega_pack/06_characters_50frames_10x5/sheet_golden_dragon_50frames_10x5.png",
+    "./mega_pack/06_characters_50frames_10x5/sheet_cleopatra_queen_50frames_10x5.webp",
+    "./mega_pack/06_characters_50frames_10x5/sheet_golden_dragon_50frames_10x5.webp",
     "./mega_pack/01_candies_royal_desserts/dessert_01_red_cupcake.png",
     "./mega_pack/01_candies_royal_desserts/dessert_02_blue_donut.png",
     "./mega_pack/01_candies_royal_desserts/dessert_03_green_macaron.png",

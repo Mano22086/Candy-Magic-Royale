@@ -12,13 +12,13 @@
   "use strict";
 
   const HUD_OBJECTIVE_PANEL_SRC =
-    "./mega_pack/09_pharaonic_ui_frames/hud_objective_panel_empty.png";
+    "./mega_pack/09_pharaonic_ui_frames/hud_objective_panel_empty.webp";
 
-  const SHOP_CHEST_ICON = "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.png";
-  const SHOP_COIN_ICON = "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png";
+  const SHOP_CHEST_ICON = "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.webp";
+  const SHOP_COIN_ICON = "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp";
   const BOOSTER_ICONS = Object.freeze({
     rockets: "./mega_pack/03_special_rockets_6/rocket_red.png",
-    paints: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.png",
+    paints: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.webp",
     hammer: "./mega_pack/04_special_bombs_6/bomb_purple.png",
     colors: "./mega_pack/05_special_color_ball/special_color_ball.png",
   });
@@ -148,7 +148,7 @@
     sandstone_block: {
       id: "sandstone_block",
       nameAr: "الحجر الرملي",
-      imgSrc: "./mega_pack/10_obstacles_all/obs_09_sandstone_block.png",
+      imgSrc: "./mega_pack/10_obstacles_all/obs_09_sandstone_block.webp",
       hp: 3,
       introHp: 1,
       adj: true,
@@ -163,7 +163,7 @@
     scarab_gem_box: {
       id: "scarab_gem_box",
       nameAr: "صندوق الجعران",
-      imgSrc: "./mega_pack/10_obstacles_all/obs_10_scarab_gem_box.png",
+      imgSrc: "./mega_pack/10_obstacles_all/obs_10_scarab_gem_box.webp",
       hp: 2,
       adj: true,
       self: false,
@@ -177,7 +177,7 @@
     caramel_jar: {
       id: "caramel_jar",
       nameAr: "جرة العسل والكراميل",
-      imgSrc: "./mega_pack/10_obstacles_all/obs_11_caramel_jar.png",
+      imgSrc: "./mega_pack/10_obstacles_all/obs_11_caramel_jar.webp",
       hp: 2,
       introHp: 1,
       adj: true,
@@ -192,7 +192,7 @@
     crystal_egg: {
       id: "crystal_egg",
       nameAr: "بيضة الكريستال",
-      imgSrc: "./mega_pack/10_obstacles_all/obs_12_crystal_egg.png",
+      imgSrc: "./mega_pack/10_obstacles_all/obs_12_crystal_egg.webp",
       hp: 2,
       adj: true,
       self: false,
@@ -206,7 +206,7 @@
     mummy_bandage: {
       id: "mummy_bandage",
       nameAr: "ضمادات المومياء",
-      imgSrc: "./mega_pack/10_obstacles_all/obs_13_mummy_bandage.png",
+      imgSrc: "./mega_pack/10_obstacles_all/obs_13_mummy_bandage.webp",
       hp: 2,
       adj: true,
       self: true,
@@ -220,7 +220,7 @@
     fire_brazier: {
       id: "fire_brazier",
       nameAr: "موقد النار الفرعوني",
-      imgSrc: "./mega_pack/10_obstacles_all/obs_14_fire_brazier.png",
+      imgSrc: "./mega_pack/10_obstacles_all/obs_14_fire_brazier.webp",
       hp: 3,
       adj: true,
       self: false,
@@ -234,7 +234,7 @@
     bubble_gum: {
       id: "bubble_gum",
       nameAr: "فقاعة الحلوى",
-      imgSrc: "./mega_pack/10_obstacles_all/obs_15_bubble_gum.png",
+      imgSrc: "./mega_pack/10_obstacles_all/obs_15_bubble_gum.webp",
       hp: 1,
       adj: true,
       self: true,
@@ -248,7 +248,7 @@
     pharaoh_vase: {
       id: "pharaoh_vase",
       nameAr: "مزهرية الفرعون",
-      imgSrc: "./mega_pack/10_obstacles_all/obs_16_pharaoh_vase.png",
+      imgSrc: "./mega_pack/10_obstacles_all/obs_16_pharaoh_vase.webp",
       hp: 2,
       adj: true,
       self: false,
@@ -262,7 +262,7 @@
     lotus_flower: {
       id: "lotus_flower",
       nameAr: "زهرة اللوتس",
-      imgSrc: "./mega_pack/10_obstacles_all/obs_17_lotus_flower.png",
+      imgSrc: "./mega_pack/10_obstacles_all/obs_17_lotus_flower.webp",
       hp: 2,
       adj: true,
       self: true,
@@ -290,7 +290,7 @@
     obsidian_shield: {
       id: "obsidian_shield",
       nameAr: "درع الأوبسيديان",
-      imgSrc: "./mega_pack/10_obstacles_all/obs_19_obsidian_shield.png",
+      imgSrc: "./mega_pack/10_obstacles_all/obs_19_obsidian_shield.webp",
       hp: 2,
       adj: false,
       self: false,
@@ -304,7 +304,7 @@
     pyramid_safe: {
       id: "pyramid_safe",
       nameAr: "خزنة الهرم",
-      imgSrc: "./mega_pack/10_obstacles_all/obs_20_pyramid_safe.png",
+      imgSrc: "./mega_pack/10_obstacles_all/obs_20_pyramid_safe.webp",
       hp: 3,
       adj: true,
       self: false,
@@ -350,7 +350,7 @@
     quicksand: {
       id: "quicksand",
       nameAr: "الرمال المتحركة",
-      imgSrc: "./mega_pack/10_obstacles_all/smart_obs_03_quicksand.png",
+      imgSrc: "./mega_pack/10_obstacles_all/smart_obs_03_quicksand.webp",
       hp: 1,
       adj: true,
       self: true,
@@ -379,7 +379,7 @@
     hieroglyph_tile: {
       id: "hieroglyph_tile",
       nameAr: "بلاطة الهيروغليفية",
-      imgSrc: "./mega_pack/10_obstacles_all/smart_obs_05_hieroglyph_tile.png",
+      imgSrc: "./mega_pack/10_obstacles_all/smart_obs_05_hieroglyph_tile.webp",
       hp: 1,
       adj: true,
       self: true,
@@ -422,7 +422,7 @@
     color_lock_stone: {
       id: "color_lock_stone",
       nameAr: "حجر القفل اللوني",
-      imgSrc: "./mega_pack/10_obstacles_all/smart_obs_08_color_lock_stone.png",
+      imgSrc: "./mega_pack/10_obstacles_all/smart_obs_08_color_lock_stone.webp",
       hp: 1,
       adj: true,
       self: false,

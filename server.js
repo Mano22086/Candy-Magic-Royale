@@ -44,25 +44,25 @@ function createApp(rootDir = __dirname) {
     return next();
   });
 
-  app.use(
-    express.static(path.join(rootDir, 'public'), {
-      dotfiles: 'ignore',
-    })
-  );
+  const publicStatic = express.static(path.join(rootDir, 'public'), {
+    dotfiles: 'ignore',
+  });
+  const rootStatic = express.static(rootDir, {
+    dotfiles: 'ignore',
+    index: 'index.html',
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('.glb')) {
+        res.setHeader('Content-Type', 'model/gltf-binary');
+      }
+    },
+  });
 
-  app.use(
-    express.static(rootDir, {
-      dotfiles: 'ignore',
-      index: 'index.html',
-      setHeaders: (res, filePath) => {
-        if (filePath.endsWith('.glb')) {
-          res.setHeader('Content-Type', 'model/gltf-binary');
-        }
-      },
-    })
-  );
+  app.use('/Candy-Magic-Royale', publicStatic);
+  app.use('/Candy-Magic-Royale', rootStatic);
+  app.use(publicStatic);
+  app.use(rootStatic);
 
-  app.get('/', (_req, res) => {
+  app.get(['/', '/Candy-Magic-Royale', '/Candy-Magic-Royale/'], (_req, res) => {
     res.sendFile(path.join(rootDir, 'index.html'));
   });
 

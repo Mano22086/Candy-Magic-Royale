@@ -22,13 +22,13 @@
   const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
   const ASSETS = busPkg?.EVENT_ASSETS || {
-    nileLeagueFrame: "./public/assets/aistudio/event_ui_nile_league_d8e34672.png",
+    nileLeagueFrame: "./public/assets/aistudio/event_ui_nile_league_d8e34672.webp",
     league1Bronze: "./public/assets/aistudio/league_1_bronze_23744630.png",
-    league2Silver: "./public/assets/aistudio/league_2_silver_f992fb4b.png",
-    league3Gold: "./public/assets/aistudio/league_3_gold_0a8f5155.png",
-    league4Pharaoh: "./public/assets/aistudio/league_4_pharaoh_4f175723.png",
-    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.png",
-    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png",
+    league2Silver: "./public/assets/aistudio/league_2_silver_f992fb4b.webp",
+    league3Gold: "./public/assets/aistudio/league_3_gold_0a8f5155.webp",
+    league4Pharaoh: "./public/assets/aistudio/league_4_pharaoh_4f175723.webp",
+    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.webp",
+    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp",
   };
 
   const LEAGUES = Object.freeze([

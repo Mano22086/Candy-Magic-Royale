@@ -27,12 +27,12 @@
   });
 
   const ASSETS = busPkg?.EVENT_ASSETS || {
-    coopSphinxFrame: "./public/assets/aistudio/event_ui_coop_sphinx_af779c23.png",
-    goldenCandySphinx: "./public/assets/aistudio/icon_golden_candy_sphinx_0c0aee3b.png",
-    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png",
-    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.png",
-    rocketIcon: "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.png",
-    wandIcon: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.png",
+    coopSphinxFrame: "./public/assets/aistudio/event_ui_coop_sphinx_af779c23.webp",
+    goldenCandySphinx: "./public/assets/aistudio/icon_golden_candy_sphinx_0c0aee3b.webp",
+    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp",
+    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.webp",
+    rocketIcon: "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.webp",
+    wandIcon: "./public/assets/aistudio/02_booster_magic_wand_e83e8cc8.webp",
   };
 
   const MILESTONES = Object.freeze([

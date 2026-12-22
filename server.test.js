@@ -35,10 +35,10 @@ test('Express server serves index.html, static assets, and .glb MIME type, and h
     assert.equal(glbRes.status, 200);
     assert.equal(glbRes.headers.get('content-type'), 'model/gltf-binary');
 
-    const winArtRes = await fetch(`${base}/assets/aistudio/Picsart_26-11-24_21-58-55-365_00747e2e.png`, { method: 'HEAD' });
+    const winArtRes = await fetch(`${base}/assets/aistudio/Picsart_26-11-24_21-58-55-365_00747e2e.webp`, { method: 'HEAD' });
     assert.equal(winArtRes.status, 200);
 
-    const lossArtRes = await fetch(`${base}/assets/aistudio/Picsart_26-11-24_02-32-44-943_5bb9cc15.png`, { method: 'HEAD' });
+    const lossArtRes = await fetch(`${base}/assets/aistudio/Picsart_26-11-24_02-32-44-943_5bb9cc15.webp`, { method: 'HEAD' });
     assert.equal(lossArtRes.status, 200);
 
     const blockedRes = await fetch(`${base}/server.js`);

@@ -2369,7 +2369,7 @@
           if (rocketLayer) {
             const fly = document.createElement("img");
             fly.className = "bonus-flying-rocket";
-            fly.src = "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.png";
+            fly.src = "./public/assets/aistudio/01_booster_candy_rocket_b53df03d.webp";
             fly.alt = "";
             fly.style.setProperty("--tx", `${((c + 0.5) / COLS) * 100}%`);
             fly.style.setProperty("--ty", `${((r + 0.5) / ROWS) * 100}%`);
@@ -3827,8 +3827,8 @@
     }
     if (musicIcon) {
       musicIcon.src = s.musicEnabled
-        ? "./assets/packs/buttons/icon_volume.png"
-        : "./assets/packs/buttons/icon_mute.png";
+        ? "./assets/packs/buttons/icon_volume.webp"
+        : "./assets/packs/buttons/icon_mute.webp";
     }
     if (musicSlider) musicSlider.value = String(Math.round(s.musicVolume * 100));
     if (musicVal) musicVal.textContent = Math.round(s.musicVolume * 100) + "%";
@@ -3851,8 +3851,8 @@
     }
     if (sfxIcon) {
       sfxIcon.src = s.sfxEnabled
-        ? "./assets/packs/buttons/icon_volume.png"
-        : "./assets/packs/buttons/icon_mute.png";
+        ? "./assets/packs/buttons/icon_volume.webp"
+        : "./assets/packs/buttons/icon_mute.webp";
     }
     if (sfxSlider) sfxSlider.value = String(Math.round(s.sfxVolume * 100));
     if (sfxVal) sfxVal.textContent = Math.round(s.sfxVolume * 100) + "%";
@@ -4936,7 +4936,7 @@
       state.missionTargets = [
         {
           id: tutObsId,
-          imgSrc: tutObsDef.imgSrc || "./mega_pack/10_obstacles_all/smart_obs_05_hieroglyph_tile.png",
+          imgSrc: tutObsDef.imgSrc || "./mega_pack/10_obstacles_all/smart_obs_05_hieroglyph_tile.webp",
           nameAr: tutObsDef.nameAr || "بلاطة الهيروغليفية",
           required: state.obstacleGoal,
           broken: 0,

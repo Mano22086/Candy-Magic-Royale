@@ -1,4 +1,4 @@
-/* Candy Magic Royale — Pharaonic Pre-Level Booster & Objective Modal (ui_prelevel_frame.png)
+/* Candy Magic Royale — Pharaonic Pre-Level Booster & Objective Modal (ui_prelevel_frame.webp)
  * Displays stage goals (obstacle icons & counts) above 3 dynamic rotating booster slots.
  * Supports direct coin purchase via green '+' badge when owned=0 (or selected) and launches
  * the stage via "ابدأ المستوى [levelId]" with chosen starting boosters.
@@ -57,7 +57,7 @@
     if (modalEl) return modalEl;
     const frameSrc =
       pack()?.MEGA_PACK_ASSETS?.uiFrames?.prelevelFrame ||
-      "./mega_pack/09_pharaonic_ui_frames/ui_prelevel_frame.png";
+      "./mega_pack/09_pharaonic_ui_frames/ui_prelevel_frame.webp";
 
     modalEl = document.createElement("div");
     modalEl.id = "prelevelModal";
@@ -192,7 +192,7 @@
       obsList.slice(0, 3).forEach((obsId, idx) => {
         const def = cat[obsId] || {
           nameAr: "عائق فرعوني",
-          imgSrc: pack()?.MEGA_PACK_ASSETS?.obstacles22?.sandstone_block || "./mega_pack/10_obstacles_all/obs_09_sandstone_block.png",
+          imgSrc: pack()?.MEGA_PACK_ASSETS?.obstacles22?.sandstone_block || "./mega_pack/10_obstacles_all/obs_09_sandstone_block.webp",
         };
         const count =
           idx === obsList.length - 1

@@ -3,6 +3,56 @@
 <head><base href="/Candy-Magic-Royale/">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <base href="/Candy-Magic-Royale/" />
+  <script>
+    (function () {
+      window.addEventListener("error", function (ev) {
+        var el = ev && ev.target;
+        if (!el || el.tagName !== "IMG") return;
+        var raw = el.getAttribute("src") || "";
+        if (!raw || raw.startsWith("data:") || raw.startsWith("blob:")) return;
+        var tried = Number(el.dataset.cmrRetry || "0");
+        if (tried === 0) {
+          el.dataset.cmrRetry = "1";
+          if (raw.startsWith("./assets/")) {
+            el.setAttribute("src", "./public/assets/" + raw.slice(9));
+            return;
+          }
+          if (raw.startsWith("/assets/")) {
+            el.setAttribute("src", "./assets/" + raw.slice(8));
+            return;
+          }
+          if (raw.startsWith("./public/assets/")) {
+            el.setAttribute("src", "./assets/" + raw.slice(16));
+            return;
+          }
+        }
+        el.dataset.cmrMissing = "1";
+        el.style.visibility = "hidden";
+        el.style.opacity = "0";
+        if (el.classList.contains("popup-bg-img") && el.parentElement) {
+          el.parentElement.classList.add("is-bg-missing");
+          el.parentElement.classList.remove("is-bg-loaded");
+        }
+        if (el.classList.contains("hud4k-bg") && el.parentElement) {
+          el.parentElement.classList.add("is-bg-missing");
+          el.parentElement.classList.remove("is-bg-loaded");
+        }
+        if (el.classList.contains("dock4k-bg") && el.parentElement) {
+          el.parentElement.classList.add("is-bg-missing");
+          el.parentElement.classList.remove("is-bg-loaded");
+        }
+        if (el.classList.contains("card-frame-bg") || el.classList.contains("row-frame-bg")) {
+          if (el.parentElement) el.parentElement.classList.add("is-card-bg-missing");
+        }
+        if (el.dataset.fallbackEmoji && el.parentElement) {
+          el.style.display = "none";
+          var fb = el.parentElement.querySelector(".cmr-img-emoji-fb");
+          if (fb) fb.style.display = "flex";
+        }
+      }, true);
+    })();
+  </script>
   <title>Candy Magic Royale</title>
   <meta name="description" content="Candy Magic Royale — 3D Match-3 Royal Puzzle Adventure" />
   <meta property="og:title" content="Candy Magic Royale" />
@@ -2858,7 +2908,7 @@
       color: #FFF7D6;
     }
 
-    /* NEW GAMEPLAY TOP HUD (1797023805262_37412e16.png, 1255x348) */
+    /* NEW GAMEPLAY TOP HUD (1797023805262_37412e16.webp, 1255x348) */
     .game-hud-top-4k {
       position: relative;
       width: 98%;
@@ -2866,6 +2916,15 @@
       aspect-ratio: 1255 / 348;
       direction: ltr !important;
       flex-shrink: 0;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(248, 240, 255, 0.94) 0%, rgba(226, 212, 252, 0.92) 55%, rgba(196, 174, 245, 0.94) 100%);
+      border: 2.5px solid #facc15;
+      box-shadow: 0 8px 20px rgba(10, 14, 38, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+    .game-hud-top-4k.is-bg-loaded {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
     }
     .game-hud-top-4k .hud4k-bg {
       position: absolute;
@@ -2875,6 +2934,26 @@
       object-fit: contain;
       pointer-events: none;
       filter: drop-shadow(0 6px 14px rgba(10, 14, 38, 0.65));
+    }
+    .game-hud-top-4k.is-bg-missing .hud4k-bg {
+      display: none !important;
+    }
+    .hud4k-settings-hitbox {
+      background: radial-gradient(circle at 35% 30%, #fde047, #d97706);
+      border: 2px solid #fff7d6;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4c1d00;
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .game-hud-top-4k.is-bg-loaded .hud4k-settings-hitbox {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      color: transparent;
     }
     .hud4k-stage-slot {
       position: absolute;
@@ -3021,7 +3100,7 @@
       border-radius: 50%;
     }
 
-    /* NEW BOTTOM 4-BOOSTER DOCK (1797023681552_80b8c8e4.png: Hammer, Rocket, Bomb, Rainbow Lollipop) */
+    /* NEW BOTTOM 4-BOOSTER DOCK (1797023681552_80b8c8e4.webp: Hammer, Rocket, Bomb, Rainbow Lollipop) */
     .game-booster-dock-4k {
       position: relative;
       width: 97%;
@@ -3029,6 +3108,15 @@
       aspect-ratio: 815 / 266;
       direction: ltr !important;
       flex-shrink: 0;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(248, 240, 255, 0.94) 0%, rgba(226, 212, 252, 0.92) 60%, rgba(196, 174, 245, 0.95) 100%);
+      border: 2.5px solid #facc15;
+      box-shadow: 0 8px 22px rgba(10, 14, 38, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+    .game-booster-dock-4k.is-bg-loaded {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
     }
     .game-booster-dock-4k .dock4k-bg {
       position: absolute;
@@ -3039,6 +3127,9 @@
       pointer-events: none;
       filter: drop-shadow(0 6px 14px rgba(10, 14, 38, 0.68));
     }
+    .game-booster-dock-4k.is-bg-missing .dock4k-bg {
+      display: none !important;
+    }
     .booster-slot-grid {
       position: absolute;
       left: 4%;
@@ -3047,7 +3138,7 @@
       bottom: 8%;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 2%;
+      gap: 2.5%;
     }
     .booster-btn {
       position: relative;
@@ -3055,9 +3146,47 @@
       width: 100%;
       height: 100%;
       border-radius: 16px;
+      background: linear-gradient(180deg, rgba(109, 40, 217, 0.22), rgba(76, 29, 149, 0.32));
+      border: 2px solid rgba(250, 204, 21, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 3px 8px rgba(15, 23, 42, 0.2);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .game-booster-dock-4k.is-bg-loaded .booster-btn {
       background: transparent;
       border: 2.5px solid transparent;
-      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      box-shadow: none;
+    }
+    .booster-btn .bst-icon-wrap {
+      position: relative;
+      width: 66%;
+      height: 66%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .game-booster-dock-4k.is-bg-loaded .booster-btn .bst-icon-wrap {
+      opacity: 0;
+    }
+    .booster-btn .bst-icon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.4));
+    }
+    .cmr-img-emoji-fb {
+      display: none;
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(24px, 7vw, 34px);
+      line-height: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.35));
     }
     .booster-btn.is-armed {
       border-color: #62FF80;
@@ -3337,7 +3466,7 @@
       border-radius: 18px;
       background:
         linear-gradient(165deg, rgba(14, 38, 86, 0.78) 0%, rgba(23, 37, 84, 0.86) 55%, rgba(30, 27, 75, 0.92) 100%),
-        url('./assets/crystal/crystal_ui/crystal_row_bar.png') center / 100% 100% no-repeat;
+        url('./assets/crystal/crystal_ui/crystal_row_bar.webp') center / 100% 100% no-repeat;
       border: 2px solid rgba(186, 230, 253, 0.72);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px rgba(10, 18, 44, 0.42);
       display: flex;
@@ -3350,7 +3479,7 @@
       width: 100%;
       min-height: 52px;
       padding: 9px 14px;
-      background: url('./assets/crystal/crystal_ui/crystal_row_bar.png') center / 100% 100% no-repeat;
+      background: url('./assets/crystal/crystal_ui/crystal_row_bar.webp') center / 100% 100% no-repeat;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -3816,8 +3945,22 @@
       margin: 0 auto;
       direction: ltr;
       user-select: none;
-      filter: drop-shadow(0 18px 36px rgba(5, 10, 32, 0.85));
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(250, 244, 255, 0.97) 0%, rgba(233, 221, 255, 0.96) 55%, rgba(216, 200, 248, 0.97) 100%);
+      border: 3px solid #facc15;
+      box-shadow: 0 20px 44px rgba(8, 12, 34, 0.72), inset 0 2px 0 rgba(255, 255, 255, 0.9);
       overflow: hidden;
+    }
+    .royal-popup-frame.is-bg-loaded {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      border-radius: 0;
+      filter: drop-shadow(0 18px 36px rgba(5, 10, 32, 0.85));
+    }
+    .royal-popup-frame.is-bg-missing img.popup-bg-img {
+      visibility: hidden;
+      opacity: 0;
     }
     .royal-popup-frame img.popup-bg-img {
       position: relative;
@@ -3838,6 +3981,127 @@
     }
     .popup-hitbox:active {
       transform: scale(0.95);
+    }
+    .royal-close-btn {
+      position: absolute;
+      z-index: 26 !important;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ff5d7a 0%, #e11d48 58%, #9f1239 100%) !important;
+      border: 2.5px solid #fef08a !important;
+      box-shadow: 0 4px 12px rgba(15, 10, 36, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.48);
+      color: #ffffff;
+      font-family: "Fredoka", "Lilita One", sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 1.5px 2px rgba(76, 5, 25, 0.85);
+      min-width: 34px;
+      min-height: 34px;
+    }
+    .royal-popup-frame.is-bg-missing .royal-close-btn {
+      left: auto !important;
+      right: 12px !important;
+      top: 12px !important;
+      width: 38px !important;
+      height: 38px !important;
+    }
+    .royal-action-pill-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 58%, #15803d 100%);
+      border: 2.5px solid #fef08a;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      color: #fffef2;
+      font-family: "Lilita One", "Fredoka", "Cairo", sans-serif;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 0 #14532d;
+      pointer-events: none;
+    }
+    .royal-action-pill-label.is-on-missing-only {
+      display: none;
+    }
+    .royal-popup-frame.is-bg-missing .royal-action-pill-label.is-on-missing-only {
+      display: flex;
+    }
+    .royal-wheel-css-fallback {
+      position: absolute;
+      left: 49.64%;
+      top: 53.57%;
+      width: 63.5%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotate(0deg);
+      transition: transform 3.4s cubic-bezier(0.12, 0.85, 0.15, 1);
+      z-index: 0;
+      pointer-events: none;
+      background: conic-gradient(
+        #7c3aed 0deg 45deg,
+        #f59e0b 45deg 90deg,
+        #ec4899 90deg 135deg,
+        #0ea5e9 135deg 180deg,
+        #10b981 180deg 225deg,
+        #facc15 225deg 270deg,
+        #8b5cf6 270deg 315deg,
+        #ef4444 315deg 360deg
+      );
+      border: 6px solid #facc15;
+      box-shadow: 0 8px 24px rgba(15, 10, 36, 0.48), inset 0 0 14px rgba(255, 255, 255, 0.35);
+    }
+    .royal-wheel-css-fallback::after {
+      content: "★";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 24%;
+      height: 24%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff7b2, #f59e0b);
+      border: 3px solid #78350f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #78350f;
+    }
+    .royal-wheel-pointer-fb {
+      display: none;
+      position: absolute;
+      left: 49.64%;
+      top: 31%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 24px solid #e11d48;
+      filter: drop-shadow(0 2px 3px rgba(15, 10, 36, 0.6));
+      z-index: 6;
+      pointer-events: none;
+    }
+    .royal-popup-frame.is-bg-missing .royal-wheel-pointer-fb {
+      display: block;
+    }
+    .royal-fallback-banner {
+      display: none !important;
+    }
+    .royal-popup-frame.is-bg-missing .royal-fallback-banner {
+      display: flex !important;
+    }
+    .royal-fallback-hdr {
+      display: none !important;
+    }
+    .royal-popup-frame.is-bg-missing .royal-fallback-hdr {
+      display: flex !important;
     }
 
     .royal-banner-i18n-overlay {
@@ -3933,6 +4197,14 @@
       min-height: 148px;
       text-align: center;
       gap: 3px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #faf5ff 0%, #ede9fe 100%);
+      border: 2px solid #c084fc;
+      box-shadow: 0 4px 10px rgba(46, 16, 101, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .royal-shop-card.is-gold-card {
+      background: linear-gradient(180deg, #fefce8 0%, #fde68a 100%);
+      border-color: #f59e0b;
     }
     .royal-shop-card > img.card-frame-bg {
       position: absolute;
@@ -3957,6 +4229,14 @@
       padding: 12px 17px 11px;
       min-height: 70px;
       flex-shrink: 0;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #faf5ff 0%, #ede9fe 100%);
+      border: 2px solid #c084fc;
+      box-shadow: 0 3px 8px rgba(46, 16, 101, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .royal-row-card.is-gold-card {
+      background: linear-gradient(180deg, #fefce8 0%, #fde68a 100%);
+      border-color: #f59e0b;
     }
     .royal-row-card > img.row-frame-bg {
       position: absolute;
@@ -5288,7 +5568,7 @@
             <span id="lblNavMissions" class="nav-slot-label">MISSIONS</span>
           </button>
           <button id="livingPlayBtn" type="button" class="living-play-btn" aria-label="Play Now">
-            <img class="play-sprite-art" src="./assets/royal_pack/01_lobby_royal_cutouts/btn_play_royal_winged.png" alt="Play" />
+            <img class="play-sprite-art" src="./assets/royal_pack/01_lobby_royal_cutouts/btn_play_royal_winged.webp" alt="Play" />
           </button>
           <button id="livingNavLeaderboard" type="button" class="nav-sprite-btn" aria-label="Ranks">
             <img class="nav-sprite-art" src="./assets/royal_pack/sliced/nav_ranks.png" alt="Ranks" />
@@ -5306,7 +5586,7 @@
     <!-- 5. GAMEPLAY SCREEN (NEW CRYSTAL HUD TOP + GIANT 8x10 BOARD + NEW 4-BOOSTER DOCK) -->
     <section id="gameScreen" class="screen hidden tod-morning" aria-label="Game Board">
       <header id="gameHudTop" class="game-hud-top-4k" dir="ltr">
-        <img class="hud4k-bg" src="./assets/aistudio/1797023805262_37412e16.png" alt="" />
+        <img class="hud4k-bg" src="./assets/aistudio/1797023805262_37412e16.webp" onload="this.parentElement.classList.add('is-bg-loaded')" onerror="this.parentElement.classList.add('is-bg-missing')" alt="" />
         <div class="hud4k-stage-slot" aria-label="Stage">
           <span id="hudStageLbl" class="hud4k-stage-lbl">STAGE</span>
           <span id="hudStageDigits" class="hud4k-stage-num royal-gold-text">1</span>
@@ -5331,7 +5611,7 @@
           </span>
         </div>
 
-        <button id="btnGameSettings" type="button" class="hud4k-settings-hitbox popup-hitbox" aria-label="Settings & Pause"></button>
+        <button id="btnGameSettings" type="button" class="hud4k-settings-hitbox popup-hitbox" aria-label="Settings & Pause">⚙</button>
       </header>
 
       <div id="armedBoosterBar" class="booster-hint-bar hidden" role="status">
@@ -5357,18 +5637,34 @@
       </div>
 
       <footer class="game-booster-dock-4k" dir="ltr" role="group" aria-label="In-Stage Boosters">
-        <img class="dock4k-bg" src="./assets/aistudio/1797023681552_80b8c8e4.png" alt="" />
+        <img class="dock4k-bg" src="./assets/aistudio/1797023681552_80b8c8e4.webp" onload="this.parentElement.classList.add('is-bg-loaded')" onerror="this.parentElement.classList.add('is-bg-missing')" alt="" />
         <div class="booster-slot-grid">
           <button id="btnBoosterHammer" type="button" class="booster-btn" data-booster="hammer" aria-label="Smash Hammer">
+            <span class="bst-icon-wrap">
+              <img class="bst-icon-img" src="./assets/royal_pack/sliced/bst_hammer.png" data-fallback-emoji="🔨" alt="Hammer" />
+              <span class="cmr-img-emoji-fb" aria-hidden="true">🔨</span>
+            </span>
             <span id="cntHammer" class="bst-count">0</span>
           </button>
           <button id="btnBoosterRocket" type="button" class="booster-btn" data-booster="rocket" aria-label="Striped Rocket">
+            <span class="bst-icon-wrap">
+              <img class="bst-icon-img" src="./assets/royal_pack/sliced/bst_rocket.png" data-fallback-emoji="🚀" alt="Rocket" />
+              <span class="cmr-img-emoji-fb" aria-hidden="true">🚀</span>
+            </span>
             <span id="cntRocket" class="bst-count">0</span>
           </button>
           <button id="btnBoosterWrapped" type="button" class="booster-btn" data-booster="wrapped" aria-label="Candy Bomb">
+            <span class="bst-icon-wrap">
+              <img class="bst-icon-img" src="./assets/aistudio/03_booster_candy_bomb_8bfca840.webp" data-fallback-emoji="💣" alt="Bomb" />
+              <span class="cmr-img-emoji-fb" aria-hidden="true">💣</span>
+            </span>
             <span id="cntWrapped" class="bst-count">0</span>
           </button>
           <button id="btnBoosterWand" type="button" class="booster-btn" data-booster="wand" aria-label="Magic Wand">
+            <span class="bst-icon-wrap">
+              <img class="bst-icon-img" src="./assets/royal_pack/sliced/bst_wand.png" data-fallback-emoji="🪄" alt="Wand" />
+              <span class="cmr-img-emoji-fb" aria-hidden="true">🪄</span>
+            </span>
             <span id="cntWand" class="bst-count">0</span>
           </button>
         </div>
@@ -5381,11 +5677,11 @@
       <video id="modalHallVideo" class="modal-hall-video" src="./assets/crystal/event_videos/hall_crystal_menus_loop.mp4" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>
       <div class="modal-hall-scrim" aria-hidden="true"></div>
       <div id="modalShell" class="modal-shell">
-        <img class="modal-card-bg" data-crystal-pack="crystal_ui/crystal_modal_card.png" src="./assets/crystal/crystal_ui/crystal_modal_card.png" alt="" aria-hidden="true" />
+        <img class="modal-card-bg" data-crystal-pack="crystal_ui/crystal_modal_card.webp" src="./assets/crystal/crystal_ui/crystal_modal_card.webp" alt="" aria-hidden="true" />
         <div id="modalKingGlow" class="modal-king-glow hidden" aria-hidden="true"></div>
-        <img id="modalKingTop" class="modal-king-top hidden" alt="Royal King" />
+        <img id="modalKingTop" class="modal-king-top hidden" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="Royal King" />
         <div class="modal-ribbon">
-          <img class="modal-ribbon-bg" data-crystal-pack="crystal_ui/crystal_title_ribbon.png" src="./assets/crystal/crystal_ui/crystal_title_ribbon.png" alt="" aria-hidden="true" />
+          <img class="modal-ribbon-bg" data-crystal-pack="crystal_ui/crystal_title_ribbon.webp" src="./assets/crystal/crystal_ui/crystal_title_ribbon.webp" alt="" aria-hidden="true" />
           <span id="modalTitleAr" class="modal-ribbon-title game-text-gold" dir="ltr">Candy Magic Royale</span>
         </div>
         <button id="modalCloseBtn" type="button" class="modal-close-btn" aria-label="Close">
@@ -6782,7 +7078,7 @@
 
       async function resolveV2PackFallbackIfNeeded() {
         try {
-          const probe = await fetch("./assets/v2/ui/modal_frame_purple.png", { method: "HEAD" });
+          const probe = await fetch("./assets/v2/ui/modal_frame_purple.webp", { method: "HEAD" });
           if (probe.ok) return;
         } catch {}
 
@@ -6817,7 +7113,7 @@
 
       async function resolveFinalPackFallbackIfNeeded() {
         try {
-          const probe = await fetch("./assets/final/hud_crystal/hud_crystal_goals_panel.png", { method: "HEAD" });
+          const probe = await fetch("./assets/final/hud_crystal/hud_crystal_goals_panel.webp", { method: "HEAD" });
           if (probe.ok) return;
         } catch {}
 
@@ -6933,7 +7229,7 @@
         const emerald = getCrystalUrl("crystal_ui/btn_3d_emerald.png");
         const gold = getCrystalUrl("crystal_ui/btn_3d_gold.png");
         const blue = getCrystalUrl("crystal_ui/btn_3d_crystal_blue.png");
-        const row = getCrystalUrl("crystal_ui/crystal_row_bar.png");
+        const row = getCrystalUrl("crystal_ui/crystal_row_bar.webp");
         let st = document.getElementById("crystalDynamicStyles");
         if (!st) {
           st = document.createElement("style");
@@ -7050,40 +7346,40 @@
         }
       }
 
-      const ROYAL_OBSTACLE_SHEET_URL = "./assets/royal_pack/05_royal_obstacles/obstacles_all_27_transparent.png";
+      const ROYAL_OBSTACLE_SHEET_URL = "./assets/royal_pack/05_royal_obstacles/obstacles_all_27_transparent.webp";
 
       const UNIFIED_PUBLIC_ASSETS = [
         "./assets/modal_victory_clean.webp",
         "./assets/modal_defeat_clean.webp",
-        "./assets/star_socket_empty.png",
-        "./assets/star_gold_3d.png",
-        "./assets/star_burst_ring.png",
-        "./assets/orb_active_gold.png",
-        "./assets/orb_completed_emerald.png",
-        "./assets/orb_frosted_blue.png",
-        "./assets/orb_locked_padlock.png",
-        "./assets/vfx_rocket_beam.png",
-        "./assets/vfx_bomb_shockwave.png",
-        "./assets/vfx_color_ball_lightning.png",
-        "./assets/vfx_hammer_smash.png",
+        "./assets/star_socket_empty.webp",
+        "./assets/star_gold_3d.webp",
+        "./assets/star_burst_ring.webp",
+        "./assets/orb_active_gold.webp",
+        "./assets/orb_completed_emerald.webp",
+        "./assets/orb_frosted_blue.webp",
+        "./assets/orb_locked_padlock.webp",
+        "./assets/vfx_rocket_beam.webp",
+        "./assets/vfx_bomb_shockwave.webp",
+        "./assets/vfx_color_ball_lightning.webp",
+        "./assets/vfx_hammer_smash.webp",
         ROYAL_OBSTACLE_SHEET_URL,
         "./assets/royal_pack/sliced/obs_0_intact.png",
         "./assets/royal_pack/sliced/obs_1_intact.png",
         "./assets/royal_pack/sliced/obs_2_intact.png",
         "./assets/royal_pack/sliced/obs_3_intact.png",
-        "./assets/royal_pack/sliced/obs_4_intact.png",
+        "./assets/royal_pack/sliced/obs_4_intact.webp",
         "./assets/royal_pack/sliced/obs_5_intact.png",
-        "./assets/royal_pack/sliced/obs_6_intact.png",
-        "./assets/royal_pack/sliced/obs_7_intact.png",
+        "./assets/royal_pack/sliced/obs_6_intact.webp",
+        "./assets/royal_pack/sliced/obs_7_intact.webp",
         "./assets/royal_pack/sliced/obs_8_intact.png",
         "./assets/royal_pack/01_lobby_royal_cutouts/logo_candy_magic_royale.png",
-        "./assets/royal_pack/01_lobby_royal_cutouts/btn_play_royal_winged.png",
+        "./assets/royal_pack/01_lobby_royal_cutouts/btn_play_royal_winged.webp",
         "./assets/royal_pack/01_lobby_royal_cutouts/pin_player_map_hollow.png",
         "./assets/royal_pack/01_lobby_royal_cutouts/node_level_locked.png",
         "./assets/royal_pack/01_lobby_royal_cutouts/node_level_unlocked_blank.png",
         "./assets/royal_pack/01_lobby_royal_cutouts/badge_alert_red.png",
-        "./assets/royal_pack/sliced/victory_star_gold.png",
-        "./assets/royal_pack/03_sheets_and_sprites_from_user/sprite_lucky_wheel_8slice.png",
+        "./assets/royal_pack/sliced/victory_star_gold.webp",
+        "./assets/royal_pack/03_sheets_and_sprites_from_user/sprite_lucky_wheel_8slice.webp",
       ];
 
       let unifiedPreloadPromise = null;
@@ -7149,10 +7445,10 @@
         }
         [
           ROYAL_OBSTACLE_SHEET_URL,
-          "./assets/vfx_rocket_beam.png",
-          "./assets/vfx_bomb_shockwave.png",
-          "./assets/vfx_color_ball_lightning.png",
-          "./assets/vfx_hammer_smash.png",
+          "./assets/vfx_rocket_beam.webp",
+          "./assets/vfx_bomb_shockwave.webp",
+          "./assets/vfx_color_ball_lightning.webp",
+          "./assets/vfx_hammer_smash.webp",
         ].forEach(addPath);
 
         const jobs = [];
@@ -7474,7 +7770,7 @@
         const unlimSec = getUnlimitedHeartRemainSec();
         hPill.setAttribute("aria-label", unlimSec > 0 ? "Unlimited Hearts Active" : `Hearts ${player.hearts} of ${MAX_HEARTS}`);
         hPill.innerHTML = unlimSec > 0
-          ? `<img class="lc-icon" src="${getFinalUrl("events/icon_unlimited_heart.png")}" alt="" /><span class="lc-val" style="display:flex;flex-direction:column;align-items:center;line-height:1;"><span>∞</span><span data-timer="heart" style="font-size:8.5px;color:#ffe47a;">${fmtTimer(unlimSec)}</span></span><span class="lc-plus" aria-hidden="true">+</span>`
+          ? `<img class="lc-icon" src="${getFinalUrl("events/icon_unlimited_heart.webp")}" alt="" /><span class="lc-val" style="display:flex;flex-direction:column;align-items:center;line-height:1;"><span>∞</span><span data-timer="heart" style="font-size:8.5px;color:#ffe47a;">${fmtTimer(unlimSec)}</span></span><span class="lc-plus" aria-hidden="true">+</span>`
           : `<img class="lc-icon" src="${getV2Url("ui/icon_heart.png")}" alt="" /><span class="lc-val" style="display:flex;flex-direction:column;align-items:center;line-height:1;"><span>${player.hearts}</span>${regenSec > 0 ? `<span data-timer="heart" style="font-size:8.5px;color:#ffe47a;">${fmtTimer(regenSec)}</span>` : ""}</span><span class="lc-plus" aria-hidden="true">+</span>`;
         hPill.onclick = () => { Sound.click(); openShopModal("hearts"); };
         group.appendChild(hPill);
@@ -7617,7 +7913,7 @@
       const ROYAL_NODE_LOCKED_SRC = "./assets/royal_pack/01_lobby_royal_cutouts/node_level_locked.png";
       const ROYAL_NODE_UNLOCKED_SRC = "./assets/royal_pack/01_lobby_royal_cutouts/node_level_unlocked_blank.png";
       const ROYAL_PIN_HOLLOW_SRC = "./assets/royal_pack/01_lobby_royal_cutouts/pin_player_map_hollow.png";
-      const ROYAL_STAR_IMG_TAG = '<img src="./assets/royal_pack/sliced/victory_star_gold.png" alt="" />';
+      const ROYAL_STAR_IMG_TAG = '<img src="./assets/royal_pack/sliced/victory_star_gold.webp" alt="" />';
 
       const WorldMap4kController = {
         tiles: [],
@@ -8350,7 +8646,7 @@
 
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_shop_hd.png",
+            "./assets/royal_pack/02_screens_transparent/scr_shop_hd.webp",
             699,
             1124,
             { left: "86.5%", top: "17.8%", width: "12%", height: "8.2%" },
@@ -8390,10 +8686,8 @@
             tBtn.dataset.shopTab = tb.id;
             tBtn.setAttribute("aria-label", uiT(tb.id));
             tBtn.setAttribute("aria-selected", String(isActive));
-            tBtn.style.cssText = `left:${tb.left};top:27.8%;width:${tb.width};height:8.2%;`;
-            if (player.lang && player.lang !== "en") {
-              tBtn.innerHTML = `<span style="position:absolute;left:2px;right:2px;bottom:2px;text-align:center;font-size:9px;font-weight:900;color:${isActive ? "#fde047" : "#e9d5ff"};background:rgba(22,10,48,0.88);border-radius:6px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${uiT(tb.id)}</span>`;
-            }
+            tBtn.style.cssText = `left:${tb.left};top:27.8%;width:${tb.width};height:8.4%;display:flex;align-items:flex-end;justify-content:center;padding:0 1px 0;`;
+            tBtn.innerHTML = `<span style="width:100%;text-align:center;font-family:'Fredoka','Cairo',sans-serif;font-size:10px;font-weight:900;letter-spacing:0.03em;color:${isActive ? "#3b1700" : "#f5f3ff"};background:${isActive ? "linear-gradient(180deg,#fef08a,#f59e0b)" : "linear-gradient(180deg,#5b21b6,#3b0764)"};border:1.5px solid ${isActive ? "#fff7d6" : "rgba(250,204,21,0.75)"};border-radius:7px;padding:3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 5px rgba(15,10,36,0.45);pointer-events:none;line-height:1;">${uiT(tb.id).toUpperCase()}</span>`;
             tBtn.onclick = () => {
               Sound.click();
               openShopModal(tb.id);
@@ -8401,7 +8695,7 @@
             frame.appendChild(tBtn);
           });
 
-          // Infinite-scrolling dark-violet glass viewport (scr_shop_hd.png interior)
+          // Infinite-scrolling dark-violet glass viewport (scr_shop_hd.webp interior)
           const scrollWin = document.createElement("div");
           scrollWin.className = "royal-glass-scroll";
           scrollWin.style.cssText = "left:8.8%;top:36.2%;width:82.4%;height:58.2%;padding:8px 6px;";
@@ -8410,11 +8704,11 @@
 
           items.forEach((item) => {
             const card = document.createElement("div");
-            card.className = "royal-shop-card";
-            const bgSrc = item.cardStyle === "gold"
-              ? "./assets/royal_pack/sliced/card_shop_gold.png"
-              : "./assets/royal_pack/sliced/card_shop_purple.png";
             const isGoldBg = item.cardStyle === "gold";
+            card.className = `royal-shop-card${isGoldBg ? " is-gold-card" : ""}`;
+            const bgSrc = isGoldBg
+              ? "./assets/royal_pack/sliced/card_shop_gold.webp"
+              : "./assets/royal_pack/sliced/card_shop_purple.png";
             const titleTxt = rtl ? item.titleAr : item.titleEn;
             const priceLabel = item.currency === "iap"
               ? (item.displayPrice || "$4.99")
@@ -8479,7 +8773,7 @@
           hero.style.alignItems = "center";
           hero.style.textAlign = "center";
           hero.innerHTML = `
-            <img src="${getFinalUrl("events/streak_flame_badge.png")}" style="width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(251,146,60,0.85));" alt="" />
+            <img src="${getFinalUrl("events/streak_flame_badge.webp")}" style="width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(251,146,60,0.85));" alt="" />
             <div style="font-size:1.18rem;">${GameText(`Current Streak: ${streak} Wins`, "gold")}</div>
             <div style="font-size:0.78rem;font-weight:700;color:#e0f2fe;">Win consecutive levels to start with free boosters!</div>
           `;
@@ -8490,7 +8784,7 @@
             { tier: 2, label: "Tier 2", reward: "Rocket + Wrapped Bomb", art: getUrl("sprites/03_wrapped_bombs/wrapped_red.webp") },
             { tier: 3, label: "Tier 3", reward: "Rocket + Bomb + Magic Fish", art: getUrl("sprites/04_homing_fish/fish_blue.webp") },
             { tier: 4, label: "Tier 4", reward: "2 Rockets + Bomb + Color Ball", art: getUrl(UI.boosterWand) },
-            { tier: 5, label: "Tier 5 (MAX!)", reward: "Full Royal Hero Arsenal", art: getFinalUrl("events/streak_flame_badge.png") },
+            { tier: 5, label: "Tier 5 (MAX!)", reward: "Full Royal Hero Arsenal", art: getFinalUrl("events/streak_flame_badge.webp") },
           ];
           tiers.forEach((t) => {
             const active = streak >= t.tier;
@@ -8520,21 +8814,47 @@
         frame.style.setProperty("--pop-ar", `${w} / ${h}`);
         const img = document.createElement("img");
         img.className = "popup-bg-img";
+        img.onload = () => {
+          frame.classList.add("is-bg-loaded");
+          frame.classList.remove("is-bg-missing");
+        };
+        img.onerror = () => {
+          frame.classList.add("is-bg-missing");
+          frame.classList.remove("is-bg-loaded");
+        };
         img.src = imgSrc;
         img.alt = "";
         frame.appendChild(img);
-        if (i18nBanner) {
+        if (img.complete && img.naturalWidth > 0) {
+          frame.classList.add("is-bg-loaded");
+        }
+        const fallbackTitleMap = {
+          scr_shop_hd: uiT("shop"),
+          scr_missions: uiT("missions"),
+          scr_achievements: uiT("achievements"),
+          scr_leaderboard: uiT("leaderboard"),
+          scr_mail_inbox: uiT("mail"),
+          scr_lucky_spin_frame: uiT("spin"),
+          scr_settings_pause: uiT("settings"),
+          scr_reward: uiT("collect"),
+          scr_language_10_buttons: uiT("language"),
+        };
+        const matchedKey = Object.keys(fallbackTitleMap).find((k) => imgSrc.includes(k));
+        const bannerText = i18nBanner || (matchedKey ? fallbackTitleMap[matchedKey] : "");
+        if (bannerText) {
           const ov = document.createElement("div");
-          ov.className = `royal-banner-i18n-overlay${imgSrc.includes("scr_level_start") ? " is-native-ribbon" : ""}`;
-          ov.innerHTML = `<span class="royal-gold-text" style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${i18nBanner}</span>`;
+          const isFallbackOnly = !i18nBanner;
+          ov.className = `royal-banner-i18n-overlay${imgSrc.includes("scr_level_start") ? " is-native-ribbon" : ""}${isFallbackOnly ? " royal-fallback-banner" : ""}`;
+          ov.innerHTML = `<span class="royal-gold-text" style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${bannerText}</span>`;
           frame.appendChild(ov);
         }
         if (closeBox) {
           const xBtn = document.createElement("button");
           xBtn.type = "button";
-          xBtn.className = "popup-hitbox";
+          xBtn.className = "popup-hitbox royal-close-btn";
           xBtn.setAttribute("aria-label", "Close");
-          xBtn.style.cssText = `left:${closeBox.left};top:${closeBox.top};width:${closeBox.width};height:${closeBox.height};border-radius:50%;z-index:16;`;
+          xBtn.textContent = "✕";
+          xBtn.style.cssText = `left:${closeBox.left};top:${closeBox.top};width:${closeBox.width};height:${closeBox.height};`;
           xBtn.onclick = () => {
             Sound.click();
             onClose();
@@ -8558,11 +8878,11 @@
         return wrap;
       }
 
-      /* ---------------- CLAIM REWARD POPUP (scr_reward.png) ---------------- */
+      /* ---------------- CLAIM REWARD POPUP (scr_reward.webp) ---------------- */
       function openClaimRewardModal({ title = "Reward!", icon = "./assets/map/ui/icon_coin.png", amountText = "+100", subtitle = "", onCollect = null, closable = true } = {}) {
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_reward.png",
+            "./assets/royal_pack/02_screens_transparent/scr_reward.webp",
             687,
             1177,
             closable ? { left: "87%", top: "14.8%", width: "12%", height: "7.8%" } : null,
@@ -8591,9 +8911,7 @@
           collectBtn.className = "popup-hitbox";
           collectBtn.setAttribute("aria-label", uiT("collect"));
           collectBtn.style.cssText = "left:23%;top:81.5%;width:54%;height:10%;border-radius:999px;";
-          if (player.lang && player.lang !== "en") {
-            collectBtn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:15px;background:rgba(22,163,74,0.85);border-radius:999px;border:2px solid #fde047;">${uiT("collect")}</span>`;
-          }
+          collectBtn.innerHTML = `<span class="royal-action-pill-label${(player.lang && player.lang !== "en") ? "" : " is-on-missing-only"}" style="font-size:15px;">${uiT("collect")}</span>`;
           collectBtn.onclick = () => {
             Sound.coinsGemsCollect();
             launchFlyingHudRewards(50, 5);
@@ -8605,7 +8923,7 @@
         }, { imagePopup: true, closable, hall: "crystal" });
       }
 
-      /* ---------------- LUCKY SPIN POPUP (scr_lucky_spin_frame.png + sprite_lucky_wheel_8slice.png) ---------------- */
+      /* ---------------- LUCKY SPIN POPUP (scr_lucky_spin_frame.webp + sprite_lucky_wheel_8slice.webp) ---------------- */
       let wheelCurAngle = 0;
       function openLuckyWheelModal() {
         let spinning = false;
@@ -8618,7 +8936,7 @@
 
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_lucky_spin_frame.png",
+            "./assets/royal_pack/02_screens_transparent/scr_lucky_spin_frame.webp",
             687,
             1176,
             { left: "87%", top: "14.8%", width: "12%", height: "7.8%" },
@@ -8626,16 +8944,29 @@
             (player.lang && player.lang !== "en") ? uiT("spin") : ""
           );
 
+          // CSS 8-slice conic fallback wheel & pointer behind sprite_lucky_wheel_8slice.webp
+          const fallbackWheel = document.createElement("div");
+          fallbackWheel.id = "luckyWheelCssFallback";
+          fallbackWheel.className = "royal-wheel-css-fallback";
+          fallbackWheel.style.transform = `translate(-50%,-50%) rotate(${wheelCurAngle}deg)`;
+          frame.appendChild(fallbackWheel);
+
+          const wheelPtr = document.createElement("div");
+          wheelPtr.className = "royal-wheel-pointer-fb";
+          frame.appendChild(wheelPtr);
+
           // Spinning wheel disk sits BEHIND the hollow circular frame cutout (z-index: 1 < 3)
           const disk = document.createElement("img");
           disk.id = "luckyWheelDisk";
-          disk.src = "./assets/royal_pack/03_sheets_and_sprites_from_user/sprite_lucky_wheel_8slice.png";
+          disk.src = "./assets/royal_pack/03_sheets_and_sprites_from_user/sprite_lucky_wheel_8slice.webp";
           disk.alt = rtl ? "عجلة الحظ" : "Lucky Spin Wheel";
           disk.style.cssText = `position:absolute;left:49.64%;top:53.57%;width:63.5%;aspect-ratio:1/1;object-fit:contain;transform:translate(-50%,-50%) rotate(${wheelCurAngle}deg);transition:transform 3.4s cubic-bezier(0.12, 0.85, 0.15, 1);z-index:1;pointer-events:none;will-change:transform;`;
+          disk.onload = () => { fallbackWheel.style.opacity = "0"; };
+          disk.onerror = () => { fallbackWheel.style.opacity = "1"; fallbackWheel.style.zIndex = "2"; };
           frame.appendChild(disk);
 
           const statusTag = document.createElement("div");
-          statusTag.style.cssText = "position:absolute;left:18%;top:76.8%;width:64%;text-align:center;font-size:10.5px;font-weight:900;color:#fef08a;z-index:8;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,0.85);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+          statusTag.style.cssText = "position:absolute;left:16%;top:76.2%;width:68%;text-align:center;font-size:11px;font-weight:900;color:#fff7d6;background:rgba(46,16,101,0.88);border:1.5px solid rgba(250,204,21,0.7);border-radius:999px;z-index:8;pointer-events:none;padding:2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
           statusTag.textContent = !freeUsed
             ? uiT("freeSpinReady")
             : !adUsed
@@ -8650,6 +8981,7 @@
             const targetDeg = ui ? ui.computeWheelTargetDeg(wheelCurAngle, idx, 5) : wheelCurAngle + 1800 + idx * 45;
             wheelCurAngle = targetDeg;
             disk.style.transform = `translate(-50%,-50%) rotate(${targetDeg}deg)`;
+            fallbackWheel.style.transform = `translate(-50%,-50%) rotate(${targetDeg}deg)`;
 
             let ticks = 0;
             const tickInt = setInterval(() => {
@@ -8683,6 +9015,7 @@
           spinBtn.className = "popup-hitbox";
           spinBtn.setAttribute("aria-label", uiT("spin"));
           spinBtn.style.cssText = "left:23%;top:81.8%;width:54%;height:9.8%;border-radius:999px;";
+          spinBtn.innerHTML = `<span class="royal-action-pill-label">${uiT("spin").toUpperCase()}</span>`;
           spinBtn.onclick = () => {
             if (spinning) return;
             Sound.click();
@@ -8702,7 +9035,7 @@
         }, { imagePopup: true, hall: "wheel" });
       }
 
-      /* ---------------- WEEKLY & DAILY LEADERBOARD (scr_leaderboard.png) ---------------- */
+      /* ---------------- WEEKLY & DAILY LEADERBOARD (scr_leaderboard.webp) ---------------- */
       function buildWeeklyLeaderboard(tab = "weekly") {
         const weekKey = getCurrentWeekKey();
         if (player.weeklyLeagueWeek !== weekKey) {
@@ -8744,7 +9077,7 @@
       function openWeeklyLeagueModal(tab = "weekly") {
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_leaderboard.png",
+            "./assets/royal_pack/02_screens_transparent/scr_leaderboard.webp",
             658,
             1148,
             { left: "88%", top: "15.5%", width: "11.5%", height: "7.5%" },
@@ -8766,9 +9099,7 @@
             btn.setAttribute("aria-label", tb.label);
             btn.setAttribute("aria-selected", String(isActive));
             btn.style.cssText = `left:${tb.left};top:23.5%;width:35.5%;height:6.5%;`;
-            if (player.lang && player.lang !== "en") {
-              btn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:12px;background:${isActive ? "rgba(56,189,248,0.85)" : "rgba(46,16,101,0.88)"};border-radius:9px;">${tb.label}</span>`;
-            }
+            btn.innerHTML = `<span class="${(player.lang && player.lang !== "en") ? "" : "royal-fallback-hdr "}royal-gold-text" style="align-items:center;justify-content:center;width:100%;height:100%;font-size:12px;background:${isActive ? "linear-gradient(180deg,#38bdf8,#0284c7)" : "rgba(46,16,101,0.92)"};border:1.5px solid ${isActive ? "#fde047" : "rgba(250,204,21,0.5)"};border-radius:9px;display:${(player.lang && player.lang !== "en") ? "flex" : ""};">${tb.label}</span>`;
             btn.onclick = () => { Sound.click(); openWeeklyLeagueModal(tb.id); };
             frame.appendChild(btn);
           });
@@ -8801,11 +9132,11 @@
             const rankNum = offset + 4;
             const av = AVATAR_LIST.find((a) => a.id === row.avatarId) || AVATAR_LIST[0];
             const rEl = document.createElement("div");
-            rEl.className = "royal-row-card";
+            rEl.className = `royal-row-card${row.isMe ? " is-gold-card" : ""}`;
             rEl.style.minHeight = "48px";
             rEl.style.padding = "6px 16px";
             rEl.innerHTML = `
-              <img class="row-frame-bg" src="./assets/royal_pack/sliced/${row.isMe ? "card_row_gold.png" : "card_row_purple.png"}" alt="" />
+              <img class="row-frame-bg" src="./assets/royal_pack/sliced/${row.isMe ? "card_row_gold.webp" : "card_row_purple.webp"}" alt="" />
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
                 <div style="display:flex;align-items:center;gap:7px;min-width:0;">
                   <span style="font-family:'Lilita One','Fredoka',sans-serif;font-size:11.5px;min-width:22px;color:${row.isMe ? "#4c1d00" : "#4c1d95"};font-variant-numeric:tabular-nums;">#${rankNum}</span>
@@ -8832,7 +9163,7 @@
           card.style.alignItems = "center";
           card.style.textAlign = "center";
           card.innerHTML = `
-            <img src="${getFinalUrl("events/gem_vault_crown.png")}" style="width:82px;height:82px;object-fit:contain;" alt="" />
+            <img src="${getFinalUrl("events/gem_vault_crown.webp")}" style="width:82px;height:82px;object-fit:contain;" alt="" />
             <div class="ar-game-text" style="font-size:1.2rem;">${stored} / ${maxCap} Gems</div>
             <div style="font-size:0.78rem;font-weight:700;color:#e0f2fe;">Every victory stores +5 bonus Gems up to 500!</div>
             <div class="royal-progress-track"><div class="royal-progress-fill" style="width:${pct}%;"></div></div>
@@ -8874,7 +9205,7 @@
           hero.style.alignItems = "center";
           hero.style.textAlign = "center";
           hero.innerHTML = `
-            <img src="${getFinalUrl("events/color_rush_chest.png")}" style="width:74px;height:74px;object-fit:contain;" alt="" />
+            <img src="${getFinalUrl("events/color_rush_chest.webp")}" style="width:74px;height:74px;object-fit:contain;" alt="" />
             <div class="ar-game-text" style="font-size:1rem;">Rush Progress: ${score} / ${maxT}</div>
             <div style="font-size:0.76rem;font-weight:700;color:#e0f2fe;">Match candies and fire rockets to unlock treasure chests!</div>
             <div class="royal-progress-track"><div class="royal-progress-fill" style="width:${Math.min(100, Math.round((score / maxT) * 100))}%;"></div></div>
@@ -8981,7 +9312,7 @@
                   <div style="font-size:0.74rem;font-weight:700;color:#bae6fd;font-variant-numeric:tabular-nums;">${((player.teamMembers || []).length + 1)} / 30 • Helps: ${player.teamHelpedCount || 0}</div>
                 </div>
               </div>
-              <img src="${getFinalUrl("events/icon_unlimited_heart.png")}" style="width:34px;height:34px;object-fit:contain;" alt="" />
+              <img src="${getFinalUrl("events/icon_unlimited_heart.webp")}" style="width:34px;height:34px;object-fit:contain;" alt="" />
             </div>
           `;
           head.appendChild(makeArabicBtn("green", rtl ? "طلب قلوب من الفريق" : "Request Hearts from Team", () => {
@@ -9009,7 +9340,7 @@
             row.className = "royal-row-card";
             row.style.minHeight = "48px";
             row.style.padding = "6px 16px";
-            row.innerHTML = `<img class="row-frame-bg" src="./assets/royal_pack/sliced/card_row_purple.png" alt="" />`;
+            row.innerHTML = `<img class="row-frame-bg" src="./assets/royal_pack/sliced/card_row_purple.webp" alt="" />`;
             const inner = document.createElement("div");
             inner.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;";
             inner.innerHTML = `
@@ -9046,14 +9377,14 @@
         });
       }
 
-      /* ---------------- PROFILE & SETTINGS POPUP (scr_profile_settings.png) ---------------- */
+      /* ---------------- PROFILE & SETTINGS POPUP (scr_profile_settings.webp) ---------------- */
       let profileAvOffset = 0;
       let profileFrOffset = 0;
       function openProfileModal() {
         const rtl = isRtlLanguageActive();
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_profile_settings.png",
+            "./assets/royal_pack/02_screens_transparent/scr_profile_settings.webp",
             687,
             1176,
             { left: "87%", top: "14.8%", width: "12%", height: "7.8%" },
@@ -9266,7 +9597,7 @@
         }, { imagePopup: true, hall: "crystal" });
       }
 
-      /* ---------------- DAILY GIFT POPUP (scr_reward.png + calendar streak) ---------------- */
+      /* ---------------- DAILY GIFT POPUP (scr_reward.webp + calendar streak) ---------------- */
       function openDailyRewardModal() {
         const rtl = isRtlLanguageActive();
         const today = new Date().toISOString().slice(0, 10);
@@ -9284,7 +9615,7 @@
 
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_reward.png",
+            "./assets/royal_pack/02_screens_transparent/scr_reward.webp",
             687,
             1177,
             { left: "87%", top: "14.8%", width: "12%", height: "7.8%" },
@@ -9357,14 +9688,14 @@
         }, { imagePopup: true, hall: "crystal" });
       }
 
-      /* ---------------- MISSIONS POPUP (scr_missions.png) ---------------- */
+      /* ---------------- MISSIONS POPUP (scr_missions.webp) ---------------- */
       function openQuestsModal(tab = "daily") {
         const ui = window.CMRRoyalUI;
         const missions = ui ? ui.buildMissionsList(player, tab) : [];
         const rtl = isRtlLanguageActive();
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_missions.png",
+            "./assets/royal_pack/02_screens_transparent/scr_missions.webp",
             687,
             1176,
             { left: "87%", top: "14.8%", width: "12%", height: "7.8%" },
@@ -9384,9 +9715,7 @@
             tBtn.setAttribute("aria-label", tb.label);
             tBtn.setAttribute("aria-selected", String(isActive));
             tBtn.style.cssText = `left:${tb.left};top:23.5%;width:34.5%;height:6.6%;`;
-            if (player.lang && player.lang !== "en") {
-              tBtn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:12px;background:${isActive ? "rgba(56,189,248,0.88)" : "rgba(46,16,101,0.9)"};border-radius:9px;">${tb.label}</span>`;
-            }
+            tBtn.innerHTML = `<span class="${(player.lang && player.lang !== "en") ? "" : "royal-fallback-hdr "}royal-gold-text" style="align-items:center;justify-content:center;width:100%;height:100%;font-size:12px;background:${isActive ? "linear-gradient(180deg,#38bdf8,#0284c7)" : "rgba(46,16,101,0.92)"};border:1.5px solid ${isActive ? "#fde047" : "rgba(250,204,21,0.5)"};border-radius:9px;display:${(player.lang && player.lang !== "en") ? "flex" : ""};">${tb.label}</span>`;
             tBtn.onclick = () => { Sound.click(); openQuestsModal(tb.id); };
             frame.appendChild(tBtn);
           });
@@ -9410,8 +9739,8 @@
             const isGoldCard = done && !claimed;
 
             const card = document.createElement("div");
-            card.className = "royal-row-card";
-            card.innerHTML = `<img class="row-frame-bg" src="./assets/royal_pack/sliced/${isGoldCard ? "card_row_gold.png" : "card_row_purple.png"}" alt="" />`;
+            card.className = `royal-row-card${isGoldCard ? " is-gold-card" : ""}`;
+            card.innerHTML = `<img class="row-frame-bg" src="./assets/royal_pack/sliced/${isGoldCard ? "card_row_gold.webp" : "card_row_purple.webp"}" alt="" />`;
 
             const topRow = document.createElement("div");
             topRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;";
@@ -9461,14 +9790,14 @@
         }, { imagePopup: true, hall: "crystal" });
       }
 
-      /* ---------------- ACHIEVEMENTS POPUP (scr_achievements.png) ---------------- */
+      /* ---------------- ACHIEVEMENTS POPUP (scr_achievements.webp) ---------------- */
       function openAchievementsModal() {
         const ui = window.CMRRoyalUI;
         const items = ui ? ui.buildAchievementsList(player) : [];
         const rtl = isRtlLanguageActive();
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_achievements.png",
+            "./assets/royal_pack/02_screens_transparent/scr_achievements.webp",
             670,
             1160,
             { left: "86.2%", top: "7.8%", width: "12%", height: "7.8%" },
@@ -9494,8 +9823,8 @@
             const isGoldCard = done && !claimed;
 
             const row = document.createElement("div");
-            row.className = "royal-row-card";
-            row.innerHTML = `<img class="row-frame-bg" src="./assets/royal_pack/sliced/${isGoldCard ? "card_row_gold.png" : "card_row_purple.png"}" alt="" />`;
+            row.className = `royal-row-card${isGoldCard ? " is-gold-card" : ""}`;
+            row.innerHTML = `<img class="row-frame-bg" src="./assets/royal_pack/sliced/${isGoldCard ? "card_row_gold.webp" : "card_row_purple.webp"}" alt="" />`;
 
             const top = document.createElement("div");
             top.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;";
@@ -9543,14 +9872,14 @@
         }, { imagePopup: true, hall: "crystal" });
       }
 
-      /* ---------------- MAIL INBOX POPUP (scr_mail_inbox.png) ---------------- */
+      /* ---------------- MAIL INBOX POPUP (scr_mail_inbox.webp) ---------------- */
       function openInboxModal() {
         const ui = window.CMRRoyalUI;
         const mails = ui ? ui.getInboxList(player) : [];
         const rtl = isRtlLanguageActive();
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_mail_inbox.png",
+            "./assets/royal_pack/02_screens_transparent/scr_mail_inbox.webp",
             697,
             1065,
             { left: "87%", top: "14%", width: "12%", height: "8%" },
@@ -9564,10 +9893,10 @@
 
           mails.forEach((m) => {
             const card = document.createElement("div");
-            card.className = "royal-row-card";
+            card.className = `royal-row-card${m.claimed ? "" : " is-gold-card"}`;
             card.style.padding = "14px 18px";
             card.style.minHeight = "82px";
-            card.innerHTML = `<img class="row-frame-bg" src="./assets/royal_pack/sliced/${m.claimed ? "card_row_purple.png" : "card_row_gold.png"}" alt="" />`;
+            card.innerHTML = `<img class="row-frame-bg" src="./assets/royal_pack/sliced/${m.claimed ? "card_row_purple.webp" : "card_row_gold.webp"}" alt="" />`;
             const inner = document.createElement("div");
             inner.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;";
             inner.innerHTML = `
@@ -9613,9 +9942,7 @@
           claimAllBtn.className = "popup-hitbox";
           claimAllBtn.setAttribute("aria-label", uiT("claimAll"));
           claimAllBtn.style.cssText = "left:23.5%;top:84.8%;width:53%;height:8.5%;border-radius:999px;";
-          if (player.lang && player.lang !== "en") {
-            claimAllBtn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:14px;background:rgba(22,163,74,0.88);border-radius:999px;border:2px solid #fde047;">${uiT("claimAll")}</span>`;
-          }
+          claimAllBtn.innerHTML = `<span class="royal-action-pill-label${(player.lang && player.lang !== "en") ? "" : " is-on-missing-only"}" style="font-size:14px;">${uiT("claimAll")}</span>`;
           claimAllBtn.onclick = () => {
             const unclaimed = mails.filter((m) => !m.claimed);
             if (!unclaimed.length) {
@@ -9643,13 +9970,13 @@
         }, { imagePopup: true, hall: "crystal" });
       }
 
-      /* ---------------- LANGUAGE 10-OPTION POPUP (scr_language_10_buttons.png) ---------------- */
+      /* ---------------- LANGUAGE 10-OPTION POPUP (scr_language_10_buttons.webp) ---------------- */
       function openLanguageModal(onBack = null) {
         const ui = window.CMRRoyalUI;
         const langs = ui?.LANGUAGES_10 || [];
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_language_10_buttons.png",
+            "./assets/royal_pack/02_screens_transparent/scr_language_10_buttons.webp",
             687,
             1168,
             { left: "87%", top: "14.8%", width: "12%", height: "7.8%" },
@@ -9686,11 +10013,11 @@
         }, { imagePopup: true, hall: "crystal" });
       }
 
-      /* ---------------- ACCOUNT LINKING POPUP (scr_account.png) ---------------- */
+      /* ---------------- ACCOUNT LINKING POPUP (scr_account.webp) ---------------- */
       function openAccountModal(onBack = null) {
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_account.png",
+            "./assets/royal_pack/02_screens_transparent/scr_account.webp",
             686,
             1176,
             { left: "87%", top: "14.8%", width: "12%", height: "7.8%" },
@@ -9849,7 +10176,7 @@
           title: "Match Secrets & Power Combos",
           text: "Match 4 for a Striped Rocket, L/T for a Wrapped Bomb, 5 in a line for a Color Ball, or 2x2 for a Magic Fish. Combine specials for huge blasts!",
           megaIcon: "gem_cluster_3.png",
-          fallbackIcon: "./assets/royal_pack/sliced/victory_star_gold.png",
+          fallbackIcon: "./assets/royal_pack/sliced/victory_star_gold.webp",
         },
       ];
 
@@ -9887,11 +10214,11 @@
             }));
           }
           body.appendChild(navRow);
-        }, true, { kingPose: "king/king_guide.png" });
+        }, true, { kingPose: "king/king_guide.webp" });
       }
 
       /* =======================================================================
-       * 5. ROYAL SETTINGS & BOARD PAUSE (scr_settings_pause.png + Language button in Lobby)
+       * 5. ROYAL SETTINGS & BOARD PAUSE (scr_settings_pause.webp + Language button in Lobby)
        * ======================================================================= */
       function openSettingsModal(inGame) {
         if (inGame && game.state === "playing") {
@@ -9899,7 +10226,7 @@
         }
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_settings_pause.png",
+            "./assets/royal_pack/02_screens_transparent/scr_settings_pause.webp",
             686,
             1176,
             { left: "87%", top: "14.8%", width: "12%", height: "7.8%" },
@@ -9958,9 +10285,7 @@
             resumeBtn.className = "popup-hitbox";
             resumeBtn.setAttribute("aria-label", uiT("resume"));
             resumeBtn.style.cssText = "left:22%;top:62.5%;width:56%;height:8.8%;border-radius:16px;";
-            if (player.lang && player.lang !== "en") {
-              resumeBtn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:15px;background:rgba(22,163,74,0.92);border-radius:16px;border:2px solid #facc15;">${uiT("resume")}</span>`;
-            }
+            resumeBtn.innerHTML = `<span class="royal-action-pill-label${(player.lang && player.lang !== "en") ? "" : " is-on-missing-only"}" style="font-size:15px;border-radius:16px;">${uiT("resume")}</span>`;
             resumeBtn.onclick = () => { Sound.click(); closeModal(); };
             frame.appendChild(resumeBtn);
 
@@ -9969,9 +10294,7 @@
             retryBtn.className = "popup-hitbox";
             retryBtn.setAttribute("aria-label", uiT("retry"));
             retryBtn.style.cssText = "left:22%;top:72.8%;width:56%;height:8.8%;border-radius:16px;";
-            if (player.lang && player.lang !== "en") {
-              retryBtn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:15px;background:rgba(14,165,233,0.92);border-radius:16px;border:2px solid #facc15;">${uiT("retry")}</span>`;
-            }
+            retryBtn.innerHTML = `<span class="royal-action-pill-label${(player.lang && player.lang !== "en") ? "" : " is-on-missing-only"}" style="font-size:15px;border-radius:16px;background:linear-gradient(180deg,#38bdf8,#0284c7);text-shadow:0 2px 0 #0c4a6e;">${uiT("retry")}</span>`;
             retryBtn.onclick = () => { Sound.click(); openHeartPenaltyConfirm("retry"); };
             frame.appendChild(retryBtn);
 
@@ -9980,9 +10303,7 @@
             exitBtn.className = "popup-hitbox";
             exitBtn.setAttribute("aria-label", uiT("exit"));
             exitBtn.style.cssText = "left:22%;top:83%;width:56%;height:8.8%;border-radius:16px;";
-            if (player.lang && player.lang !== "en") {
-              exitBtn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:15px;background:rgba(220,38,38,0.92);border-radius:16px;border:2px solid #facc15;">${uiT("exit")}</span>`;
-            }
+            exitBtn.innerHTML = `<span class="royal-action-pill-label${(player.lang && player.lang !== "en") ? "" : " is-on-missing-only"}" style="font-size:15px;border-radius:16px;background:linear-gradient(180deg,#fb7185,#dc2626);text-shadow:0 2px 0 #7f1d1d;">${uiT("exit")}</span>`;
             exitBtn.onclick = () => { Sound.click(); openHeartPenaltyConfirm("exit"); };
             frame.appendChild(exitBtn);
           } else {
@@ -9993,7 +10314,8 @@
             const mkRowBtn = (text, bgImg, textColor, onClick) => {
               const b = document.createElement("button");
               b.type = "button";
-              b.style.cssText = "position:relative;width:100%;height:42px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 16px;";
+              const isGold = bgImg.includes("gold");
+              b.style.cssText = `position:relative;width:100%;height:42px;border:2px solid ${isGold ? "#f59e0b" : "#c084fc"};border-radius:12px;background:${isGold ? "linear-gradient(180deg,#fefce8,#fde68a)" : "linear-gradient(180deg,#faf5ff,#ede9fe)"};cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 16px;overflow:hidden;`;
               b.innerHTML = `<img src="${bgImg}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;" alt="" /><span style="position:relative;z-index:2;font-family:'Lilita One','Fredoka','Cairo',sans-serif;font-weight:900;font-size:13.5px;color:${textColor};text-shadow:0 1px 0 rgba(255,255,255,0.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${text}</span>`;
               b.onclick = () => { Sound.click(); onClick(); };
               return b;
@@ -10003,16 +10325,16 @@
             lobbyActions.appendChild(
               mkRowBtn(
                 `${uiT("language")} (${curLangObj ? curLangObj.native : "ENGLISH"})`,
-                "./assets/royal_pack/sliced/card_row_gold.png",
+                "./assets/royal_pack/sliced/card_row_gold.webp",
                 "#3f1800",
                 () => openLanguageModal(() => openSettingsModal(false))
               )
             );
             lobbyActions.appendChild(
-              mkRowBtn(uiT("profile"), "./assets/royal_pack/sliced/card_row_purple.png", "#2e1065", () => openProfileModal())
+              mkRowBtn(uiT("profile"), "./assets/royal_pack/sliced/card_row_purple.webp", "#2e1065", () => openProfileModal())
             );
             lobbyActions.appendChild(
-              mkRowBtn(uiT("account"), "./assets/royal_pack/sliced/card_row_purple.png", "#2e1065", () => openAccountModal(() => openSettingsModal(false)))
+              mkRowBtn(uiT("account"), "./assets/royal_pack/sliced/card_row_purple.webp", "#2e1065", () => openAccountModal(() => openSettingsModal(false)))
             );
             frame.appendChild(lobbyActions);
           }
@@ -10804,7 +11126,7 @@
 
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_level_start.png",
+            "./assets/royal_pack/02_screens_transparent/scr_level_start.webp",
             685,
             1176,
             { left: "87%", top: "14.8%", width: "12%", height: "7.8%" },
@@ -10852,9 +11174,9 @@
           const bstBox = document.createElement("div");
           bstBox.style.cssText = "position:absolute;left:13%;top:61.6%;width:74%;height:15.6%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:4px 10px;z-index:9;";
           const preDefs = [
-            { id: "rocket", label: "Rocket", img: "./assets/royal_pack/sliced/bst_rocket.png" },
-            { id: "wrapped", label: "Bomb", img: "./assets/aistudio/03_booster_candy_bomb_8bfca840.png" },
-            { id: "wand", label: "Wand", img: "./assets/royal_pack/sliced/bst_wand.png" },
+            { id: "rocket", label: "Rocket", img: "./assets/royal_pack/sliced/bst_rocket.png", emoji: "🚀" },
+            { id: "wrapped", label: "Bomb", img: "./assets/aistudio/03_booster_candy_bomb_8bfca840.webp", emoji: "💣" },
+            { id: "wand", label: "Wand", img: "./assets/royal_pack/sliced/bst_wand.png", emoji: "🪄" },
           ];
           preDefs.forEach((bd) => {
             const count = player.boosters[bd.id] || 0;
@@ -10862,9 +11184,10 @@
             btn.type = "button";
             btn.dataset.preBooster = bd.id;
             btn.setAttribute("aria-label", `${bd.label} (${count})`);
-            btn.style.cssText = "position:relative;width:100%;height:100%;border-radius:14px;border:1.5px solid rgba(250,204,21,0.35);background:rgba(46,16,101,0.55);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.15s,border-color 0.15s,box-shadow 0.15s;";
+            btn.style.cssText = "position:relative;width:100%;height:100%;border-radius:14px;border:2px solid rgba(250,204,21,0.75);background:linear-gradient(180deg,rgba(88,28,135,0.88),rgba(46,16,101,0.92));display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.15s,border-color 0.15s,box-shadow 0.15s;";
             btn.innerHTML = `
-              <img class="pre-bst-art" src="${bd.img}" style="width:66%;height:66%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(15,23,42,0.55));transition:filter 0.15s;" alt="${bd.label}" />
+              <img class="pre-bst-art" src="${bd.img}" data-fallback-emoji="${bd.emoji}" style="width:66%;height:66%;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(15,23,42,0.55));transition:filter 0.15s;" alt="${bd.label}" />
+              <span class="cmr-img-emoji-fb" aria-hidden="true">${bd.emoji}</span>
               <span style="position:absolute;right:6%;bottom:4%;min-width:20px;height:18px;padding:0 4px;border-radius:999px;background:rgba(20,7,46,0.92);border:1.5px solid #facc15;display:flex;align-items:center;justify-content:center;pointer-events:none;"><span class="royal-gold-text" style="font-size:11px;line-height:1;">${count}</span></span>
             `;
             btn.onclick = () => {
@@ -10877,7 +11200,7 @@
               if (selectedBoosters.has(bd.id)) {
                 selectedBoosters.delete(bd.id);
                 if (art) art.style.filter = "drop-shadow(0 2px 4px rgba(15,23,42,0.55))";
-                btn.style.borderColor = "rgba(250,204,21,0.35)";
+                btn.style.borderColor = "rgba(250,204,21,0.75)";
                 btn.style.boxShadow = "none";
                 btn.style.transform = "scale(1)";
               } else {
@@ -10892,15 +11215,13 @@
           });
           frame.appendChild(bstBox);
 
-          // PLAY Hitbox
+          // PLAY Hitbox — always clearly visible emerald-gold button
           const playBtn = document.createElement("button");
           playBtn.type = "button";
           playBtn.className = "popup-hitbox prelevel-play-btn";
           playBtn.setAttribute("aria-label", uiT("play"));
           playBtn.style.cssText = "left:24%;top:82%;width:52%;height:9.8%;border-radius:999px;";
-          if (player.lang && player.lang !== "en") {
-            playBtn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:18px;background:rgba(22,163,74,0.92);border-radius:999px;border:2px solid #fde047;">${uiT("play")}</span>`;
-          }
+          playBtn.innerHTML = `<span class="royal-action-pill-label" style="font-size:19px;">${uiT("play").toUpperCase()}</span>`;
           playBtn.onclick = () => {
             Sound.click();
             syncHearts();
@@ -12946,7 +13267,7 @@
 
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_royal_victory.png",
+            "./assets/royal_pack/02_screens_transparent/scr_royal_victory.webp",
             691,
             1177,
             null,
@@ -12954,7 +13275,7 @@
             (player.lang && player.lang !== "en") ? uiT("royalVictory") : ""
           );
 
-          // 3 Tilted Star Sockets matching scr_royal_victory.png: ONLY earned stars drop in staggered 300ms
+          // 3 Tilted Star Sockets matching scr_royal_victory.webp: ONLY earned stars drop in staggered 300ms
           const starSockets = [
             { left: "13.0%", top: "41.0%", width: "23.0%", height: "14.5%", tilt: "-15deg" },
             { left: "35.8%", top: "36.2%", width: "26.5%", height: "15.0%", tilt: "0deg" },
@@ -12967,11 +13288,11 @@
             wrap.style.cssText = `position:absolute;left:${box.left};top:${box.top};width:${box.width};height:${box.height};--star-tilt:${box.tilt};display:flex;align-items:center;justify-content:center;z-index:8;pointer-events:none;`;
             const burst = document.createElement("img");
             burst.className = "victory-star-burst";
-            burst.src = "./assets/star_burst_ring.png";
+            burst.src = "./assets/star_burst_ring.webp";
             burst.alt = "";
             const star = document.createElement("img");
             star.className = "victory-star-gold";
-            star.src = "./assets/royal_pack/sliced/victory_star_gold.png";
+            star.src = "./assets/royal_pack/sliced/victory_star_gold.webp";
             star.alt = `Star ${idx + 1}`;
             wrap.appendChild(burst);
             wrap.appendChild(star);
@@ -12990,7 +13311,7 @@
             }, 160 + s * 300);
           }
 
-          // Dark-violet recessed Reward & Score Box inside scr_royal_victory.png
+          // Dark-violet recessed Reward & Score Box inside scr_royal_victory.webp
           const rewardWell = document.createElement("div");
           rewardWell.style.cssText = "position:absolute;left:13.0%;top:61.8%;width:75.0%;height:14.8%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px 10px;z-index:8;";
 
@@ -13217,7 +13538,7 @@
 
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_out_of_moves.png",
+            "./assets/royal_pack/02_screens_transparent/scr_out_of_moves.webp",
             687,
             1192,
             { left: "87%", top: "15.6%", width: "12%", height: "7.8%" },
@@ -13681,7 +14002,7 @@
               ctx.fill();
             }
           }
-          const beamSprite = getImg("./assets/vfx_rocket_beam.png");
+          const beamSprite = getImg("./assets/vfx_rocket_beam.webp");
           if (isImgUsable(beamSprite)) {
             ctx.globalAlpha = Math.min(0.88, b.life);
             if (b.dir === "h") {
@@ -13714,7 +14035,7 @@
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
 
-          const swSprite = getImg("./assets/vfx_bomb_shockwave.png");
+          const swSprite = getImg("./assets/vfx_bomb_shockwave.webp");
           if (isImgUsable(swSprite)) {
             ctx.save();
             ctx.translate(sw.x, sw.y);
@@ -13913,7 +14234,7 @@
           ctx.arc(ln.ex, ln.ey, orbR, 0, Math.PI * 2);
           ctx.fill();
 
-          const lSprite = getImg("./assets/vfx_color_ball_lightning.png");
+          const lSprite = getImg("./assets/vfx_color_ball_lightning.webp");
           if (isImgUsable(lSprite)) {
             const dx = ln.ex - ln.sx;
             const dy = ln.ey - ln.sy;
@@ -13928,14 +14249,14 @@
           ctx.restore();
         }
 
-        // 4e. Hammer Smash Sprite VFX (./assets/vfx_hammer_smash.png)
+        // 4e. Hammer Smash Sprite VFX (./assets/vfx_hammer_smash.webp)
         if (game.hammerFx) {
           const hf = game.hammerFx;
           hf.life -= dt * 2.8;
           if (hf.life <= 0) {
             game.hammerFx = null;
           } else {
-            const hImg = getImg("./assets/vfx_hammer_smash.png");
+            const hImg = getImg("./assets/vfx_hammer_smash.webp");
             const sz = cs * (2.2 - hf.life * 0.4);
             ctx.save();
             ctx.globalAlpha = Math.min(1, hf.life * 1.25);

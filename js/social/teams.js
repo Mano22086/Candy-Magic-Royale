@@ -25,11 +25,11 @@
   });
 
   const ASSETS = busPkg?.EVENT_ASSETS || {
-    teamsFrame: "./public/assets/aistudio/event_ui_teams_814f0cee.png",
-    teamScarabShield: "./public/assets/aistudio/icon_team_scarab_shield_9cc0cf8b.png",
-    royalHeart3d: "./public/assets/aistudio/icon_royal_heart_3d_583b6300.png",
-    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.png",
-    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.png",
+    teamsFrame: "./public/assets/aistudio/event_ui_teams_814f0cee.webp",
+    teamScarabShield: "./public/assets/aistudio/icon_team_scarab_shield_9cc0cf8b.webp",
+    royalHeart3d: "./public/assets/aistudio/icon_royal_heart_3d_583b6300.webp",
+    coinIcon: "./public/assets/aistudio/06_shop_gold_coin_50095eb1.webp",
+    chestOpenIcon: "./public/assets/aistudio/07_shop_treasure_chest_b7263fcf.webp",
   };
 
   const DEFAULT_MEMBERS = Object.freeze([
