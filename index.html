@@ -84,15 +84,26 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
-      min-height: 100dvh;
+      height: 100dvh;
       overflow: hidden;
-      background: #070b22;
+      background: radial-gradient(ellipse at 50% 25%, #2e1065 0%, #12082e 58%, #070b22 100%);
       font-family: "Fredoka", "Lilita One", sans-serif;
       font-variant-numeric: tabular-nums;
       color: #FFFDF2;
       overscroll-behavior: none;
       touch-action: manipulation;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(28, 12, 62, 0.18) 0%, rgba(7, 11, 34, 0.68) 100%),
+        url("./assets/map/royal_side_backdrop.webp") center / cover no-repeat;
+      transform: translateZ(0);
     }
 
     html[dir="rtl"], html[dir="rtl"] body {
@@ -132,25 +143,29 @@
       pointer-events: none !important;
     }
 
-    /* 100% Full-Screen Mobile Viewport (Zero Top/Bottom Purple Cropping) */
+    /* Responsive Portrait Viewport (100% x 100dvh on phones, centered max-width 480px on desktop/tablet) */
     #appRoot {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      max-width: none;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
       height: 100dvh;
-      margin: 0;
+      margin: 0 auto;
       overflow: hidden;
       background: #070b22;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+      box-shadow: 0 0 64px rgba(0, 0, 0, 0.8), 0 0 1px rgba(250, 204, 21, 0.28);
+      transform: translateZ(0);
     }
 
     .screen {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      max-width: none;
+      width: 100%;
+      max-width: 480px;
       height: 100dvh;
-      margin: 0;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -168,7 +183,7 @@
     .video-screen-shell {
       position: fixed;
       inset: 0;
-      width: 100vw;
+      width: 100%;
       height: 100dvh;
       align-items: center;
       justify-content: center;
@@ -183,7 +198,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 430px;
+      max-width: 480px;
       height: 100dvh;
       margin: 0;
       overflow: hidden;
@@ -196,10 +211,10 @@
     #worldMapScreen {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      max-width: none;
+      width: 100%;
+      max-width: 480px;
       height: 100dvh;
-      margin: 0;
+      margin: 0 auto;
       overflow: hidden;
       background: radial-gradient(circle at 50% 18%, #164e63 0%, #0f172a 58%, #2e1065 100%);
       display: flex;
@@ -210,11 +225,12 @@
     #worldMapScreen .apache-map-frame {
       position: relative;
       width: 100%;
-      max-width: 430px;
+      max-width: 480px;
       height: 100dvh;
       margin: 0 auto;
       overflow: hidden;
       touch-action: none;
+      overscroll-behavior: none;
       background: #1e3a8a;
       box-shadow: 0 0 54px rgba(0, 0, 0, 0.72);
       isolation: isolate;
@@ -720,10 +736,11 @@
     .apache-map-frame {
       position: relative;
       width: 100%;
-      max-width: 430px;
+      max-width: 480px;
       height: 100dvh;
       margin: 0 auto;
       overflow: hidden;
+      overscroll-behavior: none;
       background: linear-gradient(180deg, #2d1b69 0%, #3b1c7a 82%, #1d083d 100%);
     }
 
@@ -951,9 +968,10 @@
     /* SLIM TOP BAR (Profile Medallion + 3 Currency Pills + Settings Gear) */
     .living-hud-top-v2 {
       position: absolute;
-      top: calc(6px + var(--safe-top));
-      left: 6px;
-      right: 6px;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: calc(6px + env(safe-area-inset-top, 0px)) 6px 0;
       z-index: 30;
       display: flex;
       align-items: center;
@@ -1510,8 +1528,8 @@
       align-items: flex-end;
       justify-items: center;
       gap: 2px;
-      height: calc(74px + var(--safe-bottom));
-      padding: 4px 6px calc(6px + var(--safe-bottom));
+      height: calc(74px + env(safe-area-inset-bottom, 0px));
+      padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
       background:
         radial-gradient(ellipse at 50% 0%, rgba(168, 85, 247, 0.28), transparent 65%),
         linear-gradient(180deg, #4b1d78 0%, #2d0e52 52%, #1a0635 100%);
@@ -1742,7 +1760,7 @@
       left: 0;
       right: 0;
       z-index: 25;
-      padding: calc(8px + var(--safe-top)) 8px 6px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2435,7 +2453,8 @@
      * ========================================================================= */
     #gameScreen {
       width: 100%;
-      max-width: 430px;
+      max-width: 480px;
+      height: 100dvh;
       margin: 0 auto;
       box-shadow: 0 0 54px rgba(0, 0, 0, 0.72);
       background-color: #241046;
@@ -2445,7 +2464,9 @@
       background-repeat: no-repeat;
       justify-content: space-between;
       align-items: center;
-      padding: calc(4px + var(--safe-top)) 4px calc(6px + var(--safe-bottom));
+      padding: calc(4px + env(safe-area-inset-top, 0px)) 4px calc(6px + env(safe-area-inset-bottom, 0px));
+      overscroll-behavior: none;
+      touch-action: manipulation;
       z-index: 20;
       transform: translateZ(0);
     }
@@ -2729,9 +2750,9 @@
     .board-stage-wrap {
       position: relative;
       width: 97%;
-      max-width: min(465px, calc((100dvh - 198px - var(--safe-top) - var(--safe-bottom)) * 0.8));
+      max-width: min(460px, calc((100dvh - 268px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 0.8));
       aspect-ratio: 8 / 10;
-      margin-top: 10px;
+      margin-top: 6px;
       padding: 2px;
       border-radius: 16px;
       background: rgba(15, 23, 42, 0.25);
@@ -2741,6 +2762,8 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 1;
+      overscroll-behavior: none;
+      touch-action: none;
     }
 
     .board-stage-wrap.is-shaking {
@@ -2796,6 +2819,7 @@
       height: 100%;
       display: block;
       touch-action: none;
+      overscroll-behavior: none;
       user-select: none;
       -webkit-user-select: none;
       cursor: pointer;
@@ -2892,8 +2916,7 @@
     /* NEW GAMEPLAY TOP HUD (1797023805262_37412e16.webp, 1255x348) */
     .game-hud-top-4k {
       position: relative;
-      width: 98%;
-      max-width: 472px;
+      width: min(98%, 425px);
       aspect-ratio: 1255 / 348;
       direction: ltr !important;
       flex-shrink: 0;
@@ -3086,8 +3109,7 @@
     /* NEW BOTTOM 4-BOOSTER DOCK (1797023681552_80b8c8e4.webp: Hammer, Rocket, Bomb, Rainbow Lollipop) */
     .game-booster-dock-4k {
       position: relative;
-      width: 97%;
-      max-width: 465px;
+      width: min(97%, 374px);
       aspect-ratio: 815 / 266;
       direction: ltr !important;
       flex-shrink: 0;
@@ -3849,7 +3871,7 @@
     .modal-shell.is-clean-outcome,
     .modal-shell.is-image-popup {
       padding: 4px;
-      max-width: min(96vw, 430px);
+      max-width: min(96%, 450px);
       max-height: 95dvh;
       background: transparent;
     }
@@ -3912,7 +3934,7 @@
 
     .royal-popup-frame {
       position: relative;
-      width: min(94vw, calc(89dvh * var(--pop-ar, 0.584)), 406px);
+      width: min(94%, calc(89dvh * var(--pop-ar, 0.584)), 436px);
       height: auto;
       aspect-ratio: var(--pop-ar, 0.584);
       margin: 0 auto;
@@ -4533,8 +4555,8 @@
       right: 0;
       bottom: 0;
       z-index: 25;
-      min-height: 64px;
-      padding: 4px 4px calc(6px + var(--safe-bottom));
+      min-height: calc(64px + env(safe-area-inset-bottom, 0px));
+      padding: 4px 4px calc(6px + env(safe-area-inset-bottom, 0px));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -4549,7 +4571,7 @@
       left: 0;
       right: 0;
       z-index: 25;
-      padding: calc(8px + var(--safe-top)) 8px 8px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -4891,7 +4913,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      max-width: 90vw;
+      max-width: min(90%, 420px);
       text-align: center;
       direction: ltr;
       unicode-bidi: plaintext;
@@ -8067,7 +8089,7 @@
           this.viewport = vp;
 
           const rect = vp.getBoundingClientRect();
-          const vw = Math.max(280, rect.width || vp.clientWidth || Math.min(430, window.innerWidth || 390));
+          const vw = Math.max(280, rect.width || vp.clientWidth || Math.min(480, window.innerWidth || 390));
           const vh = Math.max(320, rect.height || vp.clientHeight || window.innerHeight || 844);
           const zoom = Math.min(1.25, Math.max(1.18, Number(M4K.DEFAULT_MAP_ZOOM) || 1.20));
           const zoomedW = vw * zoom;
