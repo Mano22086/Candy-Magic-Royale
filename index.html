@@ -12941,6 +12941,9 @@
                   srcCell.piece = null;
                   cell.piece.tx = tx;
                   cell.piece.ty = ty;
+                  cell.piece.vy = 0;
+                  cell.piece.gravityPhysics = true;
+                  cell.piece.gravityLandSpring = false;
                   cell.piece.moving = true;
                   if (srcCell.overlay) {
                     cell.overlay = srcCell.overlay;
@@ -13025,6 +13028,9 @@
                 p.ty = oy + r * cs;
                 p.x = p.tx;
                 p.y = oy - spawnOffset * cs;
+                p.vy = 0;
+                p.gravityPhysics = true;
+                p.gravityLandSpring = false;
                 p.moving = true;
                 spawnOffset++;
                 cell.piece = p;
@@ -14211,7 +14217,39 @@
         const dy = ent.ty - ent.y;
         const dist = Math.hypot(dx, dy);
         let active = false;
-        if (dist > 0.65) {
+
+        // True kinematic fall for candies only. Obstacles and non-gravity movement
+        // keep the existing eased interpolation path below.
+        if (ent.gravityPhysics) {
+          const physics = window.CMRMasterCore?.PHYSICS || { GRAVITY: 3800, MAX_FALL_VEL: 1400 };
+          ent.vy = Math.min(physics.MAX_FALL_VEL, Math.max(0, Number(ent.vy) || 0) + physics.GRAVITY * dt);
+          const nextY = ent.y + ent.vy * dt;
+          if (nextY >= ent.ty) {
+            const impactVelocity = ent.vy;
+            ent.y = ent.ty;
+            ent.vy = 0;
+            ent.gravityPhysics = false;
+            ent.gravityLandSpring = true;
+            ent.moving = false;
+            const squash = window.CMRMasterCore?.computeLandingSquash?.(impactVelocity) || { sx: 1.12, sy: 0.89 };
+            ent.scaleX = squash.sx;
+            ent.scaleY = squash.sy;
+            if (playThump) Sound.slideLand();
+          } else {
+            ent.y = nextY;
+            ent.moving = true;
+          }
+          active = true;
+        } else if (ent.gravityLandSpring) {
+          ent.scaleX += (1 - ent.scaleX) * springEase;
+          ent.scaleY += (1 - ent.scaleY) * springEase;
+          if (Math.abs(1 - ent.scaleX) <= 0.008 && Math.abs(1 - ent.scaleY) <= 0.008) {
+            ent.scaleX = 1;
+            ent.scaleY = 1;
+            ent.gravityLandSpring = false;
+          }
+          active = true;
+        } else if (dist > 0.65) {
           ent.x += dx * moveEase;
           ent.y += dy * moveEase;
           ent.moving = true;
