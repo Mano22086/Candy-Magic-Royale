@@ -10955,13 +10955,18 @@
         game.resolveWatchdog = setTimeout(check, 2500);
       }
 
-      function computeStarThresholds(stageNum) {
-        const s = Math.max(1, Number(stageNum) || 1);
-        if (s === 1) return [1500, 4800, 9200];
-        const s1 = 1800 + Math.min(s, 250) * 18;
-        const s2 = Math.round(s1 * 2.55);
-        const s3 = Math.round(s1 * 4.75);
-        return [s1, s2, s3];
+      function computeStarThresholds(stageNum, cfg = null) {
+        const explicit = cfg?.starThresholds;
+        if (Array.isArray(explicit) && explicit.length === 3 &&
+            explicit.every(n => Number.isFinite(n) && n > 0) &&
+            explicit[0] <= explicit[1] && explicit[1] <= explicit[2]) return [...explicit];
+        const stage = Math.max(1, Number(stageNum) || 1);
+        // Until a level supplies an estimate, preserve its previous first-star
+        // target as the 40% reference rather than changing level difficulty blindly.
+        const oldFirst = stage === 1 ? 1500 : 1800 + Math.min(stage, 250) * 18;
+        const estimate = Number.isFinite(cfg?.expectedWinScore) && cfg.expectedWinScore > 0
+          ? cfg.expectedWinScore : oldFirst / 0.4;
+        return [0.4, 0.75, 1.1].map(ratio => Math.round(estimate * ratio));
       }
 
       function computeEarnedStars(score, thresholds, goalsComplete = true) {
@@ -11812,7 +11817,7 @@
         game.movesUsed = 0;
         game.lowMovesWarned = false;
         game.score = 0;
-        game.starThresholds = computeStarThresholds(stageNum);
+        game.starThresholds = computeStarThresholds(stageNum, cfg);
         game.activeColors = cfg.activeColors;
         game.armedBooster = null;
         game.selected = null;
