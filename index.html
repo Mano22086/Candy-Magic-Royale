@@ -12850,7 +12850,8 @@
         const runId = game.stageRunId;
         const turnToken = game.turnToken;
 
-        for (let guard = 0; guard < 12 && (wave.length > 0 || pendingFishes.length > 0 || pendingWrappedStage2.length > 0); guard++) {
+        for (let guard = 0; wave.length > 0 || pendingFishes.length > 0 || pendingWrappedStage2.length > 0; guard++) {
+          if (guard >= 1000) throw new Error('Detonation queue exceeded safety limit');
           if (game.stageRunId !== runId || game.turnToken !== turnToken) break;
           touchTurnActivity();
           if (wave.length === 0 && pendingFishes.length === 0 && pendingWrappedStage2.length > 0) {
