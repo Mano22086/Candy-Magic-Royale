@@ -12362,7 +12362,7 @@
           const ov = cell.overlay;
           const type = ov.type;
           ov.hp -= 1;
-          addScore(SCORE_RULES.obstacleHit);
+          if (ov.type !== "frost_macaron_safe") addScore(SCORE_RULES.obstacleHit);
           Sound.obstacleHit(type);
           triggerMicroBoardShake();
           ov.shakeT = 1;
@@ -12372,6 +12372,7 @@
           spawnParticles(r, c, ov.color || "#7dd3fc", 5, "shard");
           spawnParticles(r, c, "#FFF0C2", 3, "sparkle");
           if (ov.hp <= 0) {
+            if (ov.type === "frost_macaron_safe") addScore(20);
             spawnObstacleShatter(r, c, ov);
             cell.overlay = null;
             decrementGoal("clear_obstacle", type);
@@ -12383,7 +12384,7 @@
           const obs = cell.obstacle;
           if (!Number.isFinite(obs.hp)) return false;
           obs.hp -= 1;
-          addScore(SCORE_RULES.obstacleHit);
+          if (obs.type !== "frost_macaron_safe") addScore(SCORE_RULES.obstacleHit);
           Sound.obstacleHit(obs.type);
           triggerMicroBoardShake();
           obs.shakeT = 1;
@@ -12393,6 +12394,7 @@
           spawnParticles(r, c, obs.color || "#7dd3fc", 5, "shard");
           spawnParticles(r, c, "#FFF0C2", 3, "sparkle");
           if (obs.hp <= 0) {
+            if (obs.type === "frost_macaron_safe") addScore(20);
             const oType = obs.type;
             if (oType === "amber_honey_vault" || oType === "enchanted_rose") {
               game.royalSpreadBrokenThisTurn = true;
@@ -12431,7 +12433,7 @@
         if (cell.floorBlocker) {
           const fb = cell.floorBlocker;
           fb.hp -= 1;
-          addScore(SCORE_RULES.obstacleHit);
+          if (fb.type !== "frost_macaron_safe") addScore(SCORE_RULES.obstacleHit);
           Sound.obstacleHit(fb.type);
           triggerMicroBoardShake();
           fb.shakeT = 1;
@@ -12440,6 +12442,7 @@
           fb.scaleY = 0.87;
           spawnParticles(r, c, fb.color || "#38bdf8", 5, "shard");
           if (fb.hp <= 0) {
+            if (fb.type === "frost_macaron_safe") addScore(20);
             const fType = fb.type;
             spawnObstacleShatter(r, c, fb);
             cell.floorBlocker = null;
