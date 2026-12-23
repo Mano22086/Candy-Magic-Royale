@@ -1,0 +1,327 @@
+You are upgrading the core Match-3 engine, physics, audio, UX, and retention systems of "Candy Magic Royale" (8x10 grid, mobile-first 100dvh + env(safe-area-inset-*) Android web game, 100% English default UI with an existing Arabic/English switcher in Settings). Preserve all existing UI sprites, Crystal & Glass-Dome aesthetic, continuous top-down world map, 6 gem shapes, and 4 boosters.
+
+STRICT EXCLUSIONS:
+- Do NOT add Ramadan elements, Boss fights, or separate dark kingdoms/realms.
+- Do NOT draw CSS/yellow placeholder boxes, harsh thick white grid cell borders, or missing Unicode icons.
+- Do NOT render "x2" / "x3" text badges on obstacles — use pure visual damage states.
+- Do NOT rename the game to "Candy Magic Royale 2" — keep it "Candy Magic Royale".
+
+Implement the complete Candy Crush Saga + Candy Crush Soda + Royal Match caliber Match-3 engine with every system, physics equation, timing, and behind-the-scenes retention mechanic below:
+
+================================================================
+1. STATE MACHINE & RENDER LAYER STACK (Z-INDEX 0–5)
+================================================================
+- Strict state flow per region: IDLE -> SWAPPING -> MATCHING -> GRAVITY_SETTLE -> RECHECK_CASCADE -> SHUFFLE_CHECK -> SUGAR_CRUSH -> WIN / FAIL.
+- Layer 0: Recessed low-saturation board slots & subtle gold/glass frame borders (no harsh white cell lines).
+- Layer 1: Underlay floor targets (Jelly / golden tiles).
+- Layer 2: Normal gems, special candies, and solid gravity-blocking obstacles.
+- Layer 3: Transparent overlay blockers (obs_gold_chain, obs_glass_dome, obs_caramel_bubble).
+- Layer 4: Dedicated single Canvas 2D overlay for beams, shockwaves, lightning, dimming focus scrim, and pooled particles/shards.
+- Layer 5: Floating score numbers, Quadratic Bezier goal flyers, and spring-pop combo banners.
+
+================================================================
+2. PARALLEL INPUT & ANIMATION OVERLAP (ROYAL MATCH FEEL)
+================================================================
+- Never freeze the entire board just because a localized animation/pop is finishing in another region.
+- Track per-cell lock flags (`isBusy`) instead of a single global board lock: allow the player to swipe and match normal gems in settled columns/rows while explosions, particle bursts, or cascades finish elsewhere on the board.
+- Only briefly pause global input during: Board Auto-Shuffle, major full-board Color Bomb + Color Bomb wipe, or Sugar Crush endgame.
+
+================================================================
+3. GRAVITY, 45° DIAGONAL SLIDE & DISPENSERS
+================================================================
+- Vertical Drop first: falling gems use kinematic gravity:
+  y(t) = y0 + v0*t + 0.5*g*t^2  (with g = 3800 px/s^2, max fall velocity v_max = 1400 px/s).
+- Diagonal Slide (45°): when a solid blocker (Wafer Crate, Magic Safe, Frosting, Crystal Geode, Chocolate Box, Macaron Stack) blocks a column, gems above slide diagonally (45°) from adjacent columns to fill empty spaces beneath it.
+- Overlay Blockers (Gold Chain, Glass Dome) lock their gem in place (blocking gravity) while allowing direct color matches or booster hits to break them.
+- Dispensers: support top/side cell spawners that feed normal gems, bombs, or objectives into specific columns.
+
+================================================================
+4. BOARD LAYOUTS, SYMMETRY & SAWTOOTH DIFFICULTY CURVE
+================================================================
+- Use mirror-symmetric board patterns (left-right symmetry), shaped cutouts (diamond, hourglass, stepped corners), bottom/side wall-off zones (e.g., frosting walls hiding timed bombs), and corner traps.
+- Sawtooth pacing (never linear difficulty): alternate Easy -> Medium -> Hard -> Relief/Fun -> Medium -> Very Hard every 5–10 levels.
+- Target win-rate calibration (for automated/manual tuning):
+  - Relief/Fun levels: ~75–85% first-try win rate.
+  - Normal levels: ~45–65% first-try win rate.
+  - Hard levels: ~15–25% first-try win rate (tuned so losses tend to feel like "almost won" — 1 goal or 1 layer left).
+- Progression & color control (strictly NO Boss fights):
+  - Levels 1–15: 4 colors, 0–6 obstacles, 25–30 moves (1-layer Ice Cube & Frosting).
+  - Levels 16–30: 4–5 colors, 6–12 obstacles, 22–28 moves (Wafer Crate & Glass Dome + shaped cutouts).
+  - Levels 31–50: 5 colors, 10–18 obstacles, 20–26 moves (Gold Chains, Macaron Stack, Honey Pot, 2-layer damage).
+  - Levels 51–100+: 5–6 colors, 18–35+ obstacles, 18–27 moves (wall-off zones, Magic Safe, Crystal Geode, Mystery Egg, narrow passages).
+
+================================================================
+5. VISUAL HIERARCHY & IDLE MICRO-LIFE
+================================================================
+- Background and recessed board tiles must stay low-saturation and calm; gems and obstacles carry the highest contrast, rim-light, and saturation for instant 0.2s pattern recognition.
+- Distinct shapes + high color contrast (warm vs. cool neighbors) for effortless color-blind friendly readability.
+- Idle Specular Sheen: every 2–3 seconds during play, sweep a subtle diagonal glossy light glint across a random gem or crystal obstacle so the board always feels alive.
+
+================================================================
+6. OBSTACLE 3-STAGE BREAKING SHEETS & VISUAL PHYSICS
+================================================================
+- Use pure visual state progression via 3-frame horizontal sprite sheets (background-size: 300% 100%; background-position-x: 0% intact -> 50% cracked -> 100% shattering):
+  - obs_wafer_crate_sheet.png (3 HP, solid, heavy squash/stretch + golden biscuit crumbs + oozing caramel).
+  - obs_glass_dome_sheet.png (2 HP, transparent overlay, glint sweep + curved translucent glass shards).
+  - obs_frosting_jelly_sheet.png (2 HP, soft cream, damped spring wobble + pink/white frosting droplets).
+  - obs_magic_safe_sheet.png (3 HP, solid heavy vault, 55–65ms hitstop + recoil + golden sparks/coins burst).
+  - obs_caramel_bubble_sheet.png (2 HP, elastic bubble overlay, idle breathing 0.97–1.03 + 1.25 stretch pop + rising micro-bubbles).
+  - obs_crystal_lantern_sheet.png (3 HP, solid prism geode, heavy stone debris downward + glowing crystal shards upward + 150ms prism flash).
+- Also support existing obstacles: obs_ice_cube, obs_choco_box, obs_macaron_stack, obs_gold_chain, obs_mystery_egg, obs_honey_pot.
+- Landing Squash & Stretch:
+  sy = 1 - min(0.22, v_impact / 5000),  sx = 1 / sy, easing back via spring in 140ms.
+- Damped Spring Wobble (soft blockers/overlays):
+  theta(t) = A * e^(-zeta*t) * sin(omega*t)  (A = 12°, zeta = 7, omega = 28).
+- Directional Shard Impulse: launch shards radially away from match/blast center with upward bias, shard gravity 1600 px/s^2, random angular velocity [-480, +480] deg/s.
+- Hit-once per tick protection: maintain a per-tick `hitSet` so overlapping blasts in the same tick damage each obstacle once (the second blast of a Wrapped Candy counts as a NEW tick after gravity settles).
+
+================================================================
+7. SPECIAL CANDIES, WRAPPED DOUBLE BLAST, COMBOS & BOARD DIMMING
+================================================================
+- Spawn special candy EXACTLY at the player's swapped destination cell.
+- Striped orientation follows swipe direction (horizontal swipe -> row, vertical swipe -> column).
+- Wrapped Candy Double Blast (exact sequence):
+  1. Anticipation (0–160ms): scale 1.0 -> 1.35 ease-in + white flash + ±3px jitter.
+  2. Blast 1 (3x3): hitstop 50ms, board micro-shake ±4px (180ms), expanding shockwave ring (0.2 -> 2.4x cell). Leave charged Wrapped candy in place.
+  3. Wait for full gravity settle (220–320ms) so new gems fall into the blast zone.
+  4. Blast 2 (3x3): pulse 1.0 -> 1.45 (120ms), hitstop 65ms, shake ±6px (220ms), destroy newly fallen gems & remaining obstacle layers, then remove.
+- Board Dimming Focus on Heavy Combos: before Color Bomb combos or Wrapped+Wrapped/Striped+Wrapped blasts, briefly dim the board overlay to ~35–45% darker for ~180–220ms while keeping the triggering combo pieces at 100% brightness and glowing before firing.
+- Chain-Reaction Stagger: if a blast/beam hits another special candy, trigger it after 80–120ms delay. A Color Bomb hit by a blast automatically targets the most abundant color currently on the board.
+- Combo Matrix:
+  - Striped + Striped: full row + full column cross beams (120ms travel).
+  - Striped + Wrapped: giant 3-row x 3-column cross (180ms grow 2.2x anticipation, hitstop 70ms, shake ±7px).
+  - Wrapped + Wrapped: giant 5x5 double blast with full gravity settle between blasts.
+  - Color Bomb + Normal: sequential electric lightning beams (35ms stagger) hitting all candies of that color, then pop together.
+  - Color Bomb + Striped: transform all of that color to random H/V Striped, pause 160ms, detonate staggered 80ms apart.
+  - Color Bomb + Wrapped: transform all of that color to Wrapped and trigger two cascading blast waves.
+  - Color Bomb + Color Bomb: 300ms center charge -> full 8x10 board wipe removing 1 layer from all obstacles.
+  - Smart Homing Fish (Soda mechanic): flies in a Cubic Bezier arc rotating along velocity to hit the highest-priority remaining target: (1) timed bomb with countdown <= 3, (2) last remaining objective layer in a tight corner, (3) blocker obstructing gravity flow.
+
+================================================================
+8. EXACT CANDY CRUSH SCORING & GENEROUS STAR PACING
+================================================================
+- Match-3: 60 pts (20 per gem)
+- Create Striped (4-line): 120 pts | Activate Striped: 60 pts per destroyed gem
+- Create Wrapped (L/T): 200 pts | Activate Wrapped: 540 + 60 pts per destroyed gem
+- Create Color Bomb (5-line): 200 pts | Activate Color Bomb: 1,200 + 60 pts per destroyed gem
+- Clear Jelly / Underlay tile: 1,000 pts per tile
+- Clear Cream / Frosting: 20 pts per tile
+- Defuse Timed Bomb: 3,000 pts each
+- Remaining Move (Sugar Crush): 3,000 pts per move
+- Cascade Multiplier: stepScore = baseScore * (1 + 0.5 * (cascadeIndex - 1))
+- Star Thresholds (generous early stars, rewarding 3rd star):
+  - 1 Star ≈ 40% of expected win score
+  - 2 Stars ≈ 75% of expected win score
+  - 3 Stars ≈ 110% of expected win score (rewards strong cascades & Sugar Crush leftover moves).
+
+================================================================
+9. SUGAR CRUSH ENDGAME (3 PHASES + SKIP)
+================================================================
+When objectives reach 0:
+- Phase 1: Detonate existing special candies on the board in reading order (left-to-right, top-to-bottom).
+- Phase 2: Decrement remaining moves one by one (110–150ms stagger); launch a Quadratic Bezier light arc (180ms) from the Moves counter to a random normal gem, turning it into Striped/Wrapped/Fish (+3,000 pts each).
+- Phase 3: Detonate all newly created specials in order: Fish -> Wrapped -> Horizontal Striped -> Vertical Striped, resolving cascades before showing the Win screen.
+- Allow tapping anywhere during Sugar Crush to fast-forward 4x speed straight to the results.
+
+================================================================
+10. HOOK OPENING, HIDDEN RUBBER-BANDING & FAIR RNG
+================================================================
+- Hook Opening Board: initial board MUST have 0 instant matches and >= 3 valid moves, with at least one clear, rewarding move near the center (and on easy/early stages, favor a visible 4-match opportunity).
+- Anti-Streak Spawner: prevent spawning > 2 identical colors in a row/column during refills.
+- Last-Moves Objective Assist: during the last 3–5 moves, softly weight remaining objective color spawns (+5% to +8%).
+- Hidden Loss-Streak Rubber-Banding (Silent Assist): track consecutive losses per level (`failCount[levelId]`). If a player fails 5–8 times in a row on the same level, quietly tilt spawn RNG slightly toward matching clusters / potential Striped-Wrapped setups so the player achieves a satisfying fair win without obvious cheating. Reset `failCount[levelId] = 0` on win.
+- Deadlock Detection: scan all adjacent pairs when settled. If validMoves === 0, show brief "No More Moves!" alert and Fisher-Yates shuffle ONLY movable normal gems (never locked/solid blockers or bombs), guaranteeing 0 instant matches and >= 2 valid moves.
+
+================================================================
+11. WIN STREAK REWARD LOOP
+================================================================
+- Track consecutive level wins (`winStreak`).
+- Award escalating free pre-placed starting specials on the board for active streaks (e.g., Streak 1: none, Streak 2: 1 Striped, Streak 3: 1 Striped + 1 Wrapped, Streak 4+: 1 Striped + 1 Wrapped + 1 Color Bomb).
+- Reset `winStreak` when the player fails/quits after moving — show the current streak badge softly on the pre-level Play modal so players value keeping it alive.
+
+================================================================
+12. INPUT FEEL, IDLE HINTS & GOAL FLYERS
+================================================================
+- Touch drag dead-zone: 22–28% of cell width before triggering a swap.
+- Invalid swap snap-back: swap 110ms (ease-out) -> hold 30ms -> revert 110ms (ease-in-out) with subtle wobble; zero move deducted.
+- Input Buffering: queue swipes made in the final 150ms of cascade settling and execute immediately when cells unlock.
+- Smart Idle Hint (after 4–5s idle): pulse (1.0 -> 1.12) and nudge (±4px) the highest-priority valid move (Color Bomb combo > 5-match > L/T > 4-match > objective 3-match > any 3-match).
+- Goal Fly-to-HUD: collected objective sprites travel in a Quadratic Bezier arc (450–550ms, scale 1.0 -> 1.3 -> 0.85) to their HUD goal icon, triggering a target bounce (1.0 -> 1.25 -> 1.0).
+- Combo Banners: "Sweet!" (2), "Tasty!" (3), "Delicious!" (4), "Divine!" (5+) with spring pop & upward fade.
+
+================================================================
+13. PENTATONIC AUDIO, COOLDOWN & HAPTICS
+================================================================
+- Unlock Web Audio `AudioContext` on the first `pointerdown`.
+- Tune cascade chime playback rates to a musical Pentatonic Scale progression instead of raw linear pitch noise (e.g. multipliers: `[1.000, 1.122, 1.260, 1.498, 1.682, 2.000]` clamping at the top octave for 6+ cascades) so long chains sound melodic and satisfying.
+- Apply a 40–60ms per-sound cooldown so simultaneous gem pops never clip mobile speakers.
+- Trigger optional gentle Android haptics (`navigator.vibrate(12)` on normal clear, `navigator.vibrate([20, 30, 25])` on Double Blast / Color Bomb) controlled by a Settings toggle.
+
+================================================================
+14. PROGRESSIVE DISCOVERY & ONBOARDING (LEVELS 1–10)
+================================================================
+- First 10 levels should be welcoming and virtually frustration-free with minimal text — use visual pulsing pointer/finger hints instead of paragraphs to teach matching, 4-match Striped, L/T Wrapped, and first obstacle.
+- Progressively unlock secondary UI features (e.g., Shop, Daily Missions, Lucky Spin, Royal Team) as early levels are cleared so new players are never overwhelmed on launch.
+
+================================================================
+15. PERFORMANCE, PERSISTENCE & SAFE ENDGAME FLOW
+================================================================
+- Clamp frame delta: `dt = Math.min(rawDt, 0.05)` so tab switching or lag spikes never teleport gems.
+- Use a reusable Object Pool on the single Canvas 2D layer for all shards/particles to maintain smooth 60fps on Android.
+- Persist progress, stars, coins, gems, boosters, winStreak, failCount, and `lastLifeTimestamp` in `localStorage` (+ Firebase sync when signed in).
+- Offline Lives Regen: regenerate 1 life every 30 min using `Date.now() - lastLifeTimestamp`.
+- Safe Quit Rule: exiting a level BEFORE making the first move does NOT deduct a life; exiting after >= 1 move deducts 1 life.
+- Low-Moves Tension: at <= 5 moves left, pulse the Moves counter softly with a subtle edge glow.
+- Out-of-Moves Rescue: before showing the Fail screen, offer "+5 Extra Moves" keeping the board state completely frozen intact so the player continues seamlessly.
+
+================================================================
+16. SPREADING CHOCOLATE / CREEP BLOCKER (LEVELS 51+)
+================================================================
+- Classic Candy Crush pressure rule: if the player destroys ZERO chocolate tiles during a move, then at the end of that move's cascade settle, exactly ONE existing chocolate tile expands to ONE randomly selected adjacent normal gem (orthogonally: up/down/left/right), consuming it.
+- If the player breaks >= 1 chocolate tile during that move, chocolate does NOT spread on that turn (rewarding active control).
+- Never expand onto solid blockers, overlay locks, bombs, indestructible drop items, or special candies (only onto normal unlocked gems; fallback to closest available normal gem if multiple sources exist).
+- Animation: smooth viscous ooze/blob stretch from source cell into target cell (`220ms`, ease-out) with a damped wobble and soft muffled plop sound.
+- Clearing all chocolate tiles awards bonus points and frees trapped zones.
+
+================================================================
+17. TELEPORTERS / MAGIC PORTALS (SPLIT-BOARD GRAVITY)
+================================================================
+- Support paired linked portals (`portalId`: `A`, `B`, `C`...) rendered as glowing color-coded rims on the bottom edge of an EXIT cell and top edge of an ENTRY cell (keeping distinct color + small directional chevron for instant readability).
+- Gravity rule: when a gem falls off a cell containing an Exit Portal and the paired Entry Portal cell is empty, seamlessly warp the gem through the portal preserving fall velocity (`v_current`).
+- If the paired Entry Portal cell is occupied, normal vertical/diagonal blocking applies.
+- Visual juice: quick scale pinch (`1.0 -> 0.55` entering, `0.55 -> 1.0` exiting) with a shimmering ring flash (`110ms`) — zero teleport popping artifacts.
+- Deadlock/Hint scanners must treat portal-connected pairs as continuous flow when predicting refills (match adjacency remains purely orthogonal on the visible grid unless explicitly linked).
+
+================================================================
+18. TIMED BOMBS & DEFUSE URGENCY
+================================================================
+- Timed Bombs behave like colored gems (matchable with same color, destroyable by boosters/Color Bomb/Hammer), displaying a crisp small countdown badge (e.g., `15`, `12`, `9`) centered cleanly inside the bomb rim.
+- Decrement ALL active bombs by `1` strictly at the end of each player move (NOT during cascades or free switches).
+- Urgency escalation:
+  - `countdown > 5`: calm subtle fuse sparkle.
+  - `countdown <= 3`: urgent pulsing red aura, subtle rhythmic tick sound, and top priority for Smart Homing Fish / Booster auto-aiming.
+- Defusing a bomb awards `3,000` points (exact Candy Crush rule) with a celebratory golden sparkle pop.
+- Reaching `0` triggers an immediate dramatic blast warning and opens the Rescue Modal (offer Defuse / Continue with +5 moves on remaining bombs reset safely) before the Fail screen.
+
+================================================================
+19. DROP COLLECTORS / ROYAL INGREDIENT ITEMS
+================================================================
+- Indestructible collectible items (e.g., Golden Royal Key, Crown Relic) spawn at the top/pre-placed cells and fall with normal gravity, 45° diagonal slides, and Teleporters.
+- Cannot be destroyed by matches, bombs, or boosters — they simply drop through cleared columns.
+- Mark bottom collector exit cells with subtle pulsing gold chevron arrows.
+- When a Drop Item lands in a collector exit cell and settles, trigger a short celebration pop -> fly it along a Quadratic Bezier arc (`480ms`) to the top HUD goal icon -> award `10,000` bonus points (or stage-scaled equivalent) and decrement the remaining goal counter.
+- Anti-frustration rule: never trap a Drop Item inside an unbreakable column with no valid exit path; always ensure column exits or adjacent diagonal slides can reach a collector arrow.
+
+================================================================
+20. DATA-DRIVEN LEVEL SCHEMA (LEVELS 1–100+ CLEAN CONFIG)
+================================================================
+- Define every stage via a single clean JSON/TypeScript config object instead of hardcoded UI conditionals:
+  `{ id, moves, colorsCount, boardMask, goals[], underlays, solids, overlays, chocolate[], bombs[], portals[], dispensers[], dropItems[], winRateTier: 'relief'|'normal'|'hard', starThresholds: [s1, s2, s3] }`
+- Validate every level config on load so:
+  - `boardMask` stays symmetric or intentionally designed with valid exit columns for any `dropItems`.
+  - Total required `goals` are strictly reachable with existing blockers/dispensers.
+  - `starThresholds` automatically fallback to `[40%, 75%, 110%]` of estimated win score if omitted.
+
+================================================================
+21. CLEAN SPRITE ALIGNMENT MATH, ROYAL TYPOGRAPHY, SHOP/HUD & PRELOAD
+================================================================
+- NEVER use fixed pixel offsets (`top: 24px`) for numbers or labels placed over UI sprites.
+- Always wrap every UI sprite container with its EXACT natural aspect ratio and CSS container query context:
+  `position: relative; aspect-ratio: W / H; width: 100%; container-type: inline-size;`
+- Center every number/icon/badge inside its baked sprite socket using percentage safe zones:
+  `position: absolute; left: X%; top: Y%; width: W%; height: H%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none;`
+- Scale text proportionally with `font-size: clamp(12px, 5.8cqw, 30px); line-height: 1; font-variant-numeric: tabular-nums;` so digits never jitter horizontally when counting down (`19 -> 18`).
+- Candy Crush / Royal Match White Outlined Typography:
+  - Load Google Font `'Lilita One'` or `'Fredoka'` (`font-weight: 800–900`).
+  - Style numbers with `#FFFFFF` fill and crisp dark multi-layer outline via `text-shadow` (or SVG `<text>` with `paint-order: stroke fill`), avoiding harsh Android `-webkit-text-stroke` artifacts:
+    `text-shadow: -2px -2px 0 #2B124C, 2px -2px 0 #2B124C, -2px 2px 0 #2B124C, 2px 2px 0 #2B124C, 0 3px 0 #1A0830, 0 4px 8px rgba(0,0,0,0.45);`
+
+- Clean Transparent UI Sprites (zero black halos, zero baked text):
+  - `shop_frame_empty.png` (3:4): outer luxury Shop window with clean gold crown and blank purple header banner. Place `"SHOP"` strictly centered inside the curved ribbon banner (~`top: 22%`, `left: 50%`).
+  - `shop_card_empty.png` (1:1): empty pearlescent gold-filigree Shop product card. Place item title near top, icon centered, quantity label below icon, and `btn_buy_gold.png` / `btn_buy_green.png` strictly INSIDE the bottom inner card boundary (zero CSS flat price pills, zero overflow).
+  - `hud_top_empty.png` (21:9): place in exact % safe zones:
+    - Level Shield socket: `left: 10.5%`, `top: 50%`
+    - Moves Circular Dial: `left: 29.0%`, `top: 50%`
+    - Goals Rectangular Tray: `left: 61.5%`, `top: 50%` (even flex spacing for goal icons + inner corner badge)
+    - Settings Circular Socket: `left: 90.0%`, `top: 50%`
+  - `hud_boosters_empty.png` (21:9): 4 equal recessed ice-blue glass slots (`left: 19.5%`, `39.8%`, `60.2%`, `80.5%`, `top: 50%`). Keep each booster count badge strictly INSIDE the bottom-right corner of its own slot so nothing overflows the outer gold border.
+
+- Extra Under-the-Hood Polish:
+  - Image Preload & Decode: preload and `await img.decode()` on all gameplay/HUD/shop sprites before opening a screen so zero purple boxes or yellow frames ever flash.
+  - Impact Tick Goal Decrement: decrement the top HUD goal counter ONLY when the flying Bezier icon hits the goal slot (with `1.0 -> 1.25 -> 1.0` bounce + soft tick SFX), never instantaneously before arrival.
+  - Mobile Touch Handling: apply `touch-action: none; user-select: none;` on the board and use unified Pointer Events (`pointerdown`, `pointermove`, `pointerup`) to eliminate Android Chrome zoom/scroll lag.
+  - Reachability Check: ensure every color-based level goal exists inside `colorsCount` and no `dropItems` column is permanently sealed.
+
+- Shop Tabs & Close Button (clean transparent RGBA, ZERO black halos):
+  - `tab_active_cyan.png` (16:9): illuminated sapphire-cyan active tab sprite (render behind active tab label).
+  - `tab_inactive_purple.png` (16:9): glossy deep purple inactive tab sprite (render behind inactive tab labels).
+  - `btn_close_x_royal.png` (1:1): ruby-red & gold close `X` button sprite (never use CSS `✕` / `U+2715` text glyph).
+  - Shop Tab Bar: divide the Shop into 4 equal-width tabs inside `shop_frame_empty.png` (`GEMS` | `COINS` | `HEARTS` | `SPECIAL`), switching strictly between `tab_active_cyan.png` and `tab_inactive_purple.png` with zero CSS yellow borders or duplicate baked-in text.
+
+================================================================
+22. OFFLINE-FIRST SYNC, 100% REAL PLAYERS ONLY & ENDLESS MAP LOOP
+================================================================
+- Offline-First Architecture:
+  - Game MUST be 100% playable offline (levels, obstacles, shops using coins/gems, hearts regen, road chests).
+  - Save full player snapshot locally in `localStorage` immediately after every level win/reward/purchase:
+    `{ uid, displayName, photoURL, highestLevel, totalStars, totalScore, coins, gems, boosters, winStreak, roadChestsClaimed[], updatedAt }`.
+  - Sync automatically to **Firebase Firestore** (`users/{uid}`) whenever online (using `navigator.onLine` + Firestore reconnect listener).
+  - Conflict resolution rule: merge using **highest progress wins** (`Math.max(local.highestLevel, remote.highestLevel)` and union of claimed `roadChestsClaimed`) so players never lose progress across devices.
+
+- STRICTLY REAL PLAYERS ONLY (ZERO Fake/Mock Bots):
+  - Delete ALL hardcoded/fake leaderboard names and bot avatars (e.g., never inject fake players like "Sarah" or "Caramel Knight").
+  - Leaderboard (`RANKS`) queries ONLY real registered player documents from Firestore ordered by `highestLevel DESC, totalStars DESC, totalScore DESC` (limit top 50, paginated if needed).
+  - Real Map Pins: place real player avatar pins directly beside the dome node matching each real player's `highestLevel` on the continuous endless map (group overlapping pins into a clean count pill like `+3` when multiple players share the same level).
+  - Honest empty/offline states:
+    - Offline: display a clean subtle `"Offline — Rankings update when connected"` badge while keeping the player's own local progress & pin visible.
+    - Few real players online: show ONLY the real players that actually exist (never pad the list with invented bots).
+
+- Endless Map Retention Loop (Single Unified Crystal & Glass-Dome Map):
+  - Milestone Landmarks every 10–15 levels using distinct royal scenery anchors (castles, fountains, glass gazebos) so players always spot a nearby visual milestone ahead.
+  - Road Chests at fixed nodes (`15`, `30`, `45`, `60`, ...): unlock rewards containing boosters, gems, and/or 15-min unlimited hearts once passed.
+  - Rotating Mechanic Pairing: recycle and pair the 12 core 3-stage obstacle sheets + Chocolate + Portals + Bombs + Drop Items in fresh 2–3 mechanic combinations every 15–20 levels so endless progression always feels new.
+  - Unlock Glide & Avatar Hop: after winning a level, smoothly glide the map camera to the newly unlocked node (~1.2s), swap `node_dome_locked.png` -> `node_dome_gold.png` with golden sparkles, and hop the player's avatar onto it.
+
+================================================================
+23. WORLD MAP HUD INSTALLATION, DYNAMIC STARS & ALIVE MICRO-ANIMATIONS
+================================================================
+Keep the existing purple-cloud & crystal world map background palette unchanged. Install all new halo-free RGBA transparent sprites using exact aspect ratios and percentage safe zones (`position: relative; aspect-ratio: W/H; container-type: inline-size;`):
+
+- Top Map HUD Bar — `map_hud_top_empty_tall.png` (16:9):
+  - Render inside a sleek dark-purple frosted top scrim (`linear-gradient(to bottom, rgba(32,12,68,0.72), transparent)`) with generous `padding-top` below the bar so locked level domes never clash visually behind it.
+  - Exact `%` socket anchors:
+    - Profile Avatar circle: `left: 19.5%`, `top: 50%` (circular mask, player's real photo or default prince avatar)
+    - Player Name banner: `left: 22.8%`, `top: 25.5%` (crisp white text, ellipsis if long)
+    - Level Shield badge: `left: 22.8%`, `top: 76.5%` (`"LV. X"` in chunky white Royal typography)
+    - Coins Pill (`icon_coin.png` left socket `left: 44.5%`, value center `left: 53.5%`, green `+` trigger right `left: 62.5%`, `top: 42%`)
+    - Gems Pill (`icon_gem.png` left socket `left: 71.5%`, value center `left: 80.0%`, green `+` trigger right `left: 88.2%`, `top: 42%`)
+    - Hearts Pill (`icon_heart.png` left socket `left: 44.5%`, count + regen timer center `left: 61.5%`, `+` trigger right `left: 77.5%`, `top: 63%`)
+    - Settings Gear Socket: `left: 87.5%`, `top: 63%`
+
+- Bottom Map Navigation Bar — `map_hud_bottom_play.png` (21:9):
+  - Anchor cleanly at bottom with `env(safe-area-inset-bottom)` and ensure map scroll `padding-bottom` keeps the lowest active/completed node fully visible above the bar (never clipped).
+  - Center raised `PLAY` button ALREADY has baked 3D `"PLAY"` lettering — do NOT draw duplicate HTML text over it.
+  - Place the 4 empty recessed purple sockets symmetrically with crisp icons & short English labels underneath:
+    - Left-1 (`SHOP`): `icon_shop_chest.png`
+    - Left-2 (`MISSIONS`): `icon_missions_scroll.png`
+    - Right-1 (`RANKS`): `icon_ranks_trophy.png`
+    - Right-2 (`SPIN`): `icon_spin_wheel.png`
+
+- Side Floating Map Icons (uniform 44–48px, 10px edge padding, clean tiny circular red notification dot):
+  - Left stack: `icon_daily_gift.png` (Daily Gift) & `icon_friends_team.png` (Royal Team).
+  - Right stack: `icon_mail.png` (Mail / Inbox) & `icon_ranks_trophy.png` (Achievements/Cup if used separately).
+
+- World Map Glass Dome Nodes & Dynamic Stars (ZERO baked numbers/stars):
+  - Locked level: `node_dome_locked.png` (padlock sits neatly on bottom front rim; muted level number centered inside).
+  - Active / current level: `node_dome_active.png` (glowing turquoise dome, bold chunky white number centered inside, sleek player avatar floating above).
+  - Completed level: `node_dome_gold.png` (warm gold dome, bold white number centered inside).
+  - Milestone / chest node: `node_dome_crown.png` (golden crown milestone dome every 10–15 stages).
+  - Dynamic Stars underneath completed domes: render a clean arched 3-slot row swapping strictly between `star_gold.png` (for `i < levelStars[id]`) and `star_empty.png` (for unearned slots) — NEVER force 3 fixed golden stars.
+
+- Alive UI Micro-Animations ("Soul & Polish", pure GPU `transform` + `opacity`, 60fps safe):
+  - `PLAY` Button Breathing Pulse: gentle continuous scale pulse (`1.0 <-> 1.045`, `2.2s ease-in-out infinite`) + subtle diagonal specular light sweep every `4s`.
+  - `SPIN` Wheel Icon (`icon_spin_wheel.png`): smooth continuous slow rotation (`12s linear infinite`) — briefly speeds up on hover/tap.
+  - Active Node (`node_dome_active.png`): soft cyan breathing glow (`opacity 0.65 <-> 1.0`, `2.0s ease-in-out infinite`) and gentle avatar float (`translateY(0 <-> -4px)`, `2.4s ease-in-out infinite`).
+  - Crown Milestone Dome (`node_dome_crown.png`): gentle vertical shimmer sparkle loop every `3s`.
+  - Daily Gift (`icon_daily_gift.png`) & Unclaimed Badges: subtle joyful shake/wiggle (`rotate(-6deg -> +6deg -> 0)`) every `3.5s` ONLY when a reward is ready to claim!
+  - Tap Juice on ALL Buttons/Icons: crisp spring press (`scale: 0.92` on `pointerdown`, bounce back `1.04 -> 1.0` on release) with subtle tap sound.

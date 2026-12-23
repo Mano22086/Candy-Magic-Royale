@@ -87,7 +87,7 @@
       { id: "gems_pouch_120", titleEn: "Gem Pouch", titleAr: "حقيبة جواهر", amountLabel: "+120", currency: "iap", displayPrice: "$1.99", grant: { gems: 120 }, icon: "./assets/map/ui/icon_gem.png", cardStyle: "purple" },
       { id: "gems_feast_500", titleEn: "Feast of Gems", titleAr: "كنز الجواهر", amountLabel: "+500", currency: "iap", displayPrice: "$4.99", grant: { gems: 500 }, icon: "./assets/map/ui/icon_gem.png", cardStyle: "gold" },
       { id: "gems_royal_vault", titleEn: "Royal Gem Chest", titleAr: "صندوق الجواهر", amountLabel: "+1,200", currency: "iap", displayPrice: "$9.99", grant: { gems: 1200 }, icon: "./assets/map/ui/icon_chest.png", cardStyle: "gold" },
-      { id: "gems_treasure_coins", titleEn: "Exchange 1,500 Coins", titleAr: "تحويل عملات", amountLabel: "+40 Gems", currency: "coins", price: 1500, grant: { gems: 40 }, icon: "./assets/map/ui/icon_gem.png", cardStyle: "purple" },
+      { id: "gems_treasure_coins", titleEn: "Coin Exchange", titleAr: "تحويل عملات", amountLabel: "+40 Gems", currency: "coins", price: 1500, grant: { gems: 40 }, icon: "./assets/map/ui/icon_gem.png", cardStyle: "purple" },
       { id: "gems_fortune_bundle", titleEn: "Fortune Bundle", titleAr: "حزمة الحظ الملكية", amountLabel: "+300 Gems", currency: "coins", price: 5000, hasTimer: true, grant: { gems: 300, hearts: 5 }, icon: "./assets/map/ui/icon_chest.png", cardStyle: "gold" },
       { id: "gems_crown_stash", titleEn: "Crown Stash", titleAr: "كنز التاج", amountLabel: "+100 Gems", currency: "coins", price: 3200, grant: { gems: 100 }, icon: "./assets/map/ui/icon_gem.png", cardStyle: "purple" },
     ],
@@ -179,7 +179,7 @@
     { idx: 3, labelEn: "30m Hearts", labelAr: "قلوب لا نهائية 30 د", icon: "./assets/final/events/icon_unlimited_heart.webp", grant: { unlimitedMinutes: 30 } },
     { idx: 4, labelEn: "x2 Candy Bombs", labelAr: "قنبلة حلوى ×2", icon: "./assets/aistudio/03_booster_candy_bomb_8bfca840.webp", grant: { boosters: { wrapped: 2 } } },
     { idx: 5, labelEn: "x1 Rainbow Wand", labelAr: "عصا قوس قزح ×1", icon: "./assets/royal_pack/sliced/bst_wand.png", grant: { boosters: { wand: 1 } } },
-    { idx: 6, labelEn: "Mystery Gift", labelAr: "هدية ملكية", icon: "./assets/royal_pack/01_lobby_royal_cutouts/icon_daily_gift.png", grant: { boosters: { hammer: 1, wrapped: 1 } } },
+    { idx: 6, labelEn: "Mystery Gift", labelAr: "هدية ملكية", icon: "./assets/royal_v3/icon_daily_gift.png", grant: { boosters: { hammer: 1, wrapped: 1 } } },
     { idx: 7, labelEn: "Royal Chest", labelAr: "صندوق الكنز (+300 عملة +10 جواهر)", icon: "./assets/map/ui/icon_chest.png", grant: { coins: 300, gems: 10 } },
   ]);
 
