@@ -6153,7 +6153,7 @@
         match5OrLT: 200,
         obstacleHit: 100,
         cascadeCap: 2.0,
-        remainingMoveBonus: 1500,
+        remainingMoveBonus: 3000,
       };
 
       const VICTORY_REWARDS_BY_STARS = {
@@ -13090,7 +13090,7 @@
 
           const toDetonate = [];
           const specialsToCreate = [];
-          const cascadeMult = Math.min(SCORE_RULES.cascadeCap, 1 + (combo - 1) * 0.25);
+          const cascadeMult = 1 + (combo - 1) * 0.5;
 
           for (const g of groups) {
             let spawnSpec = null;
