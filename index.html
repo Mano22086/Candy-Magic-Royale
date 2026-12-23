@@ -12867,6 +12867,7 @@
                 const wp = game.board[rr]?.[cc]?.piece;
                 if (wp && wp.wrappedStage === 2) {
                   game.board[rr][cc].piece = null;
+                  clearFixedJelly(game.board[rr][cc]);
                   Sound.bombBlast(1.14);
                   triggerBoardShake();
                   spawnBombBlast(rr, cc, "#FFD54F", 2.15, true);
