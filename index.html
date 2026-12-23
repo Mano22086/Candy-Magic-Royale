@@ -12724,11 +12724,7 @@
         }
 
         cell.piece = null;
-        if (cell.underlay === "jelly") {
-          cell.underlay = null;
-          addScore(1000);
-          decrementGoal("clear_underlay", "jelly");
-        }
+        clearFixedJelly(cell);
         if (p.color) {
           decrementGoal("collect_color", p.color);
           player.colorRushScore = (player.colorRushScore || 0) + 1;
@@ -12838,6 +12834,13 @@
             if (fallback) nextWave.push(fallback);
           }
         }
+      }
+
+      function clearFixedJelly(cell) {
+        if (!cell || cell.underlay !== "jelly") return;
+        cell.underlay = null;
+        addScore(1000);
+        decrementGoal("clear_underlay", "jelly");
       }
 
       async function processDetonationQueue(initialList, initialFishes = []) {
@@ -14067,6 +14070,7 @@
                 spawnParticles(bc.r, bc.c, colorToHex(tc.piece.color), 8, "sparkle");
                 addScore(SCORE_RULES.match3);
                 tc.piece = null;
+                clearFixedJelly(tc);
               }
             }
             updateGameHud();
