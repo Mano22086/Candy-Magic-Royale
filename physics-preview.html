@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
-<head><base href="https://raw.githack.com/Mano22086/Candy-Magic-Royale/a5148e654afee02a268e4e5aba086fa12acd0981/">
+<head><script>window.addEventListener('error',function(e){if(e.message){var d=document.getElementById('preview-error');if(!d){d=document.createElement('pre');d.id='preview-error';d.style='position:fixed;bottom:0;left:0;right:0;z-index:2147483647;background:#300;color:white;padding:10px;white-space:pre-wrap;font-size:13px';document.documentElement.appendChild(d)}d.textContent=e.message+' '+(e.filename||'')+':'+e.lineno}});window.addEventListener('unhandledrejection',function(e){var d=document.getElementById('preview-error');if(!d){d=document.createElement('pre');d.id='preview-error';d.style='position:fixed;bottom:0;left:0;right:0;z-index:2147483647;background:#300;color:white;padding:10px;white-space:pre-wrap;font-size:13px';document.documentElement.appendChild(d)}d.textContent=String(e.reason)});</script><base href="https://cdn.jsdelivr.net/gh/Mano22086/Candy-Magic-Royale@a5148e654afee02a268e4e5aba086fa12acd0981/">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   
@@ -15241,7 +15241,7 @@
         deferredInstallPrompt = e;
       });
       if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+        // Service worker disabled in preview.
       }
 
       document.addEventListener("visibilitychange", () => {
