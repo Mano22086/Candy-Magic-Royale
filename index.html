@@ -14041,45 +14041,11 @@
             await sleep(320);
           }
 
-          // 3. Finale Hit Sync: destroy ONLY cells inside fired Rocket row/col or Bomb 3x3 blast radius strictly in sync with impact
-          for (const pt of spawnedSpecials) {
+          // 3. Resolve all converted specials through the normal detonation queue.
+          // This includes chained specials, wrapped second blasts, fish and gravity.
+          if (spawnedSpecials.length && game.stageRunId === runId) {
+            await processDetonationQueue(spawnedSpecials.map(({ r, c }) => ({ r, c })));
             if (game.stageRunId !== runId) return;
-            const originCell = game.board?.[pt.r]?.[pt.c];
-            const piece = originCell?.piece;
-            if (!piece) continue;
-            const specType = piece.special || pt.special || "striped_h";
-            const colHex = colorToHex(piece.color);
-            if (specType === "wrapped") {
-              Sound.bombBlast(1.0);
-              triggerMicroBoardShake();
-              spawnBombBlast(pt.r, pt.c, colHex, 1.9, false);
-            } else {
-              Sound.rocketBlast();
-              triggerMicroBoardShake();
-              spawnRocketBeam(specType === "striped_v" ? "v" : "h", pt.r, pt.c, colHex, { thicknessMul: 1.05 });
-            }
-            const blastCells = window.CMRUnified?.computeFinaleBlastCells
-              ? window.CMRUnified.computeFinaleBlastCells(specType, pt.r, pt.c, R, C, game.mask)
-              : [{ r: pt.r, c: pt.c }];
-            for (const bc of blastCells) {
-              const tc = game.board?.[bc.r]?.[bc.c];
-              if (!tc) continue;
-              if (tc.overlay) damageObstacleAt(bc.r, bc.c, true);
-              else if (tc.obstacle && Number.isFinite(tc.obstacle.hp)) damageObstacleAt(bc.r, bc.c, true);
-              else if (tc.piece && tc.piece.kind !== "collectible") {
-                spawnParticles(bc.r, bc.c, colorToHex(tc.piece.color), 8, "sparkle");
-                addScore(SCORE_RULES.match3);
-                tc.piece = null;
-                clearFixedJelly(tc);
-              }
-            }
-            updateGameHud();
-            await sleep(460);
-          }
-
-          // 4. Refill smoothly without extra cascade clears outside fired blast paths
-          if (spawnedSpecials.length > 0 && game.stageRunId === runId) {
-            await applyGravityAndRefill();
             updateGameHud();
             await sleep(280);
           }
