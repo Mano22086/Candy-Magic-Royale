@@ -13999,7 +13999,7 @@
 
           // 2. Convert remaining moves ONE BY ONE into Rockets/Bombs
           const totalLeft = Math.max(0, game.movesLeft || 0);
-          const visualConversions = Math.min(totalLeft, 10);
+          const visualConversions = totalLeft;
           const extraMovesBeyondCap = Math.max(0, totalLeft - visualConversions);
           if (extraMovesBeyondCap > 0) {
             game.movesLeft -= extraMovesBeyondCap;
