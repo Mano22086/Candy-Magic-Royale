@@ -11534,6 +11534,14 @@
           )
         );
 
+        // Optional fixed underlay tiles, independent of moving pieces and blockers.
+        // Level config: underlays: [{ r, c }] (one layer per playable cell).
+        for (const tile of (Array.isArray(cfg.underlays) ? cfg.underlays : [])) {
+          if (!tile || !Number.isInteger(tile.r) || !Number.isInteger(tile.c)) continue;
+          const cell = board[tile.r]?.[tile.c];
+          if (cell) cell.underlay = "jelly";
+        }
+
         if (sNum === 1) {
           // Stage 1: strictly ZERO obstacles, pure color goals (15 red + 15 blue), 25 generous moves
           cfg.moves = 25;
@@ -12701,6 +12709,11 @@
         }
 
         cell.piece = null;
+        if (cell.underlay === "jelly") {
+          cell.underlay = null;
+          addScore(1000);
+          decrementGoal("clear_underlay", "jelly");
+        }
         if (p.color) {
           decrementGoal("collect_color", p.color);
           player.colorRushScore = (player.colorRushScore || 0) + 1;
@@ -14425,6 +14438,15 @@
             ctx.strokeStyle = "rgba(255, 232, 168, 0.16)";
             ctx.lineWidth = 1;
             ctx.stroke();
+
+            if (game.board[r][c]?.underlay === "jelly") {
+              drawRoundedRect(x + 2, y + 2, cs - 4, cs - 4, 6);
+              ctx.fillStyle = "rgba(255, 190, 55, 0.48)";
+              ctx.fill();
+              ctx.strokeStyle = "rgba(255, 231, 145, 0.85)";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
 
             if (game.selected && game.selected.r === r && game.selected.c === c) {
               drawRoundedRect(x + 2, y + 2, cs - 4, cs - 4, 7);
