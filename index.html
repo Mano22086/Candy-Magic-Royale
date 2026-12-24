@@ -4799,15 +4799,29 @@
       }
     }
 
-    .tut-finger-guide {
+    .tut-pulse-ring {
       position: absolute;
       z-index: 33;
       pointer-events: none;
-      font-size: 2rem;
-      line-height: 1;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
-      will-change: transform;
-      animation: tutFingerSwipe 1.35s ease-in-out infinite;
+      width: var(--tut-cell-size, 38px);
+      height: var(--tut-cell-size, 38px);
+      border: 3px solid #ffe77a;
+      border-radius: 50%;
+      box-sizing: border-box;
+      background: rgba(250, 204, 21, 0.12);
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.18), 0 0 18px rgba(255, 221, 90, 0.9);
+      transform: translate(-50%, -50%);
+      animation: tutTargetPulse 1.15s ease-in-out infinite;
+    }
+    .tut-pulse-ring.is-destination {
+      border-color: #a5f3fc;
+      background: rgba(34, 211, 238, 0.12);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.16), 0 0 18px rgba(103, 232, 249, 0.9);
+      animation-delay: 0.35s;
+    }
+    @keyframes tutTargetPulse {
+      0%, 100% { opacity: 0.72; scale: 0.88; }
+      50% { opacity: 1; scale: 1.12; }
     }
 
     @keyframes tutFingerSwipe {
@@ -8256,8 +8270,24 @@
         return frag;
       }
 
+      function applyProgressiveLobbyUnlocks() {
+        const level = Math.max(1, Number(player.highestStage) || 1);
+        // Unlock each secondary feature only after the player has cleared its introduction level.
+        const gates = [
+          ["livingNavShop", 3],       // Shop after clearing Stage 2
+          ["livingNavMissions", 4],   // Daily Missions after clearing Stage 3
+          ["btnEventWheel", 6],       // Lucky Spin after clearing Stage 5
+          ["btnHudTeam", 11],         // Royal Team after clearing Stage 10
+        ];
+        for (const [id, requiredLevel] of gates) {
+          const button = $(id);
+          if (button) button.classList.toggle("hidden", level < requiredLevel);
+        }
+      }
+
       function renderLivingHud() {
         syncHearts();
+        applyProgressiveLobbyUnlocks();
         applyLanguageDirection();
         const lvEl = $("livingPlayerLv");
         const nmEl = $("livingPlayerName");
@@ -12170,11 +12200,22 @@
           return;
         }
         const cs = game.cellPx || 40;
-        const fx = game.offsetX + (game.tutorialGuide.c + 0.5) * cs - 14;
-        const fy = game.offsetY + (game.tutorialGuide.r + 0.5) * cs - 10;
+        const sourceX = game.offsetX + (game.tutorialGuide.c + 0.5) * cs;
+        const sourceY = game.offsetY + (game.tutorialGuide.r + 0.5) * cs;
+        const targetX = sourceX + game.tutorialGuide.dx * cs;
+        const targetY = sourceY + game.tutorialGuide.dy * cs;
+        const rtl = isRtlLanguageActive();
+        const labels = {
+          match3: rtl ? "طابق 3" : "MATCH 3",
+          rocket: rtl ? "طابق 4" : "MATCH 4",
+          bomb: rtl ? "شكل L أو T" : "L / T MATCH",
+          color_bomb: rtl ? "طابق 5" : "MATCH 5",
+        };
+        const shortLabel = labels[step.id] || (rtl ? step.titleAr : step.titleEn || step.titleAr);
         el.innerHTML = `
-          <div class="tut-banner-pill" dir="${isRtlLanguageActive() ? "rtl" : "ltr"}">${isRtlLanguageActive() ? `${step.titleAr} — ${step.hintAr}` : `${step.titleEn || step.titleAr} — ${step.hintEn || step.hintAr}`}</div>
-          <div class="tut-finger-guide" style="left:${fx}px;top:${fy}px;--swipe-x:${game.tutorialGuide.dx * cs}px;--swipe-y:${game.tutorialGuide.dy * cs}px;" aria-hidden="true">👆</div>
+          <div class="tut-banner-pill" dir="${rtl ? "rtl" : "ltr"}">${shortLabel}</div>
+          <div class="tut-pulse-ring" style="left:${sourceX}px;top:${sourceY}px;--tut-cell-size:${cs * 0.82}px;" aria-hidden="true"></div>
+          <div class="tut-pulse-ring is-destination" style="left:${targetX}px;top:${targetY}px;--tut-cell-size:${cs * 0.82}px;" aria-hidden="true"></div>
         `;
         el.classList.remove("hidden");
       }
@@ -12229,7 +12270,7 @@
         const obsTitle = rtlObs ? `عائق جديد: ${firstObs.nameAr || firstObs.nameEn}` : `New Obstacle: ${firstObs.nameEn || firstObs.nameAr}`;
         const obsDesc = rtlObs ? (firstObs.descAr || firstObs.descEn) : (firstObs.descEn || firstObs.descAr);
         wrap.innerHTML = `
-          <div class="tut-finger-guide" style="left:${fx}px;top:${fy}px;--swipe-x:0px;--swipe-y:-12px;" aria-hidden="true">👆</div>
+          <div class="tut-pulse-ring" style="left:${fx + 14}px;top:${fy + 18}px;--tut-cell-size:${cs * 0.9}px;" aria-hidden="true"></div>
           <div class="obs-tut-card" role="note" dir="${rtlObs ? "rtl" : "ltr"}">
             <span class="obs-sheet-icon" style="width:48px;height:48px;background-image:url('${firstObs.sheetUrl || firstObs.sprite}');" role="img" aria-label="${firstObs.nameEn || firstObs.nameAr}"></span>
             <div style="flex:1;text-align:${rtlObs ? "right" : "left"};">
