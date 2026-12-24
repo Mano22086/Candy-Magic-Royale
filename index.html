@@ -6958,6 +6958,11 @@
 
         window.addEventListener("cmrfb-online", () => {
           flushCloudSaveNow().catch(() => {});
+          refreshRealPlayersCache(true).then((res) => {
+            if (res?.ok && activeScreen === "worldMap" && WorldMap4kController.tilesBuilt) {
+              WorldMap4kController.drawFrame(true);
+            }
+          }).catch(() => {});
         });
 
         fb.consumeRedirectResult().then((res) => {
