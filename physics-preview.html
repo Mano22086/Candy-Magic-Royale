@@ -13205,8 +13205,6 @@
                   cell.piece.tx = ox + c * cs;
                   cell.piece.ty = oy + r * cs;
                   cell.piece.moving = true;
-                  // Diagonal cascades can also land on a portal exit.
-                  tryPortalLandingAtCell(r, c);
                   if (diag.overlay) {
                     cell.overlay = diag.overlay;
                     diag.overlay = null;
@@ -13214,6 +13212,8 @@
                     cell.overlay.ty = oy + r * cs;
                     cell.overlay.moving = true;
                   }
+                  // Diagonal cascades can also land on a portal exit.
+                  tryPortalLandingAtCell(r, c);
                   maxDropCells = Math.max(maxDropCells, 1.4);
                   movedThisPass = true;
                   anyMovement = true;
