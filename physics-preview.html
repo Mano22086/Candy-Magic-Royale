@@ -13328,7 +13328,14 @@
             const movedCandyCell = swapOrigin
               ? g.cells.find((pt) => pt.r === swapOrigin.r && pt.c === swapOrigin.c)
               : null;
-            const anchor = movedCandyCell || g.cells[Math.floor(g.cells.length / 2)];
+            const safeSpawnCell = (pt) => {
+              const cell = game.board[pt.r]?.[pt.c];
+              return cell && !cell.obstacle && !cell.overlay && !cell.floorBlocker && !cell.piece?.special;
+            };
+            const anchor = (movedCandyCell && safeSpawnCell(movedCandyCell) ? movedCandyCell : null)
+              || g.cells.find(safeSpawnCell)
+              || movedCandyCell
+              || g.cells[Math.floor(g.cells.length / 2)];
 
             if (combo >= 2 || spawnSpec) {
               const cx = game.offsetX + (anchor.c + 0.5) * game.cellPx;
@@ -13347,30 +13354,33 @@
 
           damageAdjacentObstacles(toDetonate);
 
-          // Existing special candies in the match must resolve before the newly earned candy is placed.
-          // Prioritize their detonation so their full effect (including chained blasts) completes first.
-          toDetonate.sort((a, b) => {
+          // Create earned specials BEFORE the blast queue, like Candy Crush.
+          // Keep their cells out of the normal match-clear list: an existing special's
+          // blast can then hit the new candy and trigger it as part of the same chain.
+          const protectedSpawnCells = new Set();
+          for (const sp of specialsToCreate) {
+            const cell = game.board[sp.r]?.[sp.c];
+            if (!cell || cell.obstacle || cell.overlay || cell.floorBlocker || cell.piece?.special) continue;
+            const earnedPiece = makePiece(sp.color, sp.special);
+            earnedPiece.tx = game.offsetX + sp.c * game.cellPx;
+            earnedPiece.ty = game.offsetY + sp.r * game.cellPx;
+            earnedPiece.x = earnedPiece.tx;
+            earnedPiece.y = earnedPiece.ty;
+            cell.piece = earnedPiece;
+            protectedSpawnCells.add(`${sp.r},${sp.c}`);
+            player.colorRushScore = (player.colorRushScore || 0) + 2;
+            spawnParticles(sp.r, sp.c, "#FFFFFF", 12, "sparkle");
+          }
+
+          // The new special survives the original match, but is still vulnerable
+          // to any old special's blast or another chained effect.
+          const detonationQueue = toDetonate.filter((pt) => !protectedSpawnCells.has(`${pt.r},${pt.c}`));
+          detonationQueue.sort((a, b) => {
             const aSpecial = Boolean(game.board[a.r]?.[a.c]?.piece?.special);
             const bSpecial = Boolean(game.board[b.r]?.[b.c]?.piece?.special);
             return Number(bSpecial) - Number(aSpecial);
           });
-          await processDetonationQueue(toDetonate);
-
-          // Spawn earned special candies only after all matched specials have detonated.
-          // For a player-made match, the swap destination is the preferred spawn cell.
-          for (const sp of specialsToCreate) {
-            const cell = game.board[sp.r]?.[sp.c];
-            if (cell && !cell.obstacle && !cell.overlay && !cell.floorBlocker) {
-              const earnedPiece = makePiece(sp.color, sp.special);
-              earnedPiece.tx = game.offsetX + sp.c * game.cellPx;
-              earnedPiece.ty = game.offsetY + sp.r * game.cellPx;
-              earnedPiece.x = earnedPiece.tx;
-              earnedPiece.y = earnedPiece.ty;
-              cell.piece = earnedPiece;
-              player.colorRushScore = (player.colorRushScore || 0) + 2;
-              spawnParticles(sp.r, sp.c, "#FFFFFF", 12, "sparkle");
-            }
-          }
+          await processDetonationQueue(detonationQueue);
 
           updateGameHud();
           await sleep(140);
