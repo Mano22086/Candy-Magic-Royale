@@ -12986,7 +12986,7 @@
         const sourceCell = game.board?.[r]?.[c];
         const portal = sourceCell?.magicPortal;
         const piece = sourceCell?.piece;
-        if (!portal || portal.role !== "exit" || !piece) return false;
+        if (!portal || !piece) return false;
         const target = portal.target;
         const targetCell = game.board?.[target?.r]?.[target?.c];
         if (!targetCell || targetCell.piece || targetCell.obstacle || targetCell.floorBlocker) return false;
@@ -13034,7 +13034,7 @@
             for (let exitC = 0; exitC < C; exitC++) {
               const exitCell = game.board[exitR][exitC];
               const portal = exitCell?.magicPortal;
-              if (!portal || portal.role !== "exit" || exitCell.piece || exitCell.obstacle) continue;
+              if (!portal || exitCell.piece || exitCell.obstacle) continue;
               const entry = portal.target;
               const entryCell = game.board[entry?.r]?.[entry?.c];
               if (!entryCell || entryCell.piece || entryCell.obstacle || entryCell.floorBlocker) continue;
@@ -13114,7 +13114,7 @@
                 let targetC = c;
                 let targetCell = cell;
                 let usedPortal = false;
-                const exitPortal = cell.magicPortal?.role === "exit" ? cell.magicPortal : null;
+                const exitPortal = cell.magicPortal || null;
                 if (exitPortal && srcCell.piece) {
                   const entryPos = exitPortal.target;
                   const entryCell = game.board[entryPos?.r]?.[entryPos?.c];
