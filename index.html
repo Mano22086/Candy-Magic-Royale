@@ -858,8 +858,8 @@
       animation: activeDomeBreath 2.0s ease-in-out infinite;
     }
     @keyframes activeDomeBreath {
-      0%, 100% { filter: drop-shadow(0 0 8px rgba(56, 232, 255, 0.65)) drop-shadow(0 4px 8px rgba(12, 8, 36, 0.78)); }
-      50% { filter: drop-shadow(0 0 18px rgba(103, 232, 249, 1)) drop-shadow(0 4px 10px rgba(12, 8, 36, 0.85)); }
+      0%, 100% { opacity: 0.65; filter: drop-shadow(0 0 8px rgba(56, 232, 255, 0.65)) drop-shadow(0 4px 8px rgba(12, 8, 36, 0.78)); }
+      50% { opacity: 1; filter: drop-shadow(0 0 18px rgba(103, 232, 249, 1)) drop-shadow(0 4px 10px rgba(12, 8, 36, 0.85)); }
     }
     .endless-node b {
       position: relative;
@@ -996,6 +996,15 @@
       0%, 100% { transform: translate(-50%, -100%) translateY(0px); }
       50% { transform: translate(-50%, -100%) translateY(-4px); }
     }
+    @keyframes royalPinUnlockHop {
+      0% { transform: translate(-50%, -100%) translateY(10px) scale(0.82); }
+      38% { transform: translate(-50%, -100%) translateY(-15px) scale(1.08); }
+      68% { transform: translate(-50%, -100%) translateY(3px) scale(0.97); }
+      100% { transform: translate(-50%, -100%) translateY(0) scale(1); }
+    }
+    .world-map-player-pin.is-unlocking {
+      animation: royalPinUnlockHop 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
     .world-map-player-pin .pin-avatar-mask {
       position: absolute;
       left: 50%;
@@ -1101,7 +1110,7 @@
       justify-content: center;
       pointer-events: none;
       direction: ltr;
-      background: linear-gradient(180deg, rgba(24, 6, 48, 0.72) 0%, rgba(24, 6, 48, 0.34) 68%, transparent 100%);
+      background: linear-gradient(to bottom, rgba(32, 12, 68, 0.72), transparent);
     }
     .map-hud-shell {
       position: relative;
@@ -1163,8 +1172,8 @@
         0 2.5px 4px rgba(10, 4, 28, 0.72);
     }
     .map-hud-name {
-      left: 22.7%;
-      top: 16.6%;
+      left: 22.8%;
+      top: 25.5%;
       width: 23%;
       height: 10.5%;
       font-size: clamp(9px, 2.7cqw, 12.5px);
@@ -1173,8 +1182,8 @@
       color: #fff8dc;
     }
     .map-hud-avatar-btn {
-      left: 22.2%;
-      top: 50.6%;
+      left: 19.5%;
+      top: 50%;
       width: 17.8%;
       aspect-ratio: 1 / 1;
       border-radius: 50%;
@@ -1190,8 +1199,8 @@
       display: block;
     }
     .map-hud-lv {
-      left: 22.0%;
-      top: 83.2%;
+      left: 22.8%;
+      top: 76.5%;
       width: 11.4%;
       height: 14%;
       z-index: 6;
@@ -1199,15 +1208,15 @@
       color: #fffef2;
       text-shadow: 0 1.5px 0 #6b2e00, 0 -1px 0 #6b2e00, 1px 0 0 #6b2e00, -1px 0 0 #6b2e00;
     }
-    .map-hud-icon-coin { left: 44.5%; top: 36.4%; width: 7.2%; aspect-ratio: 1 / 1; z-index: 4; }
-    .map-hud-icon-gem  { left: 72.1%; top: 36.8%; width: 7.2%; aspect-ratio: 1 / 1; z-index: 4; }
-    .map-hud-icon-heart { left: 44.7%; top: 65.2%; width: 7.4%; aspect-ratio: 1 / 1; z-index: 4; }
+    .map-hud-icon-coin { left: 44.5%; top: 42%; width: 7.2%; aspect-ratio: 1 / 1; z-index: 4; }
+    .map-hud-icon-gem  { left: 71.5%; top: 42%; width: 7.2%; aspect-ratio: 1 / 1; z-index: 4; }
+    .map-hud-icon-heart { left: 44.5%; top: 63%; width: 7.4%; aspect-ratio: 1 / 1; z-index: 4; }
     .hud-v3-socket img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .map-hud-val-coin { left: 54.1%; top: 36.2%; width: 10.2%; height: 12%; font-size: clamp(10px, 3.1cqw, 14px); }
-    .map-hud-val-gem  { left: 81.2%; top: 36.2%; width: 10.2%; height: 12%; font-size: clamp(10px, 3.1cqw, 14px); }
+    .map-hud-val-coin { left: 53.5%; top: 42%; width: 10.2%; height: 12%; font-size: clamp(10px, 3.1cqw, 14px); }
+    .map-hud-val-gem  { left: 80.0%; top: 42%; width: 10.2%; height: 12%; font-size: clamp(10px, 3.1cqw, 14px); }
     .map-hud-val-heart {
-      left: 61.8%;
-      top: 64.5%;
+      left: 61.5%;
+      top: 63%;
       width: 24.5%;
       height: 13%;
       gap: 4px;
@@ -1220,12 +1229,12 @@
       font-variant-numeric: tabular-nums;
       opacity: 0.96;
     }
-    .map-hud-plus-coin  { left: 62.6%; top: 36.1%; width: 6.8%; height: 22%; border-radius: 50%; z-index: 6; }
-    .map-hud-plus-gem   { left: 89.8%; top: 36.1%; width: 6.8%; height: 22%; border-radius: 50%; z-index: 6; }
-    .map-hud-plus-heart { left: 78.2%; top: 64.5%; width: 6.8%; height: 22%; border-radius: 50%; z-index: 6; }
+    .map-hud-plus-coin  { left: 62.5%; top: 42%; width: 6.8%; height: 22%; border-radius: 50%; z-index: 6; }
+    .map-hud-plus-gem   { left: 88.2%; top: 42%; width: 6.8%; height: 22%; border-radius: 50%; z-index: 6; }
+    .map-hud-plus-heart { left: 77.5%; top: 63%; width: 6.8%; height: 22%; border-radius: 50%; z-index: 6; }
     .map-hud-settings-btn {
-      left: 88.0%;
-      top: 65.5%;
+      left: 87.5%;
+      top: 63%;
       width: 9.2%;
       aspect-ratio: 1 / 1;
       border-radius: 50%;
@@ -1782,6 +1791,9 @@
     }
     .nav-sprite-btn:active {
       transform: translate(-50%, -50%) scale(0.92);
+    }
+    .nav-sprite-btn:not(:active) {
+      transition: transform 180ms cubic-bezier(0.22, 1.4, 0.36, 1);
     }
     .nav-sprite-btn.slot-shop     { left: 14.35%; top: 58.6%; }
     .nav-sprite-btn.slot-missions { left: 26.87%; top: 58.2%; }
@@ -3200,8 +3212,8 @@
     }
     .hud4k-settings-hitbox {
       position: absolute;
-      left: 90.2%;
-      top: 49%;
+      left: 90.0%;
+      top: 50%;
       transform: translate(-50%, -50%);
       width: 9.8%;
       aspect-ratio: 1 / 1;
@@ -3225,8 +3237,8 @@
     }
     .hud4k-stage-slot {
       position: absolute;
-      left: 10.2%;
-      top: 49%;
+      left: 10.5%;
+      top: 50%;
       transform: translate(-50%, -50%);
       width: 9.6%;
       height: 46%;
@@ -3254,8 +3266,8 @@
     }
     .hud4k-moves-slot {
       position: absolute;
-      left: 28.3%;
-      top: 49%;
+      left: 29.0%;
+      top: 50%;
       transform: translate(-50%, -50%);
       width: 17.5%;
       height: 60%;
@@ -3294,8 +3306,8 @@
     }
     .hud4k-goals-slot {
       position: absolute;
-      left: 63.8%;
-      top: 49%;
+      left: 61.5%;
+      top: 50%;
       transform: translate(-50%, -50%);
       width: 38.5%;
       height: 46%;
@@ -4415,26 +4427,83 @@
 
     .royal-shop-card {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 23px 16px 13px;
-      min-height: 148px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      container-type: inline-size;
+      display: block;
+      padding: 0;
+      min-height: 0;
       text-align: center;
-      gap: 3px;
       border-radius: 16px;
       background: transparent;
       border: none;
       box-shadow: none;
       overflow: hidden;
     }
+    .royal-shop-card .shop-card-title {
+      position: absolute;
+      left: 8%;
+      top: 12%;
+      width: 84%;
+      height: 17%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: "Lilita One", "Fredoka", sans-serif;
+      font-size: clamp(9px, 7cqw, 16px);
+      line-height: 1;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: #2e1065;
+      pointer-events: none;
+    }
+    .royal-shop-card .shop-card-item-icon {
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      width: 38%;
+      height: 38%;
+      transform: translate(-50%, -50%);
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .royal-shop-card .shop-card-quantity {
+      position: absolute;
+      left: 50%;
+      top: 69%;
+      width: 78%;
+      height: 10%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: clamp(9px, 6.2cqw, 14px);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .royal-shop-card .shop-card-buy {
+      position: absolute;
+      left: 50%;
+      top: 88%;
+      width: 78%;
+      height: 17%;
+      min-height: 0 !important;
+      transform: translate(-50%, -50%);
+      padding: 0 3%;
+      font-size: clamp(8px, 5.8cqw, 13px);
+      overflow: hidden;
+      white-space: nowrap;
+      z-index: 2;
+    }
     .royal-shop-card > img.card-frame-bg {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: fill;
+      object-fit: contain;
       pointer-events: none;
       z-index: 0;
     }
@@ -4799,15 +4868,29 @@
       }
     }
 
-    .tut-finger-guide {
+    .tut-pulse-ring {
       position: absolute;
       z-index: 33;
       pointer-events: none;
-      font-size: 2rem;
-      line-height: 1;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
-      will-change: transform;
-      animation: tutFingerSwipe 1.35s ease-in-out infinite;
+      width: var(--tut-cell-size, 38px);
+      height: var(--tut-cell-size, 38px);
+      border: 3px solid #ffe77a;
+      border-radius: 50%;
+      box-sizing: border-box;
+      background: rgba(250, 204, 21, 0.12);
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.18), 0 0 18px rgba(255, 221, 90, 0.9);
+      transform: translate(-50%, -50%);
+      animation: tutTargetPulse 1.15s ease-in-out infinite;
+    }
+    .tut-pulse-ring.is-destination {
+      border-color: #a5f3fc;
+      background: rgba(34, 211, 238, 0.12);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.16), 0 0 18px rgba(103, 232, 249, 0.9);
+      animation-delay: 0.35s;
+    }
+    @keyframes tutTargetPulse {
+      0%, 100% { opacity: 0.72; scale: 0.88; }
+      50% { opacity: 1; scale: 1.12; }
     }
 
     @keyframes tutFingerSwipe {
@@ -5710,6 +5793,8 @@
           const q = query(
             collection(db, "users"),
             orderBy("highestStage", "desc"),
+            orderBy("totalStars", "desc"),
+            orderBy("totalScore", "desc"),
             limit(lim)
           );
           const snap = await Promise.race([
@@ -5727,9 +5812,13 @@
             for (const v of Object.values(starsMap)) totalStars += Math.max(0, Math.min(3, Math.floor(Number(v) || 0)));
             const ev = d.events && typeof d.events === "object" ? d.events : d;
             const prof = d.profile && typeof d.profile === "object" ? d.profile : d;
+            const displayName = String(prof.displayName || prof.name || d.displayName || d.name || "Player").slice(0, 28);
+            const photoURL = String(prof.photoURL || d.photoURL || "");
             entries.push({
               uid: docSnap.id,
-              name: String(prof.name || d.name || "Royal Hero").slice(0, 28),
+              name: displayName,
+              displayName,
+              photoURL: /^https:\/\/[^"'<>\s]+$/i.test(photoURL) ? photoURL : "",
               avatarId: String(prof.avatarId || d.avatarId || "avatar_01"),
               highestLevel: Math.max(1, Math.floor(Number(d.highestStage || d.highestLevel || 1))),
               totalStars,
@@ -6152,8 +6241,10 @@
         match4: 120,
         match5OrLT: 200,
         obstacleHit: 100,
+        creamClear: 20,
+        jellyClear: 1000,
         cascadeCap: 2.0,
-        remainingMoveBonus: 1500,
+        remainingMoveBonus: 3000,
       };
 
       const VICTORY_REWARDS_BY_STARS = {
@@ -6404,12 +6495,17 @@
         return "";
       }
 
+      function getSafeProfilePhotoUrl(value) {
+        const url = String(value || "").trim();
+        return /^https:\/\/[^"'<>\s]+$/i.test(url) ? url : "";
+      }
+
       function getImg(path) {
         if (!path) return null;
         if (assetImgs.has(path)) return assetImgs.get(path);
         const norm = normalizeAssetPath(path);
         if (assetImgs.has(norm)) return assetImgs.get(norm);
-        if (norm.startsWith("./assets/")) {
+        if (norm.startsWith("./assets/") || norm.startsWith("./public/assets/")) {
           const img = new Image();
           img.onload = () => {
             img.dataset.broken = "0";
@@ -6442,6 +6538,7 @@
           account: "guest",
           loggedIn: false,
           name: "Royal Hero",
+          photoURL: "",
           lang: "en",
           _enUiV1: true,
           avatarId: "avatar_01",
@@ -6603,14 +6700,21 @@
       }
 
       function buildCloudPlayerPayload() {
+        const currentUser = window.CMRFB?.getCurrentUser?.();
+        const displayName = String(player.name || currentUser?.displayName || "Royal Hero").slice(0, 32);
+        const highestLevel = Math.max(1, Number(player.highestStage) || 1);
         return {
+          uid: String(currentUser?.uid || player.uid || ""),
+          displayName,
+          photoURL: getSafeProfilePhotoUrl(currentUser?.photoURL || player.photoURL || ""),
           account: player.account || "guest",
-          name: String(player.name || "Royal Hero").slice(0, 32),
+          name: displayName,
           avatarId: player.avatarId || "avatar_01",
           frameId: player.frameId || "frame_01",
           lang: player.lang || "en",
           email: player.email || "",
-          highestStage: Math.max(1, Number(player.highestStage) || 1),
+          highestStage: highestLevel,
+          highestLevel,
           selectedRealmIndex: Math.max(1, Number(player.selectedRealmIndex) || 1),
           starsByStage: { ...(player.starsByStage || {}) },
           unlockedRealmsSeen: { ...(player.unlockedRealmsSeen || { "1": true }) },
@@ -6729,6 +6833,8 @@
           if (typeof cloudDoc.winStreak === "number") player.winStreak = Math.max(0, cloudDoc.winStreak);
           if (typeof cloudDoc.selectedRealmIndex === "number") player.selectedRealmIndex = cloudDoc.selectedRealmIndex;
           if (prof.name && typeof prof.name === "string") player.name = prof.name.slice(0, 32);
+          const cloudPhoto = getSafeProfilePhotoUrl(prof.photoURL || cloudDoc.photoURL || "");
+          if (cloudPhoto) player.photoURL = cloudPhoto;
           if (prof.avatarId) {
             player.avatarId = window.CMRRoyalUI ? window.CMRRoyalUI.normalizeAvatarId(prof.avatarId) : prof.avatarId;
           }
@@ -6809,6 +6915,7 @@
           player.loggedIn = true;
           player.uid = user.uid;
           if (user.email) player.email = user.email;
+          if (user.photoURL) player.photoURL = getSafeProfilePhotoUrl(user.photoURL);
           if (
             user.displayName &&
             (!player.name || player.name === "البطل الملكي" || player.name === "Royal Player" || player.name === "Google Royal" || player.name === "Facebook Royal")
@@ -6854,6 +6961,11 @@
 
         window.addEventListener("cmrfb-online", () => {
           flushCloudSaveNow().catch(() => {});
+          refreshRealPlayersCache(true).then((res) => {
+            if (res?.ok && activeScreen === "worldMap" && WorldMap4kController.tilesBuilt) {
+              WorldMap4kController.drawFrame(true);
+            }
+          }).catch(() => {});
         });
 
         fb.consumeRedirectResult().then((res) => {
@@ -6979,6 +7091,7 @@
         let step = 0;
         let sfxDecodeStarted = false;
         const sfxBuffers = new Map();
+        const toneCooldownAt = new Map();
         const melody = [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25];
 
         const SFX_MANIFEST = {
@@ -7065,6 +7178,11 @@
 
         function tone(freq, dur, type = "sine", gainVal = 0.14, delay = 0, slideTo = null) {
           if (!player.sfxOn || document.hidden) return;
+          const toneKey = `${type}:${Math.round(freq)}`;
+          const nowMs = performance.now();
+          const lastToneMs = toneCooldownAt.get(toneKey) || 0;
+          if (nowMs - lastToneMs < 50) return;
+          toneCooldownAt.set(toneKey, nowMs);
           const ac = ensure();
           if (!ac) return;
           const t0 = ac.currentTime + delay;
@@ -7200,9 +7318,8 @@
           swap: () => playBuf("swap") || tone(420, 0.09, "sine", 0.12, 0, 560),
           invalid: () => playBuf("invalid") || (tone(240, 0.1, "sawtooth", 0.09, 0, 170), tone(180, 0.12, "sawtooth", 0.08, 0.09, 140)),
           pop: (combo = 1) => {
-            const rate = window.CMRMasterCore
-              ? window.CMRMasterCore.getCascadePitchMultiplier(combo)
-              : Math.min(2.0, 1.0 + Math.max(0, combo - 1) * 0.14);
+            const pentatonic = [1, 1.122, 1.260, 1.498, 1.682, 2];
+            const rate = pentatonic[Math.min(5, Math.max(0, Math.floor(combo) - 1))];
             if (playBuf("pop", rate)) return;
             const base = 440 * rate;
             tone(base, 0.12, "triangle", 0.16, 0, base * 1.18);
@@ -7216,6 +7333,7 @@
           comboDoubleColorBall: () => playBuf("comboDoubleColorBall") || (tone(180, 0.4, "sawtooth", 0.2, 0, 55), tone(720, 0.32, "sine", 0.14, 0.04, 1680)),
           hammer: () => playBuf("hammer") || (tone(260, 0.18, "sawtooth", 0.16, 0, 92), tone(680, 0.12, "triangle", 0.12, 0.02, 420)),
           wand: () => playBuf("wand") || [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.14, "sine", 0.12, i * 0.03)),
+          chocolatePlop: () => tone(185, 0.13, "sine", 0.075, 0, 112),
           obstacleHit: (type = "") => {
             let key = "obsCrate";
             if (type === "crystal_ice_dome" || type === "starlight_mirror" || type === "frost_macaron_safe") key = "obsIce";
@@ -7896,9 +8014,13 @@
           if (p && typeof p.catch === "function") p.catch(() => {});
         }
       }
+      // Unlock Web Audio on the first real pointer gesture; keep video unlock separate.
+      window.addEventListener("pointerdown", () => Sound.unlock(), { once: true, passive: true });
       ["pointerdown", "touchstart", "click"].forEach((evt) => {
         window.addEventListener(evt, unlockVideoAudioOnFirstGesture, { once: true, passive: true });
       });
+
+      let royalUiSpritesPromise = Promise.resolve([]);
 
       function preloadRoyalUiSprites() {
         const urls = [
@@ -7941,11 +8063,24 @@
           "./assets/royal_pack/02_screens_transparent/scr_language_10_buttons.webp",
           "./assets/royal_pack/02_screens_transparent/scr_account.webp",
         ];
-        urls.forEach((u) => {
+        const uniqueUrls = [...new Set(urls.filter(Boolean))];
+        return Promise.allSettled(uniqueUrls.map((url) => new Promise((resolve) => {
           const im = new Image();
           im.decoding = "async";
-          im.src = u;
-          if (typeof im.decode === "function") im.decode().catch(() => {});
+          im.onload = () => {
+            if (typeof im.decode === "function") im.decode().then(() => resolve({ url, ok: true })).catch(() => resolve({ url, ok: false }));
+            else resolve({ url, ok: true });
+          };
+          im.onerror = () => resolve({ url, ok: false });
+          im.src = url;
+          if (im.complete && im.naturalWidth > 0) {
+            if (typeof im.decode === "function") im.decode().then(() => resolve({ url, ok: true })).catch(() => resolve({ url, ok: false }));
+            else resolve({ url, ok: true });
+          }
+        }))).then((results) => {
+          const failed = results.filter((item) => item.status !== "fulfilled" || !item.value?.ok);
+          if (failed.length) console.warn("[CMR] Some royal UI sprites could not be preloaded:", failed.length);
+          return results;
         });
       }
 
@@ -8247,8 +8382,24 @@
         return frag;
       }
 
+      function applyProgressiveLobbyUnlocks() {
+        const level = Math.max(1, Number(player.highestStage) || 1);
+        // Unlock each secondary feature only after the player has cleared its introduction level.
+        const gates = [
+          ["livingNavShop", 3],       // Shop after clearing Stage 2
+          ["livingNavMissions", 4],   // Daily Missions after clearing Stage 3
+          ["btnEventWheel", 6],       // Lucky Spin after clearing Stage 5
+          ["btnHudTeam", 11],         // Royal Team after clearing Stage 10
+        ];
+        for (const [id, requiredLevel] of gates) {
+          const button = $(id);
+          if (button) button.classList.toggle("hidden", level < requiredLevel);
+        }
+      }
+
       function renderLivingHud() {
         syncHearts();
+        applyProgressiveLobbyUnlocks();
         applyLanguageDirection();
         const lvEl = $("livingPlayerLv");
         const nmEl = $("livingPlayerName");
@@ -8258,10 +8409,18 @@
         const avImg = $("livingAvatarImg");
         const pinAvImg = $("worldMapPinAvatar");
         const av = AVATAR_LIST.find((a) => a.id === player.avatarId) || AVATAR_LIST[0];
-        if (avImg && av) avImg.src = av.path;
-        if (pinAvImg && av) pinAvImg.src = av.path;
+        const profilePhoto = getSafeProfilePhotoUrl(player.photoURL);
+        const avatarSrc = profilePhoto || av?.path || "./icon-192.png";
+        if (avImg && avImg.getAttribute("src") !== avatarSrc) avImg.src = avatarSrc;
+        if (pinAvImg) {
+          const pinPhotoKey = profilePhoto ? `photo:${profilePhoto}` : `avatar:${av?.id || "default"}`;
+          if (pinAvImg.dataset.pinPhotoKey !== pinPhotoKey) {
+            pinAvImg.dataset.pinPhotoKey = pinPhotoKey;
+            pinAvImg.src = avatarSrc;
+          }
+        }
         if (lvEl) lvEl.textContent = `LV. ${player.highestStage}`;
-        if (nmEl) nmEl.textContent = String(player.name || "Royal Hero").slice(0, 18);
+        if (nmEl) nmEl.textContent = String(player.name || "Royal Hero").slice(0, 28);
         if (heartsEl) {
           heartsEl.textContent = hasUnlimitedHearts() ? "∞" : `${player.hearts}`;
         }
@@ -8368,7 +8527,7 @@
         return realPlayersFetchPromise;
       }
 
-      function claimRoadChestIfReady(stageNum) {
+      function claimRoadChestIfReady(stageNum, onCollect = null) {
         const core = window.CMRMasterCore;
         if (!core || !core.isRoadChestMilestone(stageNum)) return false;
         const claimed = Array.isArray(player.roadChestsClaimed) ? player.roadChestsClaimed : [];
@@ -8381,6 +8540,11 @@
         if (rew.hammer) player.boosters.hammer = (player.boosters.hammer || 0) + rew.hammer;
         if (rew.rocket) player.boosters.rocket = (player.boosters.rocket || 0) + rew.rocket;
         if (rew.wrapped) player.boosters.wrapped = (player.boosters.wrapped || 0) + rew.wrapped;
+        if (rew.unlimitedHeartMinutes) {
+          const now = Date.now();
+          player.unlimitedHeartUntil = Math.max(now, Number(player.unlimitedHeartUntil) || 0) + rew.unlimitedHeartMinutes * 60 * 1000;
+          syncUnifiedTimers();
+        }
         savePlayer();
         renderLivingHud();
         updateBoosterDockUI();
@@ -8388,9 +8552,23 @@
         openClaimRewardModal({
           title: `Road Chest · Stage ${stageNum}`,
           icon: ROYAL_ROAD_CHEST_SRC,
-          amountText: `+${rew.coins}🪙  +${rew.gems}💎`,
+          amountText: `+${rew.coins}🪙  +${rew.gems}💎${rew.unlimitedHeartMinutes ? `  +${rew.unlimitedHeartMinutes}m ❤️` : ""}`,
+          onCollect,
         });
         return true;
+      }
+
+      function claimNextPassedRoadChest() {
+        const core = window.CMRMasterCore;
+        if (!core) return false;
+        const highest = Math.max(1, Number(player.highestStage) || 1);
+        const claimed = new Set(Array.isArray(player.roadChestsClaimed) ? player.roadChestsClaimed : []);
+        for (let stage = core.ROAD_CHEST_INTERVAL; stage < highest; stage += core.ROAD_CHEST_INTERVAL) {
+          if (!claimed.has(stage)) {
+            return claimRoadChestIfReady(stage, () => claimNextPassedRoadChest());
+          }
+        }
+        return false;
       }
 
       const WorldMap4kController = {
@@ -8425,6 +8603,7 @@
         lastCycleIndex: -1,
         maxAvailableLevel: Infinity,
         _lastRenderKey: "",
+        _lastPlayerPinStage: null,
 
         resolveRealMaxAvailableLevel() {
           const explicitCap = Number(window.Match3Progression?.maxAvailableLevel || manifest?.maxAvailableLevel || 0);
@@ -8600,7 +8779,7 @@
             startPos: this.pos,
             endPos: targetPos,
             startTime: performance.now(),
-            duration: 460,
+            duration: behavior === "unlock" ? 1200 : 460,
           };
           this.ensureLoop();
         },
@@ -8839,13 +9018,22 @@
             const localIdx = (highest - 1) % M4K.STAGES_PER_CYCLE;
             const node = M4K.BAKED_STAGE_NODES[localIdx] || M4K.BAKED_STAGE_NODES[0];
             const pinX = this.tileOffsetX + node.xPercent * this.tileDrawW;
+            if (this._lastPlayerPinStage !== null && highest > this._lastPlayerPinStage && this.playerPinEl) {
+              this.playerPinEl.classList.remove("is-unlocking");
+              void this.playerPinEl.offsetWidth;
+              this.playerPinEl.classList.add("is-unlocking");
+              setTimeout(() => this.playerPinEl?.classList.remove("is-unlocking"), 760);
+            }
+            this._lastPlayerPinStage = highest;
             const activeRadius = Math.max(17, Math.min(25, this.viewW * 0.055));
             const pinY = activeTileInfo.drawY + node.yPercent * this.tileDrawH - activeRadius * 0.72;
             const pinAvEl = $("worldMapPinAvatar");
             const avDef = AVATAR_LIST.find((a) => a.id === player.avatarId) || AVATAR_LIST[0];
-            if (pinAvEl && avDef && pinAvEl.dataset.avId !== avDef.id) {
-              pinAvEl.dataset.avId = avDef.id;
-              pinAvEl.src = avDef.path;
+            const profilePhoto = getSafeProfilePhotoUrl(player.photoURL);
+            const pinPhotoKey = profilePhoto ? `photo:${profilePhoto}` : `avatar:${avDef?.id || "default"}`;
+            if (pinAvEl && avDef && pinAvEl.dataset.pinPhotoKey !== pinPhotoKey) {
+              pinAvEl.dataset.pinPhotoKey = pinPhotoKey;
+              pinAvEl.src = profilePhoto || avDef.path;
             }
             if (pinY > -120 && pinY < this.viewH + 120) {
               this.playerPinEl.style.left = `${pinX.toFixed(1)}px`;
@@ -8887,8 +9075,9 @@
                 if (fy < -60 || fy > this.viewH + 60) continue;
                 const lead = grp.primary || grp;
                 const av = AVATAR_LIST.find((a) => a.id === lead.avatarId) || AVATAR_LIST[0];
+                const photo = getSafeProfilePhotoUrl(lead.photoURL);
                 const more = Math.max(0, Number(grp.extraCount) || 0);
-                pinItems.push({ fx, fy, av: av ? av.path : "./icon-192.png", name: String(lead.displayName || "Player"), more });
+                pinItems.push({ fx, fy, av: photo || (av ? av.path : "./icon-192.png"), name: String(lead.displayName || lead.name || "Player"), more });
               }
               const sig = pinItems.map((it) => `${it.fx.toFixed(0)},${it.fy.toFixed(0)},${it.more}`).join("|");
               if (sig !== this._friendPinsKey) {
@@ -8972,7 +9161,8 @@
               }, 540);
             }, 160);
           } else if (autoScroll || this.pos === null) {
-            this.focusInitialStage();
+            if (autoScroll && this.pos !== null) this.scrollToLevel(player.highestStage, "unlock");
+            else this.focusInitialStage();
           } else {
             this.pos = M4K.clampPos(this.pos);
           }
@@ -9192,7 +9382,8 @@
 
       const SHOP_TAB_HISTORY = [];
 
-      function openShopModal(activeTab = "gems") {
+      async function openShopModal(activeTab = "gems") {
+        await royalUiSpritesPromise;
         const ui = window.CMRRoyalUI;
         const tabId = ui ? ui.normalizeShopTab(activeTab) : "gems";
         if (SHOP_TAB_HISTORY[SHOP_TAB_HISTORY.length - 1] !== tabId) {
@@ -9262,17 +9453,17 @@
 
             card.innerHTML = `
               <img class="card-frame-bg" src="${bgSrc}" alt="" />
-              <div style="font-size:9.5px;font-weight:700;color:#2e1065;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;line-height:1.1;">${titleTxt}</div>
-              <img src="${item.icon || "./assets/royal_v3/icon_gem.png"}" style="width:36px;height:36px;object-fit:contain;" alt="" />
-              <div class="royal-gold-text" style="font-size:13px;line-height:1;font-variant-numeric:tabular-nums;">${item.amountLabel || ""}</div>
+              <div class="shop-card-title">${titleTxt}</div>
+              <img class="shop-card-item-icon" src="${item.icon || "./assets/royal_v3/icon_gem.png"}" alt="" />
+              <div class="shop-card-quantity royal-gold-text">${item.amountLabel || ""}</div>
             `;
 
             const buyBtn = document.createElement("button");
             buyBtn.type = "button";
-            buyBtn.className = `popup-mini-btn ${item.currency === "coins" ? "is-gold" : "is-green"}`;
+            buyBtn.className = `popup-mini-btn shop-card-buy ${item.currency === "coins" ? "is-gold" : "is-green"}`;
             buyBtn.dataset.shopItem = item.id;
             buyBtn.textContent = priceLabel;
-            buyBtn.style.cssText = "width:78%;min-height:22px;max-width:100%;box-shadow:none;display:flex;align-items:center;justify-content:center;line-height:1;font-variant-numeric:tabular-nums;";
+            buyBtn.style.cssText = "max-width:100%;box-shadow:none;display:flex;align-items:center;justify-content:center;line-height:1;font-variant-numeric:tabular-nums;";
             buyBtn.onclick = () => {
               Sound.click();
               const res = ui.applyShopPurchase(player, item.id, Date.now());
@@ -9553,22 +9744,26 @@
           player.weeklyLeagueScore = 0;
           savePlayer();
         }
-        const myUid = window.CMRFB?.getCurrentUser?.()?.uid || "__me__";
-        const myStars = window.CMRMasterCore
-          ? window.CMRMasterCore.computeTotalStars(player.starsByStage)
-          : Object.values(player.starsByStage || {}).reduce((a, b) => a + (Number(b) || 0), 0);
-        const myScore = tab === "daily"
-          ? Math.max(0, Number(player.totalCleared || 0) * 100)
-          : Math.max(0, Number(player.totalScore || player.weeklyLeagueScore || 0));
-        const combined = [...cachedRealPlayers, {
-          uid: myUid,
-          name: player.name || "Royal Hero",
-          avatarId: player.avatarId || "avatar_01",
-          highestLevel: Math.max(1, Number(player.highestStage) || 1),
-          totalStars: myStars,
-          totalScore: myScore,
-          isMe: true,
-        }];
+        const myUid = window.CMRFB?.getCurrentUser?.()?.uid || "";
+        const combined = [...cachedRealPlayers];
+        if (myUid) {
+          const myStars = window.CMRMasterCore
+            ? window.CMRMasterCore.computeTotalStars(player.starsByStage)
+            : Object.values(player.starsByStage || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+          const myScore = tab === "daily"
+            ? Math.max(0, Number(player.totalCleared || 0) * 100)
+            : Math.max(0, Number(player.totalScore || player.weeklyLeagueScore || 0));
+          combined.push({
+            uid: myUid,
+            name: player.name || "Royal Hero",
+            photoURL: getSafeProfilePhotoUrl(player.photoURL),
+            avatarId: player.avatarId || "avatar_01",
+            highestLevel: Math.max(1, Number(player.highestStage) || 1),
+            totalStars: myStars,
+            totalScore: myScore,
+            isMe: true,
+          });
+        }
         return window.CMRMasterCore
           ? window.CMRMasterCore.sortRealLeaderboard(combined, myUid, 50)
           : combined;
@@ -10890,6 +11085,19 @@
       const boardCanvas = $("boardCanvas");
       const ctx = boardCanvas.getContext("2d");
 
+      // Reusable pool for every particle rendered on the single board canvas.
+      // Reuse objects instead of allocating fresh shard/sparkle/bubble objects each cascade.
+      const particlePool = [];
+      const PARTICLE_POOL_LIMIT = 320;
+      function acquireParticle(data) {
+        const particle = particlePool.pop() || {};
+        Object.assign(particle, data);
+        return particle;
+      }
+      function releaseParticle(particle) {
+        if (particle && particlePool.length < PARTICLE_POOL_LIMIT) particlePool.push(particle);
+      }
+
       const game = {
         state: "idle", // idle | playing | resolving | paused | won | lost
         stageNumber: 1,
@@ -10911,6 +11119,11 @@
         selected: null,
         dragStart: null,
         swapAnim: null,
+        idleSince: performance.now(),
+        smartHintMove: null,
+        inputBufferWindowStart: 0,
+        inputBufferUntil: 0,
+        queuedSwipe: null,
         particles: [],
         beams: [],
         fishes: [],
@@ -10927,6 +11140,10 @@
         lastFrameTs: 0,
         dirty: true,
         royalSpreadBrokenThisTurn: false,
+        chocolateBrokenThisTurn: false,
+        chocolateSeenThisStage: false,
+        chocolateClearBonusAwarded: false,
+        chocolateOozes: [],
         turnCounter: 0,
         uidSeq: 1,
         score: 0,
@@ -10937,6 +11154,9 @@
 
       function touchTurnActivity() {
         game.turnLastProgressTs = performance.now();
+        game.idleSince = game.turnLastProgressTs;
+        game.smartHintMove = null;
+        game.hintStartedAt = 0;
       }
 
       function scheduleTurnWatchdog(runId, token) {
@@ -10956,13 +11176,18 @@
         game.resolveWatchdog = setTimeout(check, 2500);
       }
 
-      function computeStarThresholds(stageNum) {
-        const s = Math.max(1, Number(stageNum) || 1);
-        if (s === 1) return [1500, 4800, 9200];
-        const s1 = 1800 + Math.min(s, 250) * 18;
-        const s2 = Math.round(s1 * 2.55);
-        const s3 = Math.round(s1 * 4.75);
-        return [s1, s2, s3];
+      function computeStarThresholds(stageNum, cfg = null) {
+        const explicit = cfg?.starThresholds;
+        if (Array.isArray(explicit) && explicit.length === 3 &&
+            explicit.every(n => Number.isFinite(n) && n > 0) &&
+            explicit[0] <= explicit[1] && explicit[1] <= explicit[2]) return [...explicit];
+        const stage = Math.max(1, Number(stageNum) || 1);
+        // Until a level supplies an estimate, preserve its previous first-star
+        // target as the 40% reference rather than changing level difficulty blindly.
+        const oldFirst = stage === 1 ? 1500 : 1800 + Math.min(stage, 250) * 18;
+        const estimate = Number.isFinite(cfg?.expectedWinScore) && cfg.expectedWinScore > 0
+          ? cfg.expectedWinScore : oldFirst / 0.4;
+        return [0.4, 0.75, 1.1].map(ratio => Math.round(estimate * ratio));
       }
 
       function computeEarnedStars(score, thresholds, goalsComplete = true) {
@@ -11021,42 +11246,56 @@
         return arr[Math.floor(Math.random() * arr.length)];
       }
 
-      // Section 10: Anti-streak spawner + last-5-moves objective assist + hidden rubber-band assist
+      // Section 10: Anti-streak spawner + last-moves objective assist + hidden rubber-band assist.
+      // Reject a color only when placing it here would complete three equal candies
+      // in a horizontal or vertical line, regardless of scan/fall direction.
+      function wouldCreateSpawnStreak(r, c, color) {
+        const axes = [[0, 1], [1, 0]];
+        for (const [dr, dc] of axes) {
+          const pairs = [[-2, -1], [-1, 1], [1, 2]];
+          for (const [a, b] of pairs) {
+            const p1 = game.board?.[r + dr * a]?.[c + dc * a]?.piece;
+            const p2 = game.board?.[r + dr * b]?.[c + dc * b]?.piece;
+            if (p1 && p2 && !p1.kind && !p2.kind && p1.color === color && p2.color === color) return true;
+          }
+        }
+        return false;
+      }
+
       function pickSmartSpawnColor(r, c) {
         const arr = game.activeColors;
         if (!Array.isArray(arr) || arr.length <= 1) return randomColor();
-        const below1 = game.board?.[r + 1]?.[c]?.piece?.color || null;
-        const below2 = game.board?.[r + 2]?.[c]?.piece?.color || null;
-        const left1 = game.board?.[r]?.[c - 1]?.piece?.color || null;
-        const left2 = game.board?.[r]?.[c - 2]?.piece?.color || null;
-        const blocked = new Set();
-        if (below1 && below1 === below2) blocked.add(below1);
-        if (left1 && left1 === left2) blocked.add(left1);
+        const blocked = new Set(arr.filter(color => wouldCreateSpawnStreak(r, c, color)));
+        const adjacentColors = [
+          game.board?.[r - 1]?.[c]?.piece?.color,
+          game.board?.[r + 1]?.[c]?.piece?.color,
+          game.board?.[r]?.[c - 1]?.piece?.color,
+          game.board?.[r]?.[c + 1]?.piece?.color
+        ].filter(color => color && arr.includes(color) && !blocked.has(color));
 
         const failCount = Number(player.failCount?.[String(game.stageNumber)] || 0);
         const assist = window.CMRMasterCore?.computeRubberBandAssist
           ? window.CMRMasterCore.computeRubberBandAssist(failCount)
           : { active: false, goalColorBoost: 0, extraSpecialChance: 0 };
 
-        // Objective assist during final 5 moves (or when rubber-band assist is active)
+        // Objective assist during the final 3–5 moves: +7% target-color weighting.
         const objColors = (game.goals || [])
           .filter((g) => g.kind === "color" && g.remaining > 0 && arr.includes(g.id) && !blocked.has(g.id))
           .map((g) => g.id);
         const movesLowBias = (game.movesLeft || 0) <= 5 ? 0.07 : 0;
         const rbBias = assist.active ? Number(assist.goalColorBoost || 0) : 0;
-        if (objColors.length > 0 && Math.random() < (movesLowBias + rbBias)) {
+        if (objColors.length > 0 && Math.random() < Math.min(0.15, movesLowBias + rbBias)) {
           return objColors[Math.floor(Math.random() * objColors.length)];
         }
 
-        // Hidden rubber-banding gently matches a nearby neighbor after 5+ consecutive fails
-        if (assist.active && Math.random() < Number(assist.extraSpecialChance || 0) * 2) {
-          const neighborCandidates = [below1, left1].filter((col) => col && arr.includes(col) && !blocked.has(col));
-          if (neighborCandidates.length > 0) {
-            return neighborCandidates[Math.floor(Math.random() * neighborCandidates.length)];
-          }
+        // Quiet loss-streak assist: bias toward a safe neighboring color that can
+        // help form a match without ever forcing an immediate three-in-a-row.
+        if (assist.active && adjacentColors.length > 0 &&
+            Math.random() < Math.min(0.35, Number(assist.extraSpecialChance || 0) * 2)) {
+          return adjacentColors[Math.floor(Math.random() * adjacentColors.length)];
         }
 
-        const allowed = arr.filter((col) => !blocked.has(col));
+        const allowed = arr.filter((color) => !blocked.has(color));
         const pool = allowed.length > 0 ? allowed : arr;
         return pool[Math.floor(Math.random() * pool.length)];
       }
@@ -11090,11 +11329,12 @@
         const tx = game.offsetX + c * game.cellPx;
         const ty = game.offsetY + r * game.cellPx;
         const safeHp = Number.isFinite(hp) ? Math.max(1, Number(hp)) : (uDef.defaultHp || 1);
+        if (type === "crown_choco_box" && game.stageNumber >= 51) game.chocolateSeenThisStage = true;
         return {
           uid: nextUid(),
           type: uDef.id || type,
-          row: uDef.row ?? 0,
-          color: uDef.color || "#7dd3fc",
+          row: uDef.row ?? (type === "crown_choco_box" ? 10 : 0),
+          color: uDef.color || (type === "crown_choco_box" ? "#92400e" : "#7dd3fc"),
           hp: safeHp,
           maxHp: safeHp,
           movable: Boolean(uDef.movable),
@@ -11180,6 +11420,7 @@
       }
 
       function getObstacleSpritePath(obs) {
+        if (obs?.type === "crown_choco_box") return "./assets/obstacles_v3/obs_choco_box_sheet.png";
         const uDef = getUnifiedObstacleDef(obs?.type);
         if (uDef && (uDef.sheetUrl || uDef.sprite)) return uDef.sheetUrl || uDef.sprite;
         return ROYAL_OBSTACLE_SHEETS_12[0];
@@ -11231,7 +11472,7 @@
         for (let i = 0; i < count; i++) {
           const ang = (Math.PI * 2 * i) / Math.max(1, count) + (Math.random() - 0.5) * 0.55;
           const spd = (kind === "bubble" ? 45 : 85) + Math.random() * (kind === "bubble" ? 85 : 195);
-          game.particles.push({
+          game.particles.push(acquireParticle({
             x: cx + (Math.random() - 0.5) * 6,
             y: cy + (Math.random() - 0.5) * 6,
             vx: Math.cos(ang) * spd,
@@ -11244,7 +11485,7 @@
             kind,
             rot: Math.random() * Math.PI * 2,
             vRot: (Math.random() - 0.5) * 14,
-          });
+          }));
         }
       }
 
@@ -11486,6 +11727,83 @@
         };
       }
 
+
+      // Section 20: normalize each generated stage into one inspectable data-driven schema.
+      function buildLevelDataSchema(stageNum, cfg, board) {
+        const rows = board.length;
+        const cols = board[0]?.length || 0;
+        const solids = [], overlays = [], underlays = [], chocolate = [], bombs = [], dropItems = [];
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          const cell = board[r]?.[c];
+          if (!cell) continue;
+          if (cell.obstacle) {
+            const item = { r, c, type: cell.obstacle.type, hp: cell.obstacle.hp };
+            solids.push(item);
+            if (/choco|chocolate/i.test(String(item.type))) chocolate.push({ ...item });
+          }
+          if (cell.floorBlocker) solids.push({ r, c, type: cell.floorBlocker.type, hp: cell.floorBlocker.hp, layer: "floor" });
+          if (cell.overlay) overlays.push({ r, c, type: cell.overlay.type, hp: cell.overlay.hp });
+          if (cell.underlay) underlays.push({ r, c, type: cell.underlay });
+          const piece = cell.piece;
+          if (piece && (/bomb/i.test(String(piece.kind || piece.type || "")) || piece.countdown != null))
+            bombs.push({ r, c, kind: piece.kind || piece.type || "timed_bomb", countdown: Number(piece.countdown ?? piece.timer ?? 0) });
+          if (piece && (piece.kind === "collect_item" || piece.kind === "drop_item" || piece.collectible === true))
+            dropItems.push({ r, c, kind: piece.kind || "collect_item", id: piece.id || piece.itemId || null });
+        }
+        const mask = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => board[r]?.[c] ? 1 : 0));
+        const symmetric = mask.every(line => line.every((value, c) => value === line[cols - 1 - c]));
+        const tierRaw = String(cfg.winRateTier || cfg.difficultyTier || "").toLowerCase();
+        const winRateTier = ["relief", "normal", "hard"].includes(tierRaw) ? tierRaw :
+          (stageNum % 10 === 0 || stageNum % 10 === 1 ? "relief" : (stageNum % 5 === 0 ? "hard" : "normal"));
+        return {
+          id: stageNum, moves: Number(cfg.moves) || 0,
+          colorsCount: Array.isArray(cfg.activeColors) ? cfg.activeColors.length : 0,
+          activeColors: Array.isArray(cfg.activeColors) ? [...cfg.activeColors] : [],
+          boardMask: mask, boardMaskSymmetric: symmetric, boardMaskIntentional: !symmetric,
+          goals: (Array.isArray(cfg.goals) ? cfg.goals : []).map(g => ({ ...g, target: Number(g.target ?? g.remaining ?? 0) })),
+          underlays, solids, overlays, chocolate, bombs,
+          portals: (Array.isArray(cfg.portalPairs) ? cfg.portalPairs : []).map(p => ({ ...p })),
+          dispensers: (Array.isArray(cfg.dispensers) ? cfg.dispensers : []).map(d => ({ ...d })),
+          dropItems, exitCols: Array.isArray(cfg.exitCols) ? [...cfg.exitCols] : [],
+          winRateTier, starThresholds: computeStarThresholds(stageNum, cfg),
+        };
+      }
+
+      function validateLevelDataSchema(schema) {
+        const errors = [], warnings = [];
+        const rows = schema?.boardMask?.length || 0;
+        const cols = rows ? schema.boardMask[0].length : 0;
+        if (!Number.isInteger(schema?.id) || schema.id < 1) errors.push("invalid level id");
+        if (!Number.isInteger(schema?.moves) || schema.moves < 1) errors.push("moves must be a positive integer");
+        if (!Number.isInteger(schema?.colorsCount) || schema.colorsCount < 3 || schema.colorsCount > 6) errors.push("colorsCount must be between 3 and 6");
+        if (!rows || !cols || schema.boardMask.some(line => !Array.isArray(line) || line.length !== cols || line.some(v => v !== 0 && v !== 1)))
+          errors.push("boardMask must be a rectangular 0/1 matrix");
+        if (!Array.isArray(schema?.goals) || schema.goals.length === 0 || schema.goals.some(g => !g || !Number.isFinite(g.target) || g.target < 1)) {
+          errors.push("every level needs goals with positive targets");
+        } else {
+          for (const goal of schema.goals) {
+            if (goal.kind === "collect_color" && !schema.activeColors.includes(goal.id))
+              errors.push("color goal is outside activeColors: " + goal.id);
+            if (goal.kind === "clear_obstacle") {
+              const placed = [...(schema.solids || []), ...(schema.overlays || [])].filter(item => item.type === goal.id).length;
+              if (placed < goal.target) errors.push("obstacle goal exceeds placed layers: " + goal.id);
+            }
+            if (goal.kind === "clear_underlay" && (schema.underlays || []).length < goal.target)
+              errors.push("underlay goal exceeds placed tiles");
+            if (goal.kind === "collect_item" && !(schema.exitCols || []).length)
+              errors.push("collectible goal has no collector exit");
+          }
+        }
+        const [s1, s2, s3] = schema?.starThresholds || [];
+        if (![s1, s2, s3].every(Number.isFinite) || !(s1 > 0 && s1 <= s2 && s2 <= s3)) errors.push("invalid star thresholds");
+        if (!schema?.boardMaskSymmetric && !schema?.boardMaskIntentional) warnings.push("asymmetric board mask is not marked intentional");
+        if (schema?.dropItems?.length) {
+          const exits = (schema.exitCols || []).filter(c => Number.isInteger(c) && c >= 0 && c < cols && schema.boardMask[rows - 1]?.[c] === 1);
+          if (!exits.length) errors.push("drop items have no playable bottom exit column");
+        }
+        return { valid: errors.length === 0, errors, warnings };
+      }
+
       function prepareDeterministicStage(stageNum) {
         const sNum = Math.max(1, Number(stageNum) || 1);
         const rawCfg = M3.generateStageConfig(sNum, player.winStreak);
@@ -11517,7 +11835,21 @@
           winStreakBonus: rawCfg.winStreakBonus
             ? { ...rawCfg.winStreakBonus, startingBoosters: [...(rawCfg.winStreakBonus.startingBoosters || [])] }
             : null,
+          // Optional linked magic portals: [{ id, exit:{r,c}, entry:{r,c}, color }]
+          portalPairs: Array.isArray(rawCfg.portalPairs)
+            ? rawCfg.portalPairs.map((pair) => ({ ...pair }))
+            : Array.isArray(rawCfg.magicPortals)
+            ? rawCfg.magicPortals.map((pair) => ({ ...pair }))
+            : [],
         };
+        if (new URLSearchParams(window.location.search).get("testPortals") === "1") {
+          cfg.portalPairs = [{
+            id: "A",
+            exit: { r: 2, c: 1 },
+            entry: { r: 7, c: 6 },
+            color: "#a78bfa",
+          }];
+        }
 
         // Build deterministic 8x10 playable cells first (zero legacy obstacles anywhere)
         const rng = makeSeededRng(sNum * 7919 + 1337);
@@ -11525,10 +11857,27 @@
         const board = Array.from({ length: ROWS }, (_, r) =>
           Array.from({ length: COLS }, (_, c) =>
             cfg.boardMask[r][c] === 1
-              ? { piece: null, obstacle: null, overlay: null, floorBlocker: null, exitPortal: false }
+              ? { piece: null, obstacle: null, overlay: null, floorBlocker: null, exitPortal: false, magicPortal: null, portalFlashUntil: 0 }
               : null
           )
         );
+
+        // Introduce fixed Jelly tiles in later stages; preserve explicit level layouts.
+        if (!Array.isArray(cfg.underlays) && sNum >= 20 && sNum % 5 === 0) {
+          cfg.underlays = [];
+          for (let r = 2; r <= 7; r++) {
+            for (let c = 1; c <= 6; c++) {
+              if (board[r][c] && (r + c + sNum / 5) % 3 === 0) cfg.underlays.push({ r, c });
+            }
+          }
+        }
+        // Optional fixed underlay tiles, independent of moving pieces and blockers.
+        // Level config: underlays: [{ r, c }] (one layer per playable cell).
+        for (const tile of (Array.isArray(cfg.underlays) ? cfg.underlays : [])) {
+          if (!tile || !Number.isInteger(tile.r) || !Number.isInteger(tile.c)) continue;
+          const cell = board[tile.r]?.[tile.c];
+          if (cell) cell.underlay = "jelly";
+        }
 
         if (sNum === 1) {
           // Stage 1: strictly ZERO obstacles, pure color goals (15 red + 15 blue), 25 generous moves
@@ -11615,10 +11964,27 @@
           cfg.goals = syncedGoals.slice(0, 3);
         }
 
-        // Mark exit portals on bottom-most active tile ONLY for collectible stages
-        if (cfg.goals.some((g) => g.kind === "collect_item") && Array.isArray(cfg.exitCols)) {
+        const jellyCount = board.flat().filter(cell => cell?.underlay === "jelly").length;
+        if (jellyCount > 0) {
+          cfg.goals = cfg.goals.filter(g => g.kind !== "clear_underlay").slice(0, 1);
+          cfg.goals.push({ kind: "clear_underlay", id: "jelly", target: jellyCount });
+        }
+
+        // Section 19: keep drop-item exits on safe bottom cells.
+        if (cfg.goals.some((g) => g.kind === "collect_item")) {
+          const isSafeExitColumn = (col) => {
+            if (!Number.isInteger(col) || col < 0 || col >= COLS) return false;
+            for (let r = ROWS - 1; r >= 0; r--) {
+              const cell = board[r][col];
+              if (!cell) continue;
+              return !cell.obstacle && !cell.floorBlocker;
+            }
+            return false;
+          };
+          const requestedExits = [...new Set((cfg.exitCols || []).filter(isSafeExitColumn))];
+          const fallbackExits = Array.from({ length: COLS }, (_, c) => c).filter(isSafeExitColumn);
+          cfg.exitCols = (requestedExits.length ? requestedExits : fallbackExits).slice(0, 3);
           for (const ec of cfg.exitCols) {
-            if (ec < 0 || ec >= COLS) continue;
             for (let r = ROWS - 1; r >= 0; r--) {
               if (board[r][ec]) {
                 board[r][ec].exitPortal = true;
@@ -11626,6 +11992,24 @@
               }
             }
           }
+        }
+
+        // Configure linked magic portals on playable cells only. Portals are overlays,
+        // never obstacles, and therefore do not change matching adjacency.
+        for (let i = 0; i < (cfg.portalPairs || []).length; i++) {
+          const pair = cfg.portalPairs[i];
+          const exit = pair?.exit;
+          const entry = pair?.entry;
+          if (!exit || !entry || (exit.r === entry.r && exit.c === entry.c)) continue;
+          if (![exit.r, exit.c, entry.r, entry.c].every(Number.isInteger)) continue;
+          const exitCell = board[exit.r]?.[exit.c];
+          const entryCell = board[entry.r]?.[entry.c];
+          if (!exitCell || !entryCell || exitCell.obstacle || entryCell.obstacle ||
+              exitCell.floorBlocker || entryCell.floorBlocker) continue;
+          const id = String(pair.id || String.fromCharCode(65 + i));
+          const color = String(pair.color || "#38bdf8");
+          exitCell.magicPortal = { id, role: "exit", color, target: { r: entry.r, c: entry.c } };
+          entryCell.magicPortal = { id, role: "entry", color, target: { r: exit.r, c: exit.c } };
         }
 
         // Fill non-solid open tiles deterministically avoiding initial 3-in-a-row matches
@@ -11644,6 +12028,12 @@
           }
         }
 
+        const levelSchema = buildLevelDataSchema(sNum, cfg, board);
+        const schemaValidation = validateLevelDataSchema(levelSchema);
+        cfg.levelSchema = levelSchema;
+        cfg.schemaValidation = schemaValidation;
+        if (!schemaValidation.valid) console.warn("[CMR] Level schema validation:", sNum, schemaValidation.errors);
+        if (schemaValidation.warnings.length) console.warn("[CMR] Level schema warnings:", sNum, schemaValidation.warnings);
         const prepared = { stageNum: sNum, cfg, board, placedCounts };
         game.preparedStage = prepared;
         return prepared;
@@ -11679,6 +12069,24 @@
             frame.appendChild(bHdr);
           }
 
+          // Soft Win Streak badge: show the active consecutive-win reward before Play.
+          const streakCount = Math.max(0, Number(player.winStreak) || 0);
+          const streakRewardLabel = streakCount >= 4
+            ? "Striped + Wrapped + Color Bomb"
+            : streakCount === 3
+            ? "Striped + Wrapped"
+            : streakCount === 2
+            ? "1 Striped Candy"
+            : "Win 1 level to start your streak";
+          const streakBadge = document.createElement("div");
+          streakBadge.className = "cmr-win-streak-preview";
+          streakBadge.style.cssText = "position:absolute;left:16%;top:22.2%;width:68%;min-height:5.4%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 9px;border-radius:999px;border:1px solid rgba(251,191,36,0.48);background:linear-gradient(90deg,rgba(60,24,112,0.82),rgba(111,54,160,0.78),rgba(60,24,112,0.82));box-shadow:0 2px 10px rgba(12,4,35,0.3);z-index:8;pointer-events:none;text-align:center;";
+          streakBadge.innerHTML = `
+            <span style="font-size:10px;font-weight:900;color:#fde68a;white-space:nowrap;">🔥 ${streakCount} WIN STREAK</span>
+            <span style="font-size:9px;font-weight:800;color:#fff;opacity:0.96;white-space:nowrap;">${streakRewardLabel}</span>
+          `;
+          frame.appendChild(streakBadge);
+
           // Top recessed dark-violet GOALS window (moves pill + up to 2 goal icons)
           const goalsBox = document.createElement("div");
           goalsBox.style.cssText = "position:absolute;left:13%;top:34.6%;width:74%;height:14.8%;display:flex;align-items:center;justify-content:space-evenly;gap:8px;padding:0 10px;z-index:8;pointer-events:none;";
@@ -11695,7 +12103,7 @@
             const slot = document.createElement("div");
             slot.style.cssText = "position:relative;width:54px;height:54px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:12px;background:rgba(46,16,101,0.52);";
             const gUrl = getUrl(g.sprite);
-            const gArtHtml = String(gUrl || "").includes("obstacles_v3/")
+            const gArtHtml = g.kind === "clear_underlay" ? `<span aria-label="Jelly" style="font-size:28px;color:#facc15;">◆</span>` : String(gUrl || "").includes("obstacles_v3/")
               ? `<span class="obs-sheet-icon" style="width:78%;height:78%;background-image:url('${gUrl}');" role="img" aria-label="${g.id}"></span>`
               : `<img src="${gUrl}" style="width:76%;height:76%;object-fit:contain;display:block;" alt="${g.id}" />`;
             slot.innerHTML = `
@@ -11803,6 +12211,10 @@
         const myRunId = game.stageRunId;
         game.state = "idle";
         game.stageNumber = stageNum;
+        game.chocolateBrokenThisTurn = false;
+        game.chocolateSeenThisStage = false;
+        game.chocolateClearBonusAwarded = false;
+        game.chocolateOozes = [];
         game.config = cfg;
         game.cols = C;
         game.rows = R;
@@ -11813,7 +12225,7 @@
         game.movesUsed = 0;
         game.lowMovesWarned = false;
         game.score = 0;
-        game.starThresholds = computeStarThresholds(stageNum);
+        game.starThresholds = computeStarThresholds(stageNum, cfg);
         game.activeColors = cfg.activeColors;
         game.armedBooster = null;
         game.selected = null;
@@ -11829,7 +12241,9 @@
         game.orbFocus = null;
         game.hammerFx = null;
         game.tutorialStep = stageNum === 1 ? 0 : -1;
-        game.tutorialActive = stageNum === 1;
+        const portalTestMode = new URLSearchParams(window.location.search).get("testPortals") === "1";
+        game.tutorialActive = stageNum === 1 && !portalTestMode;
+        game.portalTestMode = portalTestMode;
         game.tutorialGuide = null;
         game.turnCounter = 0;
         game.victoryAdDoubled = false;
@@ -11860,17 +12274,18 @@
         const obsTutEl = $("obsTutorialCardWrap");
         if (obsTutEl) { obsTutEl.innerHTML = ""; obsTutEl.classList.add("hidden"); }
 
-        // Spawn collectible items near the top of playable columns if stage has a collect_item goal
+        // Section 19: seed one drop item in each collector lane, up to the goal count.
         const colGoal = game.goals.find((g) => g.kind === "collect_item");
         if (colGoal) {
           let spawned = 0;
-          const cols = cfg.exitCols.length ? cfg.exitCols : [1, 3, 5];
-          for (let i = 0; i < Math.min(2, colGoal.target); i++) {
-            const cc = Math.min(C - 1, cols[i % cols.length]);
+          const cols = [...new Set((cfg.exitCols || [1, 3, 5]).filter((c) => Number.isInteger(c) && c >= 0 && c < C))];
+          for (let i = 0; i < Math.min(Math.max(0, Number(colGoal.target) || 0), cols.length); i++) {
+            const cc = cols[i];
             for (let r = 0; r < R; r++) {
               const cell = board[r][cc];
-              if (cell && !cell.obstacle && !cell.overlay && cell.piece && !cell.piece.kind) {
-                cell.piece = makePiece(null, null, { kind: "collectible", collectibleId: colGoal.id });
+              if (cell && !cell.obstacle && !cell.overlay && !cell.floorBlocker &&
+                  cell.piece && !cell.piece.kind && !cell.piece.special) {
+                cell.piece = makePiece(null, null, { kind: "collectible", collectibleId: colGoal.id, indestructible: true });
                 spawned++;
                 break;
               }
@@ -11933,15 +12348,32 @@
           Sound.special();
         }
 
-        ensurePlayableBoard(false);
+        ensureHookOpeningBoard();
         updateGameHud();
         updateBoosterDockUI();
         game.dirty = true;
         game.state = "playing";
 
-        if (stageNum === 1) {
+        // Test-only launch demonstration: clear both endpoints once so the first
+        // gravity pass visibly proves that a candy travels through the linked pair.
+        if (portalTestMode && cfg.portalPairs?.length) {
+          const testPair = cfg.portalPairs[0];
+          const exitCell = board[testPair.exit?.r]?.[testPair.exit?.c];
+          const entryCell = board[testPair.entry?.r]?.[testPair.entry?.c];
+          if (exitCell && entryCell) {
+            exitCell.piece = null;
+            entryCell.piece = null;
+            game.dirty = true;
+            await applyGravityAndRefill();
+            updateGameHud();
+          }
+        }
+
+        if (stageNum === 1 && !portalTestMode) {
           seedStage1TutorialStep(0);
           renderStage1TutorialOverlay();
+        } else if (stageNum === 1) {
+          clearTutorialOverlays();
         } else if (stageNum >= 2) {
           showFirstObstacleTutorialIfNeeded();
         }
@@ -12042,11 +12474,22 @@
           return;
         }
         const cs = game.cellPx || 40;
-        const fx = game.offsetX + (game.tutorialGuide.c + 0.5) * cs - 14;
-        const fy = game.offsetY + (game.tutorialGuide.r + 0.5) * cs - 10;
+        const sourceX = game.offsetX + (game.tutorialGuide.c + 0.5) * cs;
+        const sourceY = game.offsetY + (game.tutorialGuide.r + 0.5) * cs;
+        const targetX = sourceX + game.tutorialGuide.dx * cs;
+        const targetY = sourceY + game.tutorialGuide.dy * cs;
+        const rtl = isRtlLanguageActive();
+        const labels = {
+          match3: rtl ? "طابق 3" : "MATCH 3",
+          rocket: rtl ? "طابق 4" : "MATCH 4",
+          bomb: rtl ? "شكل L أو T" : "L / T MATCH",
+          color_bomb: rtl ? "طابق 5" : "MATCH 5",
+        };
+        const shortLabel = labels[step.id] || (rtl ? step.titleAr : step.titleEn || step.titleAr);
         el.innerHTML = `
-          <div class="tut-banner-pill" dir="${isRtlLanguageActive() ? "rtl" : "ltr"}">${isRtlLanguageActive() ? `${step.titleAr} — ${step.hintAr}` : `${step.titleEn || step.titleAr} — ${step.hintEn || step.hintAr}`}</div>
-          <div class="tut-finger-guide" style="left:${fx}px;top:${fy}px;--swipe-x:${game.tutorialGuide.dx * cs}px;--swipe-y:${game.tutorialGuide.dy * cs}px;" aria-hidden="true">👆</div>
+          <div class="tut-banner-pill" dir="${rtl ? "rtl" : "ltr"}">${shortLabel}</div>
+          <div class="tut-pulse-ring" style="left:${sourceX}px;top:${sourceY}px;--tut-cell-size:${cs * 0.82}px;" aria-hidden="true"></div>
+          <div class="tut-pulse-ring is-destination" style="left:${targetX}px;top:${targetY}px;--tut-cell-size:${cs * 0.82}px;" aria-hidden="true"></div>
         `;
         el.classList.remove("hidden");
       }
@@ -12101,7 +12544,7 @@
         const obsTitle = rtlObs ? `عائق جديد: ${firstObs.nameAr || firstObs.nameEn}` : `New Obstacle: ${firstObs.nameEn || firstObs.nameAr}`;
         const obsDesc = rtlObs ? (firstObs.descAr || firstObs.descEn) : (firstObs.descEn || firstObs.descAr);
         wrap.innerHTML = `
-          <div class="tut-finger-guide" style="left:${fx}px;top:${fy}px;--swipe-x:0px;--swipe-y:-12px;" aria-hidden="true">👆</div>
+          <div class="tut-pulse-ring" style="left:${fx + 14}px;top:${fy + 8}px;--tut-cell-size:${cs * 0.9}px;" aria-hidden="true"></div>
           <div class="obs-tut-card" role="note" dir="${rtlObs ? "rtl" : "ltr"}">
             <span class="obs-sheet-icon" style="width:48px;height:48px;background-image:url('${firstObs.sheetUrl || firstObs.sprite}');" role="img" aria-label="${firstObs.nameEn || firstObs.nameAr}"></span>
             <div style="flex:1;text-align:${rtlObs ? "right" : "left"};">
@@ -12143,10 +12586,12 @@
         const gWrap = $("hudGoalsContainer");
         gWrap.innerHTML = "";
         for (const g of game.goals) {
+          if (!Number.isFinite(g._hudRemaining)) g._hudRemaining = g.remaining;
+          const displayedRemaining = Math.max(0, g._hudRemaining);
           const slot = document.createElement("div");
-          const changed = g._prevRemaining !== undefined && g.remaining !== g._prevRemaining;
+          const changed = g._prevRemaining !== undefined && displayedRemaining !== g._prevRemaining;
           slot.className = `goal-slot${changed ? " is-pop" : ""}`;
-          g._prevRemaining = g.remaining;
+          g._prevRemaining = displayedRemaining;
           const sprUrl = getUrl(g.sprite);
           const isObsSheet = typeof sprUrl === "string" && sprUrl.includes("/obstacles_v3/");
           if (isObsSheet) {
@@ -12163,7 +12608,7 @@
             img.alt = g.id;
             slot.appendChild(img);
           }
-          if (g.remaining <= 0) {
+          if (displayedRemaining <= 0) {
             if (!g._chkPlayed) {
               g._chkPlayed = true;
               Sound.goalCheckmark();
@@ -12176,7 +12621,7 @@
           } else {
             const num = document.createElement("span");
             num.className = "goal-num-txt";
-            num.textContent = String(g.remaining);
+            num.textContent = String(displayedRemaining);
             slot.appendChild(num);
           }
           gWrap.appendChild(slot);
@@ -12318,13 +12763,81 @@
         return merged;
       }
 
-      function decrementGoal(kind, id) {
+      function animateGoalFly(r, c, goal, goalIndex) {
+        if (!goal || !boardCanvas || !Number.isFinite(r) || !Number.isFinite(c)) return Promise.resolve(false);
+        const slots = $("hudGoalsContainer");
+        const target = slots?.children?.[goalIndex];
+        if (!target) return Promise.resolve(false);
+        const canvasRect = boardCanvas.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        if (!canvasRect.width || !targetRect.width) return Promise.resolve(false);
+        const logicalW = boardCanvas.width / Math.max(1, game.dpr || 1);
+        const logicalH = boardCanvas.height / Math.max(1, game.dpr || 1);
+        const sx = canvasRect.left + (game.offsetX + (c + 0.5) * game.cellPx) * canvasRect.width / logicalW;
+        const sy = canvasRect.top + (game.offsetY + (r + 0.5) * game.cellPx) * canvasRect.height / logicalH;
+        const ex = targetRect.left + targetRect.width * 0.5;
+        const ey = targetRect.top + targetRect.height * 0.5;
+        const img = document.createElement("img");
+        img.src = getUrl(goal.sprite);
+        img.alt = "";
+        img.setAttribute("aria-hidden", "true");
+        img.style.cssText = "position:fixed;left:0;top:0;width:28px;height:28px;object-fit:contain;z-index:99999;pointer-events:none;filter:drop-shadow(0 0 7px rgba(255,226,90,.95));will-change:transform,opacity;";
+        document.body.appendChild(img);
+        const t0 = performance.now(), duration = 480;
+        const cx = (sx + ex) * 0.5, cy = Math.min(sy, ey) - 58;
+        return new Promise((resolve) => {
+          const step = (now) => {
+            if (!img.isConnected) { resolve(false); return; }
+            const u = Math.min(1, (now - t0) / duration), omt = 1 - u;
+            const x = omt * omt * sx + 2 * omt * u * cx + u * u * ex;
+            const y = omt * omt * sy + 2 * omt * u * cy + u * u * ey;
+            const scale = u < 0.5 ? 1 + 0.6 * u : 1.3 - 0.9 * (u - 0.5);
+            img.style.transform = `translate3d(${x - 14}px,${y - 14}px,0) scale(${scale.toFixed(3)})`;
+            img.style.opacity = u > 0.84 ? String((1 - u) / 0.16) : "1";
+            if (u < 1) requestAnimationFrame(step);
+            else {
+              img.remove();
+              resolve(true);
+            }
+          };
+          requestAnimationFrame(step);
+        });
+      }
+
+      function decrementGoal(kind, id, fromCell = null) {
+        const goalIndex = game.goals.findIndex((x) => x.kind === kind && x.id === id && x.remaining > 0);
+        if (goalIndex < 0) return;
+        const goalBefore = game.goals[goalIndex];
+        if (!Number.isFinite(goalBefore._hudRemaining)) goalBefore._hudRemaining = goalBefore.remaining;
+
         if (window.CMRStorybook?.decrementGoalImmutable) {
           game.goals = window.CMRStorybook.decrementGoalImmutable(game.goals, kind, id);
-          return;
+        } else {
+          goalBefore.remaining = Math.max(0, goalBefore.remaining - 1);
         }
-        const g = game.goals.find((x) => x.kind === kind && x.id === id && x.remaining > 0);
-        if (g) g.remaining = Math.max(0, g.remaining - 1);
+        const activeGoal = game.goals.find((x) => x.kind === kind && x.id === id);
+        if (fromCell && activeGoal) activeGoal._hudRemaining = goalBefore._hudRemaining;
+
+        if (fromCell) {
+          void animateGoalFly(fromCell.r, fromCell.c, goalBefore, goalIndex).then(() => {
+            const currentGoal = game.goals.find((x) => x.kind === kind && x.id === id);
+            if (!currentGoal) return;
+            const shown = Number.isFinite(currentGoal._hudRemaining)
+              ? currentGoal._hudRemaining
+              : currentGoal.remaining + 1;
+            currentGoal._hudRemaining = Math.max(currentGoal.remaining, shown - 1);
+            updateGameHud();
+            const currentSlot = $("hudGoalsContainer")?.children?.[goalIndex];
+            if (currentSlot) {
+              currentSlot.classList.remove("is-pop");
+              void currentSlot.offsetWidth;
+              currentSlot.classList.add("is-pop");
+            }
+          });
+        } else {
+          const currentGoal = game.goals.find((x) => x.kind === kind && x.id === id);
+          if (currentGoal) currentGoal._hudRemaining = currentGoal.remaining;
+        }
       }
 
       function allGoalsComplete() {
@@ -12358,7 +12871,7 @@
           const ov = cell.overlay;
           const type = ov.type;
           ov.hp -= 1;
-          addScore(SCORE_RULES.obstacleHit);
+          if (ov.type !== "frost_macaron_safe") addScore(SCORE_RULES.obstacleHit);
           Sound.obstacleHit(type);
           triggerMicroBoardShake();
           ov.shakeT = 1;
@@ -12368,9 +12881,10 @@
           spawnParticles(r, c, ov.color || "#7dd3fc", 5, "shard");
           spawnParticles(r, c, "#FFF0C2", 3, "sparkle");
           if (ov.hp <= 0) {
+            if (ov.type === "frost_macaron_safe") addScore(SCORE_RULES.creamClear);
             spawnObstacleShatter(r, c, ov);
             cell.overlay = null;
-            decrementGoal("clear_obstacle", type);
+            decrementGoal("clear_obstacle", type, { r, c });
           }
           return true;
         }
@@ -12379,7 +12893,7 @@
           const obs = cell.obstacle;
           if (!Number.isFinite(obs.hp)) return false;
           obs.hp -= 1;
-          addScore(SCORE_RULES.obstacleHit);
+          if (obs.type !== "frost_macaron_safe") addScore(SCORE_RULES.obstacleHit);
           Sound.obstacleHit(obs.type);
           triggerMicroBoardShake();
           obs.shakeT = 1;
@@ -12389,9 +12903,13 @@
           spawnParticles(r, c, obs.color || "#7dd3fc", 5, "shard");
           spawnParticles(r, c, "#FFF0C2", 3, "sparkle");
           if (obs.hp <= 0) {
+            if (obs.type === "frost_macaron_safe") addScore(SCORE_RULES.creamClear);
             const oType = obs.type;
             if (oType === "amber_honey_vault" || oType === "enchanted_rose") {
               game.royalSpreadBrokenThisTurn = true;
+            }
+            if (oType === "crown_choco_box" && game.stageNumber >= 51) {
+              game.chocolateBrokenThisTurn = true;
             }
             if (oType === "velvet_sugar_box") {
               player.coins += 25;
@@ -12400,7 +12918,17 @@
             }
             spawnObstacleShatter(r, c, obs);
             cell.obstacle = null;
-            decrementGoal("clear_obstacle", oType);
+            if (oType === "crown_choco_box" && game.stageNumber >= 51 &&
+                game.chocolateSeenThisStage && !game.chocolateClearBonusAwarded) {
+              const remainingChocolate = game.board.flat().filter((entry) => entry?.obstacle?.type === "crown_choco_box").length;
+              if (remainingChocolate === 0) {
+                game.chocolateClearBonusAwarded = true;
+                addScore(1500);
+                triggerCallout("sweet", "Chocolate Cleared!");
+                Sound.coinsGemsCollect();
+              }
+            }
+            decrementGoal("clear_obstacle", oType, { r, c });
             if (oType === "royal_elixir_bottle" && depth < 1) {
               triggerBoardShake();
               spawnBombBlast(r, c, "#e879f9", 1.85, false);
@@ -12413,7 +12941,7 @@
                   if (tCell.obstacle || tCell.overlay || tCell.floorBlocker) {
                     damageObstacleAt(tr, tc, true, depth + 1);
                   } else if (tCell.piece && tCell.piece.kind !== "collectible") {
-                    if (tCell.piece.color) decrementGoal("collect_color", tCell.piece.color);
+                    if (tCell.piece.color) decrementGoal("collect_color", tCell.piece.color, { r: tr, c: tc });
                     spawnParticles(tr, tc, colorToHex(tCell.piece.color), 5, "sparkle");
                     tCell.piece = null;
                   }
@@ -12427,7 +12955,7 @@
         if (cell.floorBlocker) {
           const fb = cell.floorBlocker;
           fb.hp -= 1;
-          addScore(SCORE_RULES.obstacleHit);
+          if (fb.type !== "frost_macaron_safe") addScore(SCORE_RULES.obstacleHit);
           Sound.obstacleHit(fb.type);
           triggerMicroBoardShake();
           fb.shakeT = 1;
@@ -12436,10 +12964,11 @@
           fb.scaleY = 0.87;
           spawnParticles(r, c, fb.color || "#38bdf8", 5, "shard");
           if (fb.hp <= 0) {
+            if (fb.type === "frost_macaron_safe") addScore(SCORE_RULES.creamClear);
             const fType = fb.type;
             spawnObstacleShatter(r, c, fb);
             cell.floorBlocker = null;
-            decrementGoal("clear_obstacle", fType);
+            decrementGoal("clear_obstacle", fType, { r, c });
           }
           return true;
         }
@@ -12694,8 +13223,9 @@
         }
 
         cell.piece = null;
+        clearFixedJelly(cell, r, c);
         if (p.color) {
-          decrementGoal("collect_color", p.color);
+          decrementGoal("collect_color", p.color, { r, c });
           player.colorRushScore = (player.colorRushScore || 0) + 1;
         }
         spawnParticles(r, c, colorToHex(p.color), 9);
@@ -12805,6 +13335,13 @@
         }
       }
 
+      function clearFixedJelly(cell, r = null, c = null) {
+        if (!cell || cell.underlay !== "jelly") return;
+        cell.underlay = null;
+        addScore(SCORE_RULES.jellyClear);
+        decrementGoal("clear_underlay", "jelly", r == null || c == null ? null : { r, c });
+      }
+
       async function processDetonationQueue(initialList, initialFishes = []) {
         let wave = [...initialList];
         let pendingFishes = [...initialFishes];
@@ -12812,7 +13349,8 @@
         const runId = game.stageRunId;
         const turnToken = game.turnToken;
 
-        for (let guard = 0; guard < 12 && (wave.length > 0 || pendingFishes.length > 0 || pendingWrappedStage2.length > 0); guard++) {
+        for (let guard = 0; wave.length > 0 || pendingFishes.length > 0 || pendingWrappedStage2.length > 0; guard++) {
+          if (guard >= 1000) throw new Error('Detonation queue exceeded safety limit');
           if (game.stageRunId !== runId || game.turnToken !== turnToken) break;
           touchTurnActivity();
           if (wave.length === 0 && pendingFishes.length === 0 && pendingWrappedStage2.length > 0) {
@@ -12829,6 +13367,7 @@
                 const wp = game.board[rr]?.[cc]?.piece;
                 if (wp && wp.wrappedStage === 2) {
                   game.board[rr][cc].piece = null;
+                  clearFixedJelly(game.board[rr][cc]);
                   Sound.bombBlast(1.14);
                   triggerBoardShake();
                   spawnBombBlast(rr, cc, "#FFD54F", 2.15, true);
@@ -12891,6 +13430,40 @@
         return false;
       }
 
+      function tryPortalLandingAtCell(r, c) {
+        const sourceCell = game.board?.[r]?.[c];
+        const portal = sourceCell?.magicPortal;
+        const piece = sourceCell?.piece;
+        if (!portal || !piece) return false;
+        const target = portal.target;
+        const targetCell = game.board?.[target?.r]?.[target?.c];
+        if (!targetCell || targetCell.piece || targetCell.obstacle || targetCell.floorBlocker) return false;
+        const fromX = game.offsetX + c * game.cellPx;
+        const fromY = game.offsetY + r * game.cellPx;
+        const toX = game.offsetX + target.c * game.cellPx;
+        const toY = game.offsetY + target.r * game.cellPx;
+        targetCell.piece = piece;
+        sourceCell.piece = null;
+        piece.tx = toX;
+        piece.ty = toY;
+        piece.vy = Math.max(0, Number(piece.vy) || 0);
+        piece.gravityPhysics = true;
+        piece.gravityLandSpring = false;
+        piece.moving = true;
+        piece.portalWarp = { elapsed: 0, duration: 220, entered: false, fromX: piece.x ?? fromX, fromY: piece.y ?? fromY, toX, toY, cellPx: game.cellPx };
+        if (sourceCell.overlay && !targetCell.overlay) {
+          targetCell.overlay = sourceCell.overlay;
+          sourceCell.overlay = null;
+          targetCell.overlay.tx = toX;
+          targetCell.overlay.ty = toY;
+          targetCell.overlay.moving = true;
+        }
+        sourceCell.portalFlashUntil = performance.now() + 110;
+        targetCell.portalFlashUntil = performance.now() + 110;
+        game.dirty = true;
+        return true;
+      }
+
       async function applyGravityAndRefill() {
         const R = game.rows || 10;
         const C = game.cols || 8;
@@ -12902,6 +13475,64 @@
 
         for (let pass = 0; pass < R * 2; pass++) {
           let movedThisPass = false;
+
+          // Resolve linked portal exits before ordinary columns, so an entry cell
+          // cannot be filled earlier in this same pass by its own column gravity.
+          for (let exitR = 0; exitR < R; exitR++) {
+            for (let exitC = 0; exitC < C; exitC++) {
+              const exitCell = game.board[exitR][exitC];
+              const portal = exitCell?.magicPortal;
+              if (!portal || exitCell.piece || exitCell.obstacle) continue;
+              const entry = portal.target;
+              const entryCell = game.board[entry?.r]?.[entry?.c];
+              if (!entryCell || entryCell.piece || entryCell.obstacle || entryCell.floorBlocker) continue;
+
+              let sourceR = -1;
+              for (let rr = exitR - 1; rr >= 0; rr--) {
+                const above = game.board[rr][exitC];
+                if (!above) continue;
+                if (above.obstacle) {
+                  if (above.obstacle.movable) sourceR = rr;
+                  break;
+                }
+                if (above.piece) {
+                  sourceR = rr;
+                  break;
+                }
+              }
+              if (sourceR < 0) continue;
+              const sourceCell = game.board[sourceR][exitC];
+              if (!sourceCell?.piece) continue;
+
+              const piece = sourceCell.piece;
+              const tx = ox + entry.c * cs;
+              const ty = oy + entry.r * cs;
+              entryCell.piece = piece;
+              sourceCell.piece = null;
+              piece.tx = tx;
+              piece.ty = ty;
+              piece.vy = Math.max(0, Number(piece.vy) || 0);
+              piece.gravityPhysics = true;
+              piece.gravityLandSpring = false;
+              piece.moving = true;
+              piece.portalWarp = {
+                elapsed: 0, duration: 220, entered: false,
+                fromX: piece.x, fromY: piece.y, toX: tx, toY: ty, cellPx: cs,
+              };
+              if (sourceCell.overlay && !entryCell.overlay) {
+                entryCell.overlay = sourceCell.overlay;
+                sourceCell.overlay = null;
+                entryCell.overlay.tx = tx;
+                entryCell.overlay.ty = ty;
+                entryCell.overlay.moving = true;
+              }
+              exitCell.portalFlashUntil = performance.now() + 110;
+              entryCell.portalFlashUntil = performance.now() + 110;
+              maxDropCells = Math.max(maxDropCells, Math.abs(entry.r - sourceR), Math.abs(entry.c - exitC));
+              movedThisPass = true;
+              anyMovement = true;
+            }
+          }
 
           // 1. Vertical Gravity Drop for pieces, overlays, AND movable single-tile Royal Obstacles
           for (let c = 0; c < C; c++) {
@@ -12927,30 +13558,61 @@
 
               if (srcR !== -1) {
                 const srcCell = game.board[srcR][c];
-                const tx = ox + c * cs;
-                const ty = oy + r * cs;
+                let targetR = r;
+                let targetC = c;
+                let targetCell = cell;
+                let usedPortal = false;
+                const exitPortal = cell.magicPortal || null;
+                if (exitPortal && srcCell.piece) {
+                  const entryPos = exitPortal.target;
+                  const entryCell = game.board[entryPos?.r]?.[entryPos?.c];
+                  if (entryCell && !entryCell.piece && !entryCell.obstacle && !entryCell.floorBlocker) {
+                    targetR = entryPos.r;
+                    targetC = entryPos.c;
+                    targetCell = entryCell;
+                    usedPortal = true;
+                  }
+                }
+                const tx = ox + targetC * cs;
+                const ty = oy + targetR * cs;
                 if (srcCell.obstacle && srcCell.obstacle.movable) {
                   const obs = srcCell.obstacle;
-                  cell.obstacle = obs;
+                  targetCell.obstacle = obs;
                   srcCell.obstacle = null;
                   obs.tx = tx;
                   obs.ty = ty;
                   obs.moving = true;
-                } else {
-                  cell.piece = srcCell.piece;
+                } else if (srcCell.piece) {
+                  targetCell.piece = srcCell.piece;
                   srcCell.piece = null;
-                  cell.piece.tx = tx;
-                  cell.piece.ty = ty;
-                  cell.piece.moving = true;
-                  if (srcCell.overlay) {
-                    cell.overlay = srcCell.overlay;
+                  const piece = targetCell.piece;
+                  piece.tx = tx;
+                  piece.ty = ty;
+                  if (usedPortal) {
+                    // Keep the current fall velocity across the warp.
+                    piece.vy = Math.max(0, Number(piece.vy) || 0);
+                    piece.portalWarp = {
+                      elapsed: 0, duration: 220, entered: false,
+                      fromX: piece.x, fromY: piece.y, toX: tx, toY: ty, cellPx: cs,
+                    };
+                    cell.portalFlashUntil = performance.now() + 110;
+                    targetCell.portalFlashUntil = performance.now() + 110;
+                  } else {
+                    piece.vy = 0;
+                    piece.portalWarp = null;
+                  }
+                  piece.gravityPhysics = true;
+                  piece.gravityLandSpring = false;
+                  piece.moving = true;
+                  if (srcCell.overlay && !targetCell.overlay) {
+                    targetCell.overlay = srcCell.overlay;
                     srcCell.overlay = null;
-                    cell.overlay.tx = tx;
-                    cell.overlay.ty = ty;
-                    cell.overlay.moving = true;
+                    targetCell.overlay.tx = tx;
+                    targetCell.overlay.ty = ty;
+                    targetCell.overlay.moving = true;
                   }
                 }
-                maxDropCells = Math.max(maxDropCells, r - srcR);
+                maxDropCells = Math.max(maxDropCells, Math.abs(targetR - srcR), Math.abs(targetC - c));
                 movedThisPass = true;
                 anyMovement = true;
               }
@@ -12998,6 +13660,8 @@
                     cell.overlay.ty = oy + r * cs;
                     cell.overlay.moving = true;
                   }
+                  // Diagonal cascades can also land on a portal exit.
+                  tryPortalLandingAtCell(r, c);
                   maxDropCells = Math.max(maxDropCells, 1.4);
                   movedThisPass = true;
                   anyMovement = true;
@@ -13011,20 +13675,30 @@
           const colGoal = game.goals.find((g) => g.kind === "collect_item" && g.remaining > 0);
           for (let c = 0; c < C; c++) {
             let spawnOffset = 1;
+            let spawnedDropThisColumn = false;
             for (let r = 0; r < R; r++) {
               const cell = game.board[r][c];
               if (!cell) continue;
               if (cell.obstacle) break;
               if (!cell.piece) {
-                let p = makePiece(pickSmartSpawnColor(r, c));
-                if (colGoal && (colGoal.spawnedCount || 0) < colGoal.target && game.config.exitCols.includes(c) && Math.random() < 0.25) {
-                  p = makePiece(null, null, { kind: "collectible", collectibleId: colGoal.id });
+                const isCollectorLane = Array.isArray(game.config?.exitCols) && game.config.exitCols.includes(c);
+                const shouldSpawnDrop = Boolean(colGoal && !spawnedDropThisColumn && isCollectorLane &&
+                  (colGoal.spawnedCount || 0) < colGoal.target);
+                let p;
+                if (shouldSpawnDrop) {
+                  p = makePiece(null, null, { kind: "collectible", collectibleId: colGoal.id, indestructible: true });
                   colGoal.spawnedCount = (colGoal.spawnedCount || 0) + 1;
+                  spawnedDropThisColumn = true;
+                } else {
+                  p = makePiece(pickSmartSpawnColor(r, c));
                 }
                 p.tx = ox + c * cs;
                 p.ty = oy + r * cs;
                 p.x = p.tx;
                 p.y = oy - spawnOffset * cs;
+                p.vy = 0;
+                p.gravityPhysics = true;
+                p.gravityLandSpring = false;
                 p.moving = true;
                 spawnOffset++;
                 cell.piece = p;
@@ -13038,28 +13712,39 @@
           if (!movedThisPass) break;
         }
 
-        // Check collectibles reaching exit portals!
-        let collectedAny = false;
-        for (let r = 0; r < R; r++) {
-          for (let c = 0; c < C; c++) {
-            const cell = game.board[r][c];
-            if (cell && cell.exitPortal && cell.piece?.kind === "collectible") {
-              decrementGoal("collect_item", cell.piece.collectibleId);
-              spawnParticles(r, c, "#FFE855", 16, "sparkle");
-              cell.piece = null;
-              collectedAny = true;
-              Sound.special();
-            }
-          }
-        }
-
         touchTurnActivity();
         const runId = game.stageRunId;
         const turnToken = game.turnToken;
         const settleMs = anyMovement ? Math.min(340, Math.max(220, Math.round(maxDropCells * 62))) : 110;
+        game.inputBufferWindowStart = performance.now() + Math.max(0, settleMs - 150);
+        game.inputBufferUntil = performance.now() + settleMs;
         await sleep(settleMs);
+        game.inputBufferWindowStart = 0;
+        game.inputBufferUntil = 0;
         if (game.stageRunId !== runId || game.turnToken !== turnToken) return;
-        if (collectedAny) {
+
+        // Section 19: collect only after the drop animation has settled on an exit.
+        const collectedDrops = [];
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const cell = game.board[r][c];
+            if (cell?.exitPortal && cell.piece?.kind === "collectible") {
+              collectedDrops.push({ r, c, id: cell.piece.collectibleId });
+              cell.piece = null;
+            }
+          }
+        }
+        if (collectedDrops.length) {
+          const goalFlyTasks = collectedDrops.map(async (drop) => {
+            const goalIndex = game.goals.findIndex((g) => g.kind === "collect_item" && g.id === drop.id && g.remaining > 0);
+            const goal = goalIndex >= 0 ? game.goals[goalIndex] : null;
+            if (goal) await animateGoalFly(drop.r, drop.c, goal, goalIndex);
+            decrementGoal("collect_item", drop.id);
+            addScore(10000);
+            spawnParticles(drop.r, drop.c, "#FFE855", 18, "sparkle");
+          });
+          await Promise.all(goalFlyTasks);
+          Sound.special();
           await applyGravityAndRefill();
         }
       }
@@ -13077,14 +13762,18 @@
           player.totalMatches += groups.length;
           Sound.pop(combo);
 
-          const comboFb = window.CMRStorybook?.resolveComboFeedback?.(combo, null) || null;
-          if (comboFb) {
-            triggerCallout(comboFb.wordKey, comboFb.text);
-          }
+          const comboFb = combo >= 2 ? (combo === 2
+            ? { wordKey: "sweet", text: "Sweet!" }
+            : combo === 3
+            ? { wordKey: "tasty", text: "Tasty!" }
+            : combo === 4
+            ? { wordKey: "divine", text: "Delicious!" }
+            : { wordKey: "legendary", text: "Divine!" }) : null;
+          if (comboFb) triggerCallout(comboFb.wordKey, comboFb.text);
 
           const toDetonate = [];
           const specialsToCreate = [];
-          const cascadeMult = Math.min(SCORE_RULES.cascadeCap, 1 + (combo - 1) * 0.25);
+          const cascadeMult = 1 + (combo - 1) * 0.5;
 
           for (const g of groups) {
             let spawnSpec = null;
@@ -13104,11 +13793,26 @@
             }
             addScore(basePts * cascadeMult);
 
-            let anchor = g.cells[Math.floor(g.cells.length / 2)];
-            if (swapOrigin) {
-              const hit = g.cells.find((pt) => pt.r === swapOrigin.r && pt.c === swapOrigin.c);
-              if (hit) anchor = hit;
-            }
+            // The candy the player dragged is now at (r2,c2): keep the new special there
+            // whenever that cell belongs to this match; only cascades use the group center.
+            // Identify the actual candy the player dragged, not just a coordinate.
+            // This remains correct even if swap direction or board state changes.
+            const movedCandyCell = swapOrigin
+              ? g.cells.find((pt) => {
+                  const matchedPiece = game.board[pt.r]?.[pt.c]?.piece;
+                  return swapOrigin.piece
+                    ? matchedPiece === swapOrigin.piece
+                    : pt.r === swapOrigin.r && pt.c === swapOrigin.c;
+                })
+              : null;
+            const safeSpawnCell = (pt) => {
+              const cell = game.board[pt.r]?.[pt.c];
+              return cell && !cell.obstacle && !cell.overlay && !cell.floorBlocker && !cell.piece?.special;
+            };
+            const anchor = (movedCandyCell && safeSpawnCell(movedCandyCell) ? movedCandyCell : null)
+              || g.cells.find(safeSpawnCell)
+              || movedCandyCell
+              || g.cells[Math.floor(g.cells.length / 2)];
 
             if (combo >= 2 || spawnSpec) {
               const cx = game.offsetX + (anchor.c + 0.5) * game.cellPx;
@@ -13126,21 +13830,34 @@
           }
 
           damageAdjacentObstacles(toDetonate);
-          await processDetonationQueue(toDetonate);
 
-          // Spawn earned special candies
+          // Create earned specials BEFORE the blast queue, like Candy Crush.
+          // Keep their cells out of the normal match-clear list: an existing special's
+          // blast can then hit the new candy and trigger it as part of the same chain.
+          const protectedSpawnCells = new Set();
           for (const sp of specialsToCreate) {
-            const cell = game.board[sp.r][sp.c];
-            if (cell && !cell.obstacle) {
-              cell.piece = makePiece(sp.color, sp.special);
-              cell.piece.tx = game.offsetX + sp.c * game.cellPx;
-              cell.piece.ty = game.offsetY + sp.r * game.cellPx;
-              cell.piece.x = cell.piece.tx;
-              cell.piece.y = cell.piece.ty;
-              player.colorRushScore = (player.colorRushScore || 0) + 2;
-              spawnParticles(sp.r, sp.c, "#FFFFFF", 12, "sparkle");
-            }
+            const cell = game.board[sp.r]?.[sp.c];
+            if (!cell || cell.obstacle || cell.overlay || cell.floorBlocker || cell.piece?.special) continue;
+            const earnedPiece = makePiece(sp.color, sp.special);
+            earnedPiece.tx = game.offsetX + sp.c * game.cellPx;
+            earnedPiece.ty = game.offsetY + sp.r * game.cellPx;
+            earnedPiece.x = earnedPiece.tx;
+            earnedPiece.y = earnedPiece.ty;
+            cell.piece = earnedPiece;
+            protectedSpawnCells.add(`${sp.r},${sp.c}`);
+            player.colorRushScore = (player.colorRushScore || 0) + 2;
+            spawnParticles(sp.r, sp.c, "#FFFFFF", 12, "sparkle");
           }
+
+          // The new special survives the original match, but is still vulnerable
+          // to any old special's blast or another chained effect.
+          const detonationQueue = toDetonate.filter((pt) => !protectedSpawnCells.has(`${pt.r},${pt.c}`));
+          detonationQueue.sort((a, b) => {
+            const aSpecial = Boolean(game.board[a.r]?.[a.c]?.piece?.special);
+            const bSpecial = Boolean(game.board[b.r]?.[b.c]?.piece?.special);
+            return Number(bSpecial) - Number(aSpecial);
+          });
+          await processDetonationQueue(detonationQueue);
 
           updateGameHud();
           await sleep(140);
@@ -13421,7 +14138,7 @@
         const C = game.cols || 8;
         game.turnCounter++;
 
-        // Spreading Royal Obstacles: Amber Honey Vault & Enchanted Rose expand 1 tile if none broken this turn
+        // Existing royal spread blockers retain their original rule.
         if (!game.royalSpreadBrokenThisTurn) {
           const candidates = [];
           const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
@@ -13450,7 +14167,152 @@
             spawnParticles(pick.r, pick.c, pick.color || "#f59e0b", 6, "shard");
           }
         }
+
+        // Section 16 — Classic chocolate creep, enabled from stage 51.
+        // Choose one source first, then one eligible orthogonal normal candy.
+        if (game.stageNumber >= 51 && !game.chocolateBrokenThisTurn) {
+          const sources = [];
+          const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+          for (let r = 0; r < R; r++) {
+            for (let c = 0; c < C; c++) {
+              const source = game.board[r]?.[c];
+              if (source?.obstacle?.type !== "crown_choco_box") continue;
+              const targets = [];
+              for (const [dr, dc] of dirs) {
+                const nr = r + dr, nc = c + dc;
+                const target = game.board[nr]?.[nc];
+                if (target && !target.obstacle && !target.overlay && !target.floorBlocker &&
+                    target.piece && !target.piece.special && !target.piece.kind) {
+                  targets.push({ r: nr, c: nc });
+                }
+              }
+              if (targets.length) sources.push({ r, c, targets });
+            }
+          }
+          if (sources.length) {
+            const source = sources[Math.floor(Math.random() * sources.length)];
+            const target = source.targets[Math.floor(Math.random() * source.targets.length)];
+            const sourceX = game.offsetX + (source.c + 0.5) * game.cellPx;
+            const sourceY = game.offsetY + (source.r + 0.5) * game.cellPx;
+            const targetX = game.offsetX + (target.c + 0.5) * game.cellPx;
+            const targetY = game.offsetY + (target.r + 0.5) * game.cellPx;
+            const targetCell = game.board[target.r][target.c];
+            targetCell.piece = null;
+            targetCell.obstacle = makeObstacle("crown_choco_box", 1, target.r, target.c);
+            game.chocolateSeenThisStage = true;
+            game.chocolateOozes.push({
+              fromX: sourceX, fromY: sourceY, toX: targetX, toY: targetY,
+              startTs: performance.now(), durationMs: 220, cellPx: game.cellPx,
+            });
+            const goal = game.goals.find((g) => g.kind === "clear_obstacle" && g.id === "crown_choco_box");
+            if (goal) {
+              goal.remaining = (goal.remaining || 0) + 1;
+              goal.target = (goal.target || 0) + 1;
+            }
+            Sound.chocolatePlop();
+            game.dirty = true;
+          }
+        }
+
+        // Clearing the final chocolate tile frees the board and awards a one-time bonus.
+        const remainingChocolate = game.board.flat().filter((cell) => cell?.obstacle?.type === "crown_choco_box").length;
+        if (game.stageNumber >= 51 && game.chocolateSeenThisStage &&
+            remainingChocolate === 0 && !game.chocolateClearBonusAwarded) {
+          game.chocolateClearBonusAwarded = true;
+          addScore(1500);
+          triggerCallout("sweet", "Chocolate Cleared!");
+          Sound.coinsGemsCollect();
+        }
+        game.chocolateBrokenThisTurn = false;
         return { bombExploded: false };
+      }
+
+      // Treat a swap that feeds an empty linked portal as a valid flow move.
+      // Match detection itself remains strictly orthogonal on the visible board.
+      function isPortalSwapCandidate(r1, c1, r2, c2) {
+        const a = game.board?.[r1]?.[c1];
+        const b = game.board?.[r2]?.[c2];
+        if (!a || !b || !a.piece || !b.piece) return false;
+        const p1 = a.piece, p2 = b.piece;
+        a.piece = p2;
+        b.piece = p1;
+        let canFlow = false;
+        for (const [r, c] of [[r2, c2], [r1, c1]]) {
+          const portal = game.board?.[r]?.[c]?.magicPortal;
+          const target = portal?.target;
+          const targetCell = game.board?.[target?.r]?.[target?.c];
+          if (portal && targetCell && !targetCell.piece && !targetCell.obstacle && !targetCell.floorBlocker) {
+            canFlow = true;
+            break;
+          }
+        }
+        a.piece = p1;
+        b.piece = p2;
+        return canFlow;
+      }
+
+      function countValidMoves(limit = Infinity) {
+        const R = game.rows || 10;
+        const C = game.cols || 8;
+        let count = 0;
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            if (!canSwapCell(r, c)) continue;
+            for (const [dr, dc] of [[0, 1], [1, 0]]) {
+              const nr = r + dr, nc = c + dc;
+              if (!canSwapCell(nr, nc)) continue;
+              const p1 = game.board[r][c].piece;
+              const p2 = game.board[nr][nc].piece;
+              if (isPortalSwapCandidate(r, c, nr, nc) ||
+                  (p1.special === "color_bomb" && p2.kind !== "collectible") ||
+                  (p2.special === "color_bomb" && p1.kind !== "collectible") ||
+                  (p1.special && p2.special)) {
+                count++;
+              } else {
+                game.board[r][c].piece = p2;
+                game.board[nr][nc].piece = p1;
+                const matched = findMatchGroups().length > 0;
+                game.board[r][c].piece = p1;
+                game.board[nr][nc].piece = p2;
+                if (matched) count++;
+              }
+              if (count >= limit) return count;
+            }
+          }
+        }
+        return count;
+      }
+
+      function ensureHookOpeningBoard() {
+        const R = game.rows || 10;
+        const C = game.cols || 8;
+        const slots = [];
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const cell = game.board?.[r]?.[c];
+            if (cell && !cell.obstacle && !cell.overlay && !cell.floorBlocker &&
+                cell.piece && !cell.piece.kind && !cell.piece.special) slots.push(cell);
+          }
+        }
+        if (findMatchGroups().length === 0 && countValidMoves(3) >= 3) return true;
+        const originalColors = slots.map(cell => cell.piece.color);
+        for (let attempt = 0; attempt < 160; attempt++) {
+          const colors = [...originalColors];
+          for (let i = colors.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [colors[i], colors[j]] = [colors[j], colors[i]];
+          }
+          slots.forEach((cell, i) => { cell.piece.color = colors[i]; });
+          if (findMatchGroups().length === 0 && countValidMoves(3) >= 3) {
+            game.dirty = true;
+            return true;
+          }
+        }
+        // Keep all special candies and blockers untouched. Fall back to the
+        // existing deadlock recovery if a heavily constrained mask has no solution.
+        slots.forEach((cell, i) => { cell.piece.color = originalColors[i]; });
+        ensurePlayableBoard(false);
+        return countValidMoves(2) >= 2;
       }
 
       function findValidMove() {
@@ -13464,6 +14326,7 @@
               if (!canSwapCell(nr, nc)) continue;
               const p1 = game.board[r][c].piece;
               const p2 = game.board[nr][nc].piece;
+              if (isPortalSwapCandidate(r, c, nr, nc)) return { r1: r, c1: c, r2: nr, c2: nc };
               if ((p1.special === "color_bomb" && p2.kind !== "collectible") || (p2.special === "color_bomb" && p1.kind !== "collectible")) {
                 return { r1: r, c1: c, r2: nr, c2: nc };
               }
@@ -13480,17 +14343,47 @@
         return null;
       }
 
+      function findSmartHintMove() {
+        const R = game.rows || 10, C = game.cols || 8;
+        let best = null, bestRank = -1;
+        const goalColors = new Set((game.goals || []).filter(g => g.kind === "collect_color" && g.remaining > 0).map(g => g.id));
+        for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+          if (!canSwapCell(r, c)) continue;
+          for (const [dr, dc] of [[0, 1], [1, 0]]) {
+            const nr = r + dr, nc = c + dc;
+            if (!canSwapCell(nr, nc)) continue;
+            const a = game.board[r][c].piece, b = game.board[nr][nc].piece;
+            let rank = -1;
+            if (isPortalSwapCandidate(r, c, nr, nc)) rank = 250;
+            else if ((a.special === "color_bomb" && b.kind !== "collectible") || (b.special === "color_bomb" && a.kind !== "collectible")) rank = 600;
+            else if (a.special && b.special) rank = 590;
+            else {
+              game.board[r][c].piece = b; game.board[nr][nc].piece = a;
+              const groups = findMatchGroups();
+              game.board[r][c].piece = a; game.board[nr][nc].piece = b;
+              for (const g of groups) {
+                const candidateRank = g.cells.length >= 5 ? 500 : (g.dirs.has("h") && g.dirs.has("v")) ? 400 : g.cells.length === 4 ? 300 : (goalColors.has(g.color) ? 200 : 100);
+                rank = Math.max(rank, candidateRank);
+              }
+            }
+            if (rank > bestRank) { bestRank = rank; best = { r1:r, c1:c, r2:nr, c2:nc, rank }; }
+          }
+        }
+        return best;
+      }
+
       function ensurePlayableBoard(showBanner = false) {
-        if (findValidMove()) return;
+        if (findValidMove()) return true;
         const R = game.rows || 10;
         const C = game.cols || 8;
         const slots = [];
         for (let r = 0; r < R; r++) {
           for (let c = 0; c < C; c++) {
             const cell = game.board[r][c];
-            if (cell && !cell.obstacle && !cell.overlay && cell.piece && !cell.piece.kind && !cell.piece.special) {
-              slots.push(cell);
-            }
+            // Only movable normal gems may be shuffled. Specials, bombs,
+            // collectibles, overlays and every solid blocker remain in place.
+            if (cell && !cell.obstacle && !cell.overlay && !cell.floorBlocker &&
+                cell.piece && !cell.piece.kind && !cell.piece.special) slots.push(cell);
           }
         }
         Sound.boardShuffle();
@@ -13499,37 +14392,42 @@
           banner.classList.remove("hidden");
           setTimeout(() => banner.classList.add("hidden"), 1100);
         }
-        for (let attempt = 0; attempt < 24 && !findValidMove(); attempt++) {
-          for (let i = slots.length - 1; i > 0; i--) {
+
+        const originalColors = slots.map(cell => cell.piece.color);
+        let bestColors = null;
+        let bestMoveCount = 0;
+        for (let attempt = 0; attempt < 180; attempt++) {
+          const colors = [...originalColors];
+          // Fisher-Yates: shuffle colors only, never move pieces or blockers.
+          for (let i = colors.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            const tmp = slots[i].piece.color;
-            slots[i].piece.color = slots[j].piece.color;
-            slots[j].piece.color = tmp;
+            [colors[i], colors[j]] = [colors[j], colors[i]];
+          }
+          slots.forEach((cell, i) => { cell.piece.color = colors[i]; });
+          const hasInstantMatch = findMatchGroups().length > 0;
+          if (hasInstantMatch) continue;
+          const moveCount = countValidMoves(2);
+          if (moveCount > bestMoveCount) {
+            bestMoveCount = moveCount;
+            bestColors = colors;
+          }
+          if (moveCount >= 2) {
+            game.dirty = true;
+            return true;
           }
         }
-        // Fallback deterministic valid-move guarantee if random permutations fail on constrained masks
-        if (!findValidMove()) {
-          const colA = game.activeColors?.[0] || "red";
-          const colB = game.activeColors?.[1] || "blue";
-          outer: for (let r = 1; r < R - 1; r++) {
-            for (let c = 0; c < C - 3; c++) {
-              if (canSwapCell(r, c) && canSwapCell(r, c + 1) && canSwapCell(r, c + 2) && canSwapCell(r + 1, c + 2)) {
-                const p0 = game.board[r][c].piece;
-                const p1 = game.board[r][c + 1].piece;
-                const p2 = game.board[r][c + 2].piece;
-                const p3 = game.board[r + 1][c + 2].piece;
-                if (!p0.kind && !p1.kind && !p2.kind && !p3.kind && !p2.special && !p3.special) {
-                  p0.color = colA;
-                  p1.color = colA;
-                  p2.color = colB;
-                  p3.color = colA;
-                  break outer;
-                }
-              }
-            }
-          }
+
+        // On unusually constrained masks, retain the best match-free layout found.
+        if (bestColors) {
+          slots.forEach((cell, i) => { cell.piece.color = bestColors[i]; });
+          game.dirty = true;
+          return bestMoveCount > 0;
         }
+        // Last-resort recovery: restore the exact pre-shuffle colors rather than
+        // leaving a partially shuffled board or altering protected pieces.
+        slots.forEach((cell, i) => { cell.piece.color = originalColors[i]; });
         game.dirty = true;
+        return false;
       }
 
       async function attemptSwap(r1, c1, r2, c2, isFreeGlove = false) {
@@ -13547,6 +14445,7 @@
         scheduleTurnWatchdog(runId, token);
         game.selected = null;
         game.royalSpreadBrokenThisTurn = false;
+        game.chocolateBrokenThisTurn = false;
         Sound.swap();
 
         try {
@@ -13557,25 +14456,32 @@
           p1.ty = game.offsetY + r2 * game.cellPx;
           p2.tx = game.offsetX + c1 * game.cellPx;
           p2.ty = game.offsetY + r1 * game.cellPx;
-          await sleep(165);
+          await sleep(110);
           if (game.stageRunId !== runId || game.turnToken !== token) return false;
 
           const isSpecialPair = Boolean(p1.special && p2.special);
           const isColorBombSwap =
             (p1.special === "color_bomb" && p2.kind !== "collectible") ||
             (p2.special === "color_bomb" && p1.kind !== "collectible");
+          // Swapping a normal candy onto an empty EXIT portal is itself a valid portal move.
+          const portalTriggered = !isSpecialPair && !isColorBombSwap &&
+            (tryPortalLandingAtCell(r2, c2) || tryPortalLandingAtCell(r1, c1));
           const matches = findMatchGroups();
 
           // Striped Rockets & Wrapped Bombs do NOT detonate when swapped alone with non-matching normal candies
-          if (!isFreeGlove && !isSpecialPair && !isColorBombSwap && matches.length === 0) {
+          if (!isFreeGlove && !isSpecialPair && !isColorBombSwap && matches.length === 0 && !portalTriggered) {
             Sound.invalid();
             game.board[r1][c1].piece = p1;
             game.board[r2][c2].piece = p2;
-            p1.tx = game.offsetX + c1 * game.cellPx;
+            await sleep(30);
+            p1.tx = game.offsetX + c1 * game.cellPx + 2;
             p1.ty = game.offsetY + r1 * game.cellPx;
-            p2.tx = game.offsetX + c2 * game.cellPx;
+            p2.tx = game.offsetX + c2 * game.cellPx - 2;
             p2.ty = game.offsetY + r2 * game.cellPx;
-            await sleep(165);
+            await sleep(28);
+            p1.tx = game.offsetX + c1 * game.cellPx;
+            p2.tx = game.offsetX + c2 * game.cellPx;
+            await sleep(110);
             return false;
           }
 
@@ -13596,7 +14502,7 @@
             await applyGravityAndRefill();
           }
           if (game.stageRunId !== runId || game.turnToken !== token) return false;
-          await resolveCascades({ r: r2, c: c2 });
+          await resolveCascades({ r: r2, c: c2, piece: p1 });
           if (game.stageRunId !== runId || game.turnToken !== token) return false;
 
           if (game._activeFirstObsId) {
@@ -13642,6 +14548,11 @@
           if (game.stageRunId === runId && game.turnToken === token) {
             clearTimeout(game.resolveWatchdog);
             if (game.state === "resolving") game.state = "playing";
+            const queued = game.queuedSwipe;
+            game.queuedSwipe = null;
+            if (queued && game.state === "playing" && canSwapCell(queued.r1, queued.c1) && canSwapCell(queued.r2, queued.c2)) {
+              setTimeout(() => { if (game.state === "playing") attemptSwap(queued.r1, queued.c1, queued.r2, queued.c2, false); }, 0);
+            }
           }
         }
       }
@@ -13927,6 +14838,11 @@
             Sound.click();
             closeModal();
             showScreen("worldMap");
+            setTimeout(() => {
+              if (activeScreen === "worldMap" && $("modalBackdrop")?.classList.contains("hidden")) {
+                claimNextPassedRoadChest();
+              }
+            }, 360);
           };
           frame.appendChild(nextBtn);
 
@@ -13946,28 +14862,42 @@
         clearTutorialOverlays();
 
         if (!skipFinale) {
-          // 1. Show celebratory Arabic banner
-          const banner = $("finaleBanner");
-          if (banner) banner.classList.remove("hidden");
-          await sleep(1050);
-          if (banner) banner.classList.add("hidden");
-          if (game.stageRunId !== runId) return;
-
-          // 2. Convert remaining moves ONE BY ONE into Rockets/Bombs
-          const totalLeft = Math.max(0, game.movesLeft || 0);
-          const visualConversions = Math.min(totalLeft, 10);
-          const extraMovesBeyondCap = Math.max(0, totalLeft - visualConversions);
-          if (extraMovesBeyondCap > 0) {
-            game.movesLeft -= extraMovesBeyondCap;
-            addScore(extraMovesBeyondCap * SCORE_RULES.remainingMoveBonus);
-            updateGameHud();
-          }
-
+          // Sugar Crush Phase 1: detonate every special already on the board
+          // in reading order (top-to-bottom, left-to-right).
           const R = game.rows || 10;
           const C = game.cols || 8;
+          const existingSpecialUids = [];
+          for (let r = 0; r < R; r++) {
+            for (let c = 0; c < C; c++) {
+              const piece = game.board?.[r]?.[c]?.piece;
+              if (piece?.special && piece.wrappedStage !== 2) existingSpecialUids.push(piece.uid);
+            }
+          }
+          for (const uid of existingSpecialUids) {
+            if (game.stageRunId !== runId) return;
+            let target = null;
+            for (let r = 0; r < R && !target; r++) {
+              for (let c = 0; c < C; c++) {
+                if (game.board?.[r]?.[c]?.piece?.uid === uid) {
+                  target = { r, c };
+                  break;
+                }
+              }
+            }
+            // A previous chain reaction may already have detonated this candy.
+            if (target) await processDetonationQueue([target]);
+          }
+          if (game.stageRunId !== runId) return;
+          if (existingSpecialUids.length) await sleep(140);
+
+          // Sugar Crush Phase 2: convert each remaining move into a special candy.
+          // Keep the created piece UID so gravity cannot make a stale coordinate
+          // detonate an unrelated candy during Phase 3.
+          const totalLeft = Math.max(0, game.movesLeft || 0);
+          const specialOrder = ["fish", "wrapped", "striped_h", "striped_v"];
           const spawnedSpecials = [];
           const pickedKeys = new Set();
-          for (let i = 0; i < visualConversions; i++) {
+          for (let i = 0; i < totalLeft; i++) {
             if (game.stageRunId !== runId) return;
             game.movesLeft = Math.max(0, game.movesLeft - 1);
             addScore(SCORE_RULES.remainingMoveBonus);
@@ -13976,70 +14906,52 @@
             const cands = [];
             for (let r = 0; r < R; r++) {
               for (let c = 0; c < C; c++) {
-                const p = game.board?.[r]?.[c]?.piece;
-                if (p && !p.kind && !p.special && !pickedKeys.has(`${r},${c}`)) {
+                const piece = game.board?.[r]?.[c]?.piece;
+                if (piece && !piece.kind && !piece.special && !pickedKeys.has(`${r},${c}`)) {
                   cands.push({ r, c });
                 }
               }
             }
-            if (cands.length > 0) {
+            if (cands.length) {
               const pt = cands[Math.floor(Math.random() * cands.length)];
               pickedKeys.add(`${pt.r},${pt.c}`);
-              const specPool = ["striped_h", "striped_v", "wrapped"];
-              const spec = specPool[i % specPool.length];
-              game.board[pt.r][pt.c].piece.special = spec;
-              game.board[pt.r][pt.c].piece.scaleX = 1.28;
-              game.board[pt.r][pt.c].piece.scaleY = 0.78;
+              const special = specialOrder[i % specialOrder.length];
+              const piece = game.board[pt.r][pt.c].piece;
+              piece.special = special;
+              piece.scaleX = 1.28;
+              piece.scaleY = 0.78;
               spawnParticles(pt.r, pt.c, "#FFE866", 14, "sparkle");
               Sound.bonusMoveFly();
-              spawnedSpecials.push({ r: pt.r, c: pt.c, special: spec });
+              spawnedSpecials.push({ uid: piece.uid, special });
             }
-            await sleep(320);
+            await sleep(130);
           }
 
-          // 3. Finale Hit Sync: destroy ONLY cells inside fired Rocket row/col or Bomb 3x3 blast radius strictly in sync with impact
-          for (const pt of spawnedSpecials) {
-            if (game.stageRunId !== runId) return;
-            const originCell = game.board?.[pt.r]?.[pt.c];
-            const piece = originCell?.piece;
-            if (!piece) continue;
-            const specType = piece.special || pt.special || "striped_h";
-            const colHex = colorToHex(piece.color);
-            if (specType === "wrapped") {
-              Sound.bombBlast(1.0);
-              triggerMicroBoardShake();
-              spawnBombBlast(pt.r, pt.c, colHex, 1.9, false);
-            } else {
-              Sound.rocketBlast();
-              triggerMicroBoardShake();
-              spawnRocketBeam(specType === "striped_v" ? "v" : "h", pt.r, pt.c, colHex, { thicknessMul: 1.05 });
-            }
-            const blastCells = window.CMRUnified?.computeFinaleBlastCells
-              ? window.CMRUnified.computeFinaleBlastCells(specType, pt.r, pt.c, R, C, game.mask)
-              : [{ r: pt.r, c: pt.c }];
-            for (const bc of blastCells) {
-              const tc = game.board?.[bc.r]?.[bc.c];
-              if (!tc) continue;
-              if (tc.overlay) damageObstacleAt(bc.r, bc.c, true);
-              else if (tc.obstacle && Number.isFinite(tc.obstacle.hp)) damageObstacleAt(bc.r, bc.c, true);
-              else if (tc.piece && tc.piece.kind !== "collectible") {
-                spawnParticles(bc.r, bc.c, colorToHex(tc.piece.color), 8, "sparkle");
-                addScore(SCORE_RULES.match3);
-                tc.piece = null;
+          // Sugar Crush Phase 3: detonate newly created specials in the required
+          // priority order. Re-find each piece by UID after every gravity settle.
+          const phase3Order = ["fish", "wrapped", "striped_h", "striped_v"];
+          for (const special of phase3Order) {
+            const batch = spawnedSpecials.filter(item => item.special === special);
+            for (const item of batch) {
+              if (game.stageRunId !== runId) return;
+              let target = null;
+              for (let r = 0; r < R && !target; r++) {
+                for (let c = 0; c < C; c++) {
+                  if (game.board?.[r]?.[c]?.piece?.uid === item.uid) {
+                    target = { r, c };
+                    break;
+                  }
+                }
+              }
+              if (target) {
+                await processDetonationQueue([target]);
+                if (game.stageRunId !== runId) return;
               }
             }
-            updateGameHud();
-            await sleep(460);
           }
-
-          // 4. Refill smoothly without extra cascade clears outside fired blast paths
-          if (spawnedSpecials.length > 0 && game.stageRunId === runId) {
-            await applyGravityAndRefill();
-            updateGameHud();
-            await sleep(280);
-          }
+          updateGameHud();
+          await sleep(280);
         }
-
         if (game.stageRunId !== runId) return;
 
         // Compute non-guaranteed 3-star rating & exact rewards (1★=50/1, 2★=100/3, 3★=150/5)
@@ -14113,7 +15025,7 @@
           remStrip.innerHTML = remGoals.length
             ? remGoals.map((g) => {
                 const gUrl = getUrl(g.sprite);
-                const iconHtml = String(gUrl || "").includes("obstacles_v3/")
+                const iconHtml = g.kind === "clear_underlay" ? `<span style="color:#facc15;">◆</span>` : String(gUrl || "").includes("obstacles_v3/")
                   ? `<span class="obs-sheet-icon" style="width:16px;height:16px;background-image:url('${gUrl}');" aria-hidden="true"></span>`
                   : `<img src="${gUrl}" style="width:16px;height:16px;object-fit:contain;" alt="" />`;
                 return `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(46,16,101,0.92);border:1.5px solid #facc15;box-shadow:0 2px 5px rgba(0,0,0,0.4);">${iconHtml}<span class="royal-gold-text" style="font-size:11px;">${g.remaining}</span></span>`;
@@ -14211,7 +15123,72 @@
         const dy = ent.ty - ent.y;
         const dist = Math.hypot(dx, dy);
         let active = false;
-        if (dist > 0.65) {
+
+        // Linked portal transfer: pinch at the exit, jump to the paired entry,
+        // then expand while continuing the same kinematic fall velocity.
+        let portalHold = false;
+        if (ent.portalWarp) {
+          const warp = ent.portalWarp;
+          warp.elapsed += dt * 1000;
+          const half = warp.duration / 2;
+          if (warp.elapsed < half) {
+            const t = Math.max(0, Math.min(1, warp.elapsed / half));
+            ent.scaleX = 1 - 0.45 * t;
+            ent.scaleY = 1 - 0.45 * t;
+            ent.x = warp.fromX;
+            ent.y = warp.fromY;
+            portalHold = true;
+          } else {
+            if (!warp.entered) {
+              ent.x = warp.toX;
+              ent.y = warp.toY - warp.cellPx * 0.42;
+              warp.entered = true;
+            }
+            const t = Math.max(0, Math.min(1, (warp.elapsed - half) / half));
+            ent.scaleX = 0.55 + 0.45 * t;
+            ent.scaleY = 0.55 + 0.45 * t;
+          }
+          if (warp.elapsed >= warp.duration) {
+            ent.scaleX = 1;
+            ent.scaleY = 1;
+            ent.portalWarp = null;
+          }
+        }
+
+        // True kinematic fall for candies only. Obstacles and non-gravity movement
+        // keep the existing eased interpolation path below.
+        if (ent.gravityPhysics && !portalHold) {
+          const physics = window.CMRMasterCore?.PHYSICS || { GRAVITY: 3800, MAX_FALL_VEL: 1400 };
+          ent.vy = Math.min(physics.MAX_FALL_VEL, Math.max(0, Number(ent.vy) || 0) + physics.GRAVITY * dt);
+          const nextY = ent.y + ent.vy * dt;
+          if (nextY >= ent.ty) {
+            const impactVelocity = ent.vy;
+            ent.y = ent.ty;
+            ent.vy = 0;
+            ent.gravityPhysics = false;
+            ent.gravityLandSpring = true;
+            ent.moving = false;
+            const squash = window.CMRMasterCore?.computeLandingSquash?.(impactVelocity) || { sx: 1.12, sy: 0.89 };
+            ent.scaleX = squash.sx;
+            ent.scaleY = squash.sy;
+            if (playThump) Sound.slideLand();
+          } else {
+            ent.y = nextY;
+            ent.moving = true;
+          }
+          active = true;
+        } else if (portalHold) {
+          active = true;
+        } else if (ent.gravityLandSpring) {
+          ent.scaleX += (1 - ent.scaleX) * springEase;
+          ent.scaleY += (1 - ent.scaleY) * springEase;
+          if (Math.abs(1 - ent.scaleX) <= 0.008 && Math.abs(1 - ent.scaleY) <= 0.008) {
+            ent.scaleX = 1;
+            ent.scaleY = 1;
+            ent.gravityLandSpring = false;
+          }
+          active = true;
+        } else if (dist > 0.65) {
           ent.x += dx * moveEase;
           ent.y += dy * moveEase;
           ent.moving = true;
@@ -14303,7 +15280,7 @@
         requestAnimationFrame(renderBoardFrame);
         const ts = now || performance.now();
         const rawDt = game.lastFrameTs ? (ts - game.lastFrameTs) / 1000 : 1 / 60;
-        const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
+        const dt = Math.min(Math.max(rawDt, 0), 0.05);
         game.lastFrameTs = ts;
 
         if (activeScreen !== "playing" || !game.board) {
@@ -14319,8 +15296,9 @@
         }
 
         const sig = `${boardCanvas.width}x${boardCanvas.height}:${game.stageRunId}:${game.state}:${game.turnCounter}:${game.movesLeft}:${game.score}:${game.selected ? game.selected.r + "," + game.selected.c : "-"}:${assetImgs.size}`;
-        const hasFx = game.beams.length > 0 || game.shockwaves.length > 0 || game.lightnings.length > 0 || game.fishes.length > 0 || game.splashes.length > 0 || game.particles.length > 0 || (game.shatters && game.shatters.length > 0) || Boolean(game.giantCombo) || Boolean(game.orbFocus);
-        if (!game.dirty && !hasFx && sig === game._lastSig && (game._settledCount || 0) >= 3) {
+        const hasFx = game.beams.length > 0 || game.shockwaves.length > 0 || game.lightnings.length > 0 || game.fishes.length > 0 || game.splashes.length > 0 || game.particles.length > 0 || (game.shatters && game.shatters.length > 0) || (game.chocolateOozes && game.chocolateOozes.length > 0) || Boolean(game.giantCombo) || Boolean(game.orbFocus) || Boolean(game.smartHintMove);
+        const idleHintDue = game.state === "playing" && !game.armedBooster && !game.tutorialActive && !game.selected && !game.smartHintMove && ts - (game.idleSince || ts) >= 4500;
+        if (!game.dirty && !hasFx && !idleHintDue && sig === game._lastSig && (game._settledCount || 0) >= 3) {
           return;
         }
         let anyActive = hasFx || Boolean(game.dirty) || sig !== game._lastSig;
@@ -14381,6 +15359,15 @@
             ctx.lineWidth = 1;
             ctx.stroke();
 
+            if (game.board[r][c]?.underlay === "jelly") {
+              drawRoundedRect(x + 2, y + 2, cs - 4, cs - 4, 6);
+              ctx.fillStyle = "rgba(255, 190, 55, 0.48)";
+              ctx.fill();
+              ctx.strokeStyle = "rgba(255, 231, 145, 0.85)";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+
             if (game.selected && game.selected.r === r && game.selected.c === c) {
               drawRoundedRect(x + 2, y + 2, cs - 4, cs - 4, 7);
               ctx.strokeStyle = "#FFE866";
@@ -14389,7 +15376,55 @@
             }
 
             if (game.board[r][c]?.exitPortal && game.goals?.some((g) => g.kind === "collect_item")) {
-              drawRoyalObstacleSprite({ row: 4, hp: 1, maxHp: 1 }, x + cs * 0.16, y + cs * 0.56, cs * 0.68, cs * 0.5);
+              const pulse = 0.82 + 0.18 * (0.5 + 0.5 * Math.sin(ts / 360));
+              const cx = x + cs * 0.5;
+              const cy = y + cs * 0.79;
+              ctx.save();
+              ctx.globalAlpha = pulse;
+              ctx.strokeStyle = "#FFD95A";
+              ctx.shadowColor = "#FFC83D";
+              ctx.shadowBlur = 7 + pulse * 7;
+              ctx.lineWidth = Math.max(2.5, cs * 0.075);
+              ctx.lineCap = "round";
+              ctx.lineJoin = "round";
+              ctx.beginPath();
+              ctx.moveTo(cx - cs * 0.19, cy - cs * 0.09);
+              ctx.lineTo(cx, cy + cs * 0.09);
+              ctx.lineTo(cx + cs * 0.19, cy - cs * 0.09);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            const portal = game.board[r][c]?.magicPortal;
+            if (portal) {
+              const isExit = portal.role === "exit";
+              const edgeY = isExit ? y + cs - 5 : y + 5;
+              const flashing = (game.board[r][c].portalFlashUntil || 0) > ts;
+              const portalArt = getImg("./public/assets/obs_47_mirror_portal.png");
+              if (isImgUsable(portalArt)) {
+                ctx.globalAlpha = 0.72;
+                ctx.drawImage(portalArt, x + cs * 0.16, edgeY - cs * 0.30, cs * 0.68, cs * 0.48);
+                ctx.globalAlpha = 1;
+              }
+              ctx.save();
+              ctx.strokeStyle = portal.color || "#38bdf8";
+              ctx.shadowColor = portal.color || "#38bdf8";
+              ctx.shadowBlur = flashing ? 22 : 9;
+              ctx.lineWidth = flashing ? 6 : 3.5;
+              ctx.beginPath();
+              ctx.ellipse(x + cs / 2, edgeY, cs * 0.43, cs * 0.15, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.shadowBlur = 0;
+              ctx.beginPath();
+              const arrowY = edgeY + (isExit ? -cs * 0.18 : cs * 0.18);
+              const arrowDir = isExit ? 1 : -1;
+              ctx.moveTo(x + cs / 2 - cs * 0.13, arrowY - arrowDir * cs * 0.06);
+              ctx.lineTo(x + cs / 2, arrowY + arrowDir * cs * 0.06);
+              ctx.lineTo(x + cs / 2 + cs * 0.13, arrowY - arrowDir * cs * 0.06);
+              ctx.strokeStyle = portal.color || "#38bdf8";
+              ctx.lineWidth = 2.5;
+              ctx.stroke();
+              ctx.restore();
             }
           }
         }
@@ -14446,7 +15481,27 @@
               const img = getImg(getPieceSpritePath(p));
               if (isImgUsable(img)) {
                 const pad = cs * 0.03;
-                drawScaledSprite(img, p.x + pad, p.y + pad, cs - pad * 2, cs - pad * 2, p.scaleX, p.scaleY);
+                let drawX = p.x, drawY = p.y;
+                const hm = game.smartHintMove;
+                if (hm && game.state === "playing" && !game.armedBooster && !game.selected) {
+                  const cycleStart = game.hintStartedAt || (game.hintStartedAt = ts);
+                  const cycle = (ts - cycleStart) % 1900;
+                  const travel = 470, hold = 210, returnEnd = travel + hold + travel;
+                  let progress = 0;
+                  if (cycle < travel) progress = cycle / travel;
+                  else if (cycle < travel + hold) progress = 1;
+                  else if (cycle < returnEnd) progress = 1 - (cycle - travel - hold) / travel;
+                  progress = progress * progress * (3 - 2 * progress);
+                  const first = r === hm.r1 && c === hm.c1;
+                  const second = r === hm.r2 && c === hm.c2;
+                  if (first || second) {
+                    const deltaX = (hm.c2 - hm.c1) * cs * progress;
+                    const deltaY = (hm.r2 - hm.r1) * cs * progress;
+                    drawX += first ? deltaX : -deltaX;
+                    drawY += first ? deltaY : -deltaY;
+                  }
+                }
+                drawScaledSprite(img, drawX + pad, drawY + pad, cs - pad * 2, cs - pad * 2, p.scaleX, p.scaleY);
               }
             }
 
@@ -14462,6 +15517,42 @@
           }
         }
         if (hasIdleObstacles) anyActive = true;
+
+        // Viscous chocolate stretch between the source and the newly covered candy (220ms).
+        if (game.chocolateOozes?.length) {
+          for (let i = game.chocolateOozes.length - 1; i >= 0; i--) {
+            const fx = game.chocolateOozes[i];
+            const u = Math.min(1, Math.max(0, (ts - fx.startTs) / fx.durationMs));
+            if (u >= 1) { game.chocolateOozes.splice(i, 1); continue; }
+            const ease = 1 - Math.pow(1 - u, 3);
+            const x = fx.fromX + (fx.toX - fx.fromX) * ease;
+            const y = fx.fromY + (fx.toY - fx.fromY) * ease;
+            const dx = fx.toX - fx.fromX, dy = fx.toY - fx.fromY;
+            const len = Math.max(1, Math.hypot(dx, dy));
+            const wobble = Math.sin(u * Math.PI * 4) * (1 - u) * fx.cellPx * 0.08;
+            ctx.save();
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.globalAlpha = 0.9 * (1 - u * 0.12);
+            ctx.strokeStyle = "#4b2415";
+            ctx.lineWidth = fx.cellPx * (0.12 + 0.13 * Math.sin(Math.PI * u));
+            ctx.beginPath();
+            ctx.moveTo(fx.fromX, fx.fromY);
+            ctx.quadraticCurveTo((fx.fromX + x) * 0.5 - (dy / len) * wobble, (fx.fromY + y) * 0.5 + (dx / len) * wobble, x, y);
+            ctx.stroke();
+            ctx.fillStyle = "#6f351b";
+            ctx.beginPath();
+            ctx.ellipse(x, y, fx.cellPx * (0.12 + 0.09 * u), fx.cellPx * (0.10 + 0.07 * u), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(226,150,83,0.72)";
+            ctx.lineWidth = Math.max(1, fx.cellPx * 0.025);
+            ctx.beginPath();
+            ctx.ellipse(x - fx.cellPx * 0.025, y - fx.cellPx * 0.035, fx.cellPx * (0.07 + 0.06 * u), fx.cellPx * (0.035 + 0.035 * u), 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+            anyActive = true;
+          }
+        }
 
         // 4. Impressive Dual-Head Striped Rocket Beams (Candy Crush Energy Ribbon + Warheads)
         for (let i = game.beams.length - 1; i >= 0; i--) {
@@ -14907,7 +15998,7 @@
             const vLen = Math.hypot(pose.vx, pose.vy) || 1;
             const tailX = pose.x - (pose.vx / vLen) * cs * 0.36;
             const tailY = pose.y - (pose.vy / vLen) * cs * 0.36;
-            game.particles.push({
+            game.particles.push(acquireParticle({
               x: tailX + (Math.random() - 0.5) * 6,
               y: tailY + (Math.random() - 0.5) * 6,
               vx: -(pose.vx / vLen) * 28 + (Math.random() - 0.5) * 26,
@@ -14918,7 +16009,7 @@
               gravity: -35,
               color: Math.random() < 0.55 ? "#C9F8FF" : f.colorHex,
               kind: Math.random() < 0.65 ? "bubble" : "sparkle",
-            });
+            }));
           }
 
           const fImg = getImg(f.sprite);
@@ -14981,7 +16072,11 @@
           pt.vy += (pt.gravity != null ? pt.gravity : 420) * dt;
           pt.rot = (pt.rot || 0) + (pt.vRot || 0) * dt;
           pt.life -= (pt.decay || 2.3) * dt;
-          if (pt.life <= 0) { game.particles.splice(i, 1); continue; }
+          if (pt.life <= 0) {
+            game.particles.splice(i, 1);
+            releaseParticle(pt);
+            continue;
+          }
 
           const rad = Math.max(0.8, pt.size * (pt.kind === "bubble" ? (0.55 + pt.life * 0.5) : pt.life));
           ctx.save();
@@ -15031,6 +16126,13 @@
           }
           ctx.restore();
         }
+        if (game.state === "playing" && !game.armedBooster && !game.tutorialActive && !game.selected) {
+          if (!game.smartHintMove && ts - (game.idleSince || ts) >= 4500) game.smartHintMove = findSmartHintMove();
+          if (game.smartHintMove) anyActive = true;
+        } else if (game.smartHintMove) {
+          game.smartHintMove = null;
+          game.hintStartedAt = 0;
+        }
         game.dirty = false;
         game._lastSig = sig;
         game._settledCount = anyActive ? 0 : Math.min(10, (game._settledCount || 0) + 1);
@@ -15053,7 +16155,12 @@
       }
 
       boardCanvas.addEventListener("pointerdown", (ev) => {
-        if (game.state !== "playing") return;
+        const now = performance.now();
+        const canBuffer = game.state === "resolving" && !game.armedBooster && now >= game.inputBufferWindowStart && now <= game.inputBufferUntil;
+        if (game.state !== "playing" && !canBuffer) return;
+        game.idleSince = now;
+        game.smartHintMove = null;
+        game.hintStartedAt = 0;
         Sound.unlock();
         const cell = pointerToCell(ev);
         if (!cell) return;
@@ -15067,17 +16174,20 @@
       });
 
       boardCanvas.addEventListener("pointermove", (ev) => {
-        if (!game.dragStart || game.dragStart.swiped || game.state !== "playing") return;
+        if (!game.dragStart || game.dragStart.swiped) return;
+        const buffering = game.state === "resolving" && !game.armedBooster && performance.now() >= game.inputBufferWindowStart && performance.now() <= game.inputBufferUntil;
+        if (game.state !== "playing" && !buffering) return;
         if (ev.pointerId !== game.dragStart.pointerId) return;
         const dx = ev.clientX - game.dragStart.x;
         const dy = ev.clientY - game.dragStart.y;
-        const threshold = Math.max(12, game.cellPx * 0.28);
+        const threshold = Math.max(10, game.cellPx * 0.25);
         if (Math.hypot(dx, dy) < threshold) return;
 
         game.dragStart.swiped = true;
         const nr = game.dragStart.r + (Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0);
         const nc = game.dragStart.c + (Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0);
-        attemptSwap(game.dragStart.r, game.dragStart.c, nr, nc, game.armedBooster === "swap");
+        if (buffering) game.queuedSwipe = { r1: game.dragStart.r, c1: game.dragStart.c, r2: nr, c2: nc };
+        else attemptSwap(game.dragStart.r, game.dragStart.c, nr, nc, game.armedBooster === "swap");
       });
 
       boardCanvas.addEventListener("pointerup", (ev) => {
@@ -15370,6 +16480,8 @@
         openKingGuide: () => openKingGuideModal(0),
         openPreLevel: (s = player.highestStage) => openPreLevelModal(s),
         prepareDeterministicStage,
+        buildLevelDataSchema,
+        validateLevelDataSchema,
         computeStarThresholds,
         computeEarnedStars,
         SCORE_RULES,
@@ -15407,7 +16519,7 @@
       storybookPackPromise = resolveStorybookPack().catch(() => {});
       megaPackPromise = resolveMegaPack().catch(() => {});
       resolveArAudioPack().catch(() => {});
-      preloadRoyalUiSprites();
+      royalUiSpritesPromise = preloadRoyalUiSprites();
       Sound.preloadBuffers();
       checkInactivityNotification();
       masterPackPromise = unpackMasterPack().catch(() => {});
