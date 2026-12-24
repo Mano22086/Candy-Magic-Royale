@@ -7237,6 +7237,7 @@
           comboDoubleColorBall: () => playBuf("comboDoubleColorBall") || (tone(180, 0.4, "sawtooth", 0.2, 0, 55), tone(720, 0.32, "sine", 0.14, 0.04, 1680)),
           hammer: () => playBuf("hammer") || (tone(260, 0.18, "sawtooth", 0.16, 0, 92), tone(680, 0.12, "triangle", 0.12, 0.02, 420)),
           wand: () => playBuf("wand") || [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.14, "sine", 0.12, i * 0.03)),
+          chocolatePlop: () => tone(185, 0.13, "sine", 0.075, 0, 112),
           obstacleHit: (type = "") => {
             let key = "obsCrate";
             if (type === "crystal_ice_dome" || type === "starlight_mirror" || type === "frost_macaron_safe") key = "obsIce";
@@ -13903,7 +13904,7 @@
               goal.remaining = (goal.remaining || 0) + 1;
               goal.target = (goal.target || 0) + 1;
             }
-            tone(185, 0.13, "sine", 0.075, 0, 112);
+            Sound.chocolatePlop();
             game.dirty = true;
           }
         }
