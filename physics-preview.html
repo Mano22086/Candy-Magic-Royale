@@ -12504,10 +12504,12 @@
         const gWrap = $("hudGoalsContainer");
         gWrap.innerHTML = "";
         for (const g of game.goals) {
+          if (!Number.isFinite(g._hudRemaining)) g._hudRemaining = g.remaining;
+          const displayedRemaining = Math.max(0, g._hudRemaining);
           const slot = document.createElement("div");
-          const changed = g._prevRemaining !== undefined && g.remaining !== g._prevRemaining;
+          const changed = g._prevRemaining !== undefined && displayedRemaining !== g._prevRemaining;
           slot.className = `goal-slot${changed ? " is-pop" : ""}`;
-          g._prevRemaining = g.remaining;
+          g._prevRemaining = displayedRemaining;
           const sprUrl = getUrl(g.sprite);
           const isObsSheet = typeof sprUrl === "string" && sprUrl.includes("/obstacles_v3/");
           if (isObsSheet) {
@@ -12524,7 +12526,7 @@
             img.alt = g.id;
             slot.appendChild(img);
           }
-          if (g.remaining <= 0) {
+          if (displayedRemaining <= 0) {
             if (!g._chkPlayed) {
               g._chkPlayed = true;
               Sound.goalCheckmark();
@@ -12537,7 +12539,7 @@
           } else {
             const num = document.createElement("span");
             num.className = "goal-num-txt";
-            num.textContent = String(g.remaining);
+            num.textContent = String(displayedRemaining);
             slot.appendChild(num);
           }
           gWrap.appendChild(slot);
@@ -12713,9 +12715,6 @@
             if (u < 1) requestAnimationFrame(step);
             else {
               img.remove();
-              target.classList.remove("is-hud-pop");
-              void target.offsetWidth;
-              target.classList.add("is-hud-pop");
               resolve(true);
             }
           };
@@ -12725,14 +12724,36 @@
 
       function decrementGoal(kind, id, fromCell = null) {
         const goalIndex = game.goals.findIndex((x) => x.kind === kind && x.id === id && x.remaining > 0);
-        const goalBefore = goalIndex >= 0 ? game.goals[goalIndex] : null;
-        if (fromCell && goalBefore) animateGoalFly(fromCell.r, fromCell.c, goalBefore, goalIndex);
+        if (goalIndex < 0) return;
+        const goalBefore = game.goals[goalIndex];
+        if (!Number.isFinite(goalBefore._hudRemaining)) goalBefore._hudRemaining = goalBefore.remaining;
+
         if (window.CMRStorybook?.decrementGoalImmutable) {
           game.goals = window.CMRStorybook.decrementGoalImmutable(game.goals, kind, id);
-          return;
+        } else {
+          goalBefore.remaining = Math.max(0, goalBefore.remaining - 1);
         }
-        const g = game.goals.find((x) => x.kind === kind && x.id === id && x.remaining > 0);
-        if (g) g.remaining = Math.max(0, g.remaining - 1);
+
+        if (fromCell) {
+          void animateGoalFly(fromCell.r, fromCell.c, goalBefore, goalIndex).then(() => {
+            const currentGoal = game.goals.find((x) => x.kind === kind && x.id === id);
+            if (!currentGoal) return;
+            const shown = Number.isFinite(currentGoal._hudRemaining)
+              ? currentGoal._hudRemaining
+              : currentGoal.remaining + 1;
+            currentGoal._hudRemaining = Math.max(currentGoal.remaining, shown - 1);
+            updateGameHud();
+            const currentSlot = $("hudGoalsContainer")?.children?.[goalIndex];
+            if (currentSlot) {
+              currentSlot.classList.remove("is-pop");
+              void currentSlot.offsetWidth;
+              currentSlot.classList.add("is-pop");
+            }
+          });
+        } else {
+          const currentGoal = game.goals.find((x) => x.kind === kind && x.id === id);
+          if (currentGoal) currentGoal._hudRemaining = currentGoal.remaining;
+        }
       }
 
       function allGoalsComplete() {
