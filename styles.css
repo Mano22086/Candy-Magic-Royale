@@ -807,3 +807,45 @@ body.game-started .game-shell{visibility:visible;opacity:1;pointer-events:auto}
 .art-board-wrap,.art-board-rim,.board-rim.art-board-rim{border:0!important;outline:0!important;border-radius:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
 .art-board-rim:before,.art-board-rim:after{content:none!important;display:none!important}
 #renderCanvas{inset:0!important;width:100%!important;height:100%!important;border:0!important;outline:0!important;border-radius:0!important;background:transparent!important}
+
+
+/* Candy Magic Royale — final mobile HUD typography and board alignment. */
+html[lang="en"] body,
+html[lang="en"] button,
+html[lang="en"] input,
+html[lang="en"] select,
+html[lang="en"] textarea {
+  font-family: "Lilita One", "Fredoka", system-ui, sans-serif !important;
+}
+.art-moves .art-hud-title,
+.art-target .art-hud-title,
+.art-moves > strong,
+.heart-counter > strong,
+.art-booster .booster-name,
+.art-score,
+.ribbon-title-svg text {
+  font-family: "Lilita One", "Fredoka", system-ui, sans-serif !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .15px !important;
+}
+.art-moves .art-hud-title,
+.art-target .art-hud-title {
+  font-size: clamp(15px, 4.6vw, 23px) !important;
+  -webkit-text-stroke: .45px #8b4b18 !important;
+  text-shadow: 0 1px 0 #fff2b8, 0 2px 0 #8e4d18, 0 3px 4px #321044 !important;
+}
+.art-moves > strong,
+.heart-counter > strong {
+  line-height: 1 !important;
+  -webkit-text-stroke: .7px #773a70 !important;
+}
+.ribbon-title-svg text { font-weight: 900 !important; }
+
+/* The screenshot showed the board sitting too low with excess space above it. */
+.art-board-wrap {
+  top: 28.5% !important;
+  height: 52% !important;
+}
+@media (max-height: 760px) {
+  .art-board-wrap { top: 28% !important; height: 52.5% !important; }
+}

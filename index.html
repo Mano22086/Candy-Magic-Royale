@@ -5291,7 +5291,111 @@
       opacity: 1;
       transform: translate(-50%, 0);
     }
-  </style>
+  
+
+    /* Mobile lobby layout repair: keep map HUD controls inside the safe viewport. */
+    #worldMapScreen .living-hud-top-v2 {
+      left: 0;
+      right: 0;
+      padding-left: max(6px, env(safe-area-inset-left));
+      padding-right: max(6px, env(safe-area-inset-right));
+    }
+    #worldMapScreen .map-hud-shell {
+      width: min(100%, 468px);
+    }
+    #worldMapScreen .lobby-side-col {
+      top: clamp(116px, 17.5dvh, 146px);
+      gap: clamp(7px, 1.4dvh, 11px);
+    }
+    #worldMapScreen .lobby-side-col.is-left {
+      left: max(7px, env(safe-area-inset-left));
+    }
+    #worldMapScreen .lobby-side-col.is-right {
+      right: max(7px, env(safe-area-inset-right));
+    }
+    #worldMapScreen .lobby-side-icon-btn {
+      width: clamp(38px, 10.5vw, 46px);
+      height: clamp(38px, 10.5vw, 46px);
+    }
+    #worldMapScreen .apache-bottom-bar {
+      bottom: 0;
+      padding-left: max(4px, env(safe-area-inset-left));
+      padding-right: max(4px, env(safe-area-inset-right));
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    #worldMapScreen .map-bottom-shell {
+      width: min(100%, 472px);
+      flex: 0 1 auto;
+    }
+    #worldMapScreen .nav-sprite-btn .nav-slot-label {
+      max-width: 115%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: clamp(7px, 2.05cqw, 9px);
+    }
+    #worldMapScreen .living-play-btn {
+      top: 49%;
+      width: 23%;
+      height: 64%;
+    }
+    @media (max-width: 380px) {
+      #worldMapScreen .lobby-side-col { top: clamp(108px, 16.5dvh, 132px); }
+      #worldMapScreen .lobby-side-icon-btn {
+        width: 37px;
+        height: 37px;
+      }
+      #worldMapScreen .nav-sprite-btn { width: 11%; }
+      #worldMapScreen .nav-sprite-btn .nav-slot-label { font-size: 7px; }
+      #worldMapScreen .living-play-btn { width: 24%; height: 62%; }
+    }
+    @media (max-height: 700px) {
+      #worldMapScreen .lobby-side-col {
+        top: calc(104px + env(safe-area-inset-top));
+        gap: 5px;
+      }
+      #worldMapScreen .lobby-side-icon-btn {
+        width: 35px;
+        height: 35px;
+      }
+      #worldMapScreen .map-bottom-shell { width: min(94%, 430px); }
+    }
+
+    /* Royal Team modal: restore horizontal player rows and prevent clipped content. */
+    .modal-body {
+      width: 100%;
+      min-width: 0;
+      max-height: min(68dvh, 560px);
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .modal-body > .royal-card,
+    .modal-body > .royal-row-card,
+    .modal-body > .royal-action-sprite-btn {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .modal-body > .royal-row-card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      min-height: 58px;
+      padding: 8px 12px;
+    }
+    .modal-body > .royal-row-card > div {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .modal-body > .royal-row-card span {
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 360px) {
+      .modal-body { padding-left: 4px; padding-right: 4px; }
+      .modal-body > .royal-card { padding: 9px 10px; }
+      .modal-body > .royal-row-card { padding: 7px 9px; }
+    }
+
+</style>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
