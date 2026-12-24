@@ -8409,10 +8409,18 @@
         const avImg = $("livingAvatarImg");
         const pinAvImg = $("worldMapPinAvatar");
         const av = AVATAR_LIST.find((a) => a.id === player.avatarId) || AVATAR_LIST[0];
-        if (avImg && av) avImg.src = av.path;
-        if (pinAvImg && av) pinAvImg.src = av.path;
+        const profilePhoto = getSafeProfilePhotoUrl(player.photoURL);
+        const avatarSrc = profilePhoto || av?.path || "./icon-192.png";
+        if (avImg && avImg.getAttribute("src") !== avatarSrc) avImg.src = avatarSrc;
+        if (pinAvImg) {
+          const pinPhotoKey = profilePhoto ? `photo:${profilePhoto}` : `avatar:${av?.id || "default"}`;
+          if (pinAvImg.dataset.pinPhotoKey !== pinPhotoKey) {
+            pinAvImg.dataset.pinPhotoKey = pinPhotoKey;
+            pinAvImg.src = avatarSrc;
+          }
+        }
         if (lvEl) lvEl.textContent = `LV. ${player.highestStage}`;
-        if (nmEl) nmEl.textContent = String(player.name || "Royal Hero").slice(0, 18);
+        if (nmEl) nmEl.textContent = String(player.name || "Royal Hero").slice(0, 28);
         if (heartsEl) {
           heartsEl.textContent = hasUnlimitedHearts() ? "∞" : `${player.hearts}`;
         }
