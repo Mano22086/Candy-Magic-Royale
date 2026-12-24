@@ -11027,42 +11027,56 @@
         return arr[Math.floor(Math.random() * arr.length)];
       }
 
-      // Section 10: Anti-streak spawner + last-5-moves objective assist + hidden rubber-band assist
+      // Section 10: Anti-streak spawner + last-moves objective assist + hidden rubber-band assist.
+      // Reject a color only when placing it here would complete three equal candies
+      // in a horizontal or vertical line, regardless of scan/fall direction.
+      function wouldCreateSpawnStreak(r, c, color) {
+        const axes = [[0, 1], [1, 0]];
+        for (const [dr, dc] of axes) {
+          const pairs = [[-2, -1], [-1, 1], [1, 2]];
+          for (const [a, b] of pairs) {
+            const p1 = game.board?.[r + dr * a]?.[c + dc * a]?.piece;
+            const p2 = game.board?.[r + dr * b]?.[c + dc * b]?.piece;
+            if (p1 && p2 && !p1.kind && !p2.kind && p1.color === color && p2.color === color) return true;
+          }
+        }
+        return false;
+      }
+
       function pickSmartSpawnColor(r, c) {
         const arr = game.activeColors;
         if (!Array.isArray(arr) || arr.length <= 1) return randomColor();
-        const below1 = game.board?.[r + 1]?.[c]?.piece?.color || null;
-        const below2 = game.board?.[r + 2]?.[c]?.piece?.color || null;
-        const left1 = game.board?.[r]?.[c - 1]?.piece?.color || null;
-        const left2 = game.board?.[r]?.[c - 2]?.piece?.color || null;
-        const blocked = new Set();
-        if (below1 && below1 === below2) blocked.add(below1);
-        if (left1 && left1 === left2) blocked.add(left1);
+        const blocked = new Set(arr.filter(color => wouldCreateSpawnStreak(r, c, color)));
+        const adjacentColors = [
+          game.board?.[r - 1]?.[c]?.piece?.color,
+          game.board?.[r + 1]?.[c]?.piece?.color,
+          game.board?.[r]?.[c - 1]?.piece?.color,
+          game.board?.[r]?.[c + 1]?.piece?.color
+        ].filter(color => color && arr.includes(color) && !blocked.has(color));
 
         const failCount = Number(player.failCount?.[String(game.stageNumber)] || 0);
         const assist = window.CMRMasterCore?.computeRubberBandAssist
           ? window.CMRMasterCore.computeRubberBandAssist(failCount)
           : { active: false, goalColorBoost: 0, extraSpecialChance: 0 };
 
-        // Objective assist during final 5 moves (or when rubber-band assist is active)
+        // Objective assist during the final 3–5 moves: +7% target-color weighting.
         const objColors = (game.goals || [])
           .filter((g) => g.kind === "color" && g.remaining > 0 && arr.includes(g.id) && !blocked.has(g.id))
           .map((g) => g.id);
         const movesLowBias = (game.movesLeft || 0) <= 5 ? 0.07 : 0;
         const rbBias = assist.active ? Number(assist.goalColorBoost || 0) : 0;
-        if (objColors.length > 0 && Math.random() < (movesLowBias + rbBias)) {
+        if (objColors.length > 0 && Math.random() < Math.min(0.15, movesLowBias + rbBias)) {
           return objColors[Math.floor(Math.random() * objColors.length)];
         }
 
-        // Hidden rubber-banding gently matches a nearby neighbor after 5+ consecutive fails
-        if (assist.active && Math.random() < Number(assist.extraSpecialChance || 0) * 2) {
-          const neighborCandidates = [below1, left1].filter((col) => col && arr.includes(col) && !blocked.has(col));
-          if (neighborCandidates.length > 0) {
-            return neighborCandidates[Math.floor(Math.random() * neighborCandidates.length)];
-          }
+        // Quiet loss-streak assist: bias toward a safe neighboring color that can
+        // help form a match without ever forcing an immediate three-in-a-row.
+        if (assist.active && adjacentColors.length > 0 &&
+            Math.random() < Math.min(0.35, Number(assist.extraSpecialChance || 0) * 2)) {
+          return adjacentColors[Math.floor(Math.random() * adjacentColors.length)];
         }
 
-        const allowed = arr.filter((col) => !blocked.has(col));
+        const allowed = arr.filter((color) => !blocked.has(color));
         const pool = allowed.length > 0 ? allowed : arr;
         return pool[Math.floor(Math.random() * pool.length)];
       }
@@ -11996,7 +12010,7 @@
           Sound.special();
         }
 
-        ensurePlayableBoard(false);
+        ensureHookOpeningBoard();
         updateGameHud();
         updateBoosterDockUI();
         game.dirty = true;
@@ -13700,6 +13714,69 @@
           }
         }
         return { bombExploded: false };
+      }
+
+      function countValidMoves(limit = Infinity) {
+        const R = game.rows || 10;
+        const C = game.cols || 8;
+        let count = 0;
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            if (!canSwapCell(r, c)) continue;
+            for (const [dr, dc] of [[0, 1], [1, 0]]) {
+              const nr = r + dr, nc = c + dc;
+              if (!canSwapCell(nr, nc)) continue;
+              const p1 = game.board[r][c].piece;
+              const p2 = game.board[nr][nc].piece;
+              if ((p1.special === "color_bomb" && p2.kind !== "collectible") ||
+                  (p2.special === "color_bomb" && p1.kind !== "collectible") ||
+                  (p1.special && p2.special)) {
+                count++;
+              } else {
+                game.board[r][c].piece = p2;
+                game.board[nr][nc].piece = p1;
+                const matched = findMatchGroups().length > 0;
+                game.board[r][c].piece = p1;
+                game.board[nr][nc].piece = p2;
+                if (matched) count++;
+              }
+              if (count >= limit) return count;
+            }
+          }
+        }
+        return count;
+      }
+
+      function ensureHookOpeningBoard() {
+        const R = game.rows || 10;
+        const C = game.cols || 8;
+        const slots = [];
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const cell = game.board?.[r]?.[c];
+            if (cell && !cell.obstacle && !cell.overlay && !cell.floorBlocker &&
+                cell.piece && !cell.piece.kind && !cell.piece.special) slots.push(cell);
+          }
+        }
+        if (findMatchGroups().length === 0 && countValidMoves(3) >= 3) return true;
+        const originalColors = slots.map(cell => cell.piece.color);
+        for (let attempt = 0; attempt < 160; attempt++) {
+          const colors = [...originalColors];
+          for (let i = colors.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [colors[i], colors[j]] = [colors[j], colors[i]];
+          }
+          slots.forEach((cell, i) => { cell.piece.color = colors[i]; });
+          if (findMatchGroups().length === 0 && countValidMoves(3) >= 3) {
+            game.dirty = true;
+            return true;
+          }
+        }
+        // Keep all special candies and blockers untouched. Fall back to the
+        // existing deadlock recovery if a heavily constrained mask has no solution.
+        slots.forEach((cell, i) => { cell.piece.color = originalColors[i]; });
+        ensurePlayableBoard(false);
+        return countValidMoves(2) >= 2;
       }
 
       function findValidMove() {
