@@ -13357,7 +13357,7 @@
         const turnToken = game.turnToken;
         const settleMs = anyMovement ? Math.min(340, Math.max(220, Math.round(maxDropCells * 62))) : 110;
         game.inputBufferWindowStart = performance.now() + Math.max(0, settleMs - 150);
-        game.inputBufferUntil = game.inputBufferWindowStart + 150;
+        game.inputBufferUntil = performance.now() + settleMs;
         await sleep(settleMs);
         game.inputBufferWindowStart = 0;
         game.inputBufferUntil = 0;
@@ -15617,7 +15617,7 @@
 
       boardCanvas.addEventListener("pointerdown", (ev) => {
         const now = performance.now();
-        const canBuffer = game.state === "resolving" && now >= game.inputBufferWindowStart && now <= game.inputBufferUntil;
+        const canBuffer = game.state === "resolving" && !game.armedBooster && now >= game.inputBufferWindowStart && now <= game.inputBufferUntil;
         if (game.state !== "playing" && !canBuffer) return;
         game.idleSince = now;
         game.smartHintMove = null;
@@ -15635,12 +15635,12 @@
 
       boardCanvas.addEventListener("pointermove", (ev) => {
         if (!game.dragStart || game.dragStart.swiped) return;
-        const buffering = game.state === "resolving" && performance.now() >= game.inputBufferWindowStart && performance.now() <= game.inputBufferUntil;
+        const buffering = game.state === "resolving" && !game.armedBooster && performance.now() >= game.inputBufferWindowStart && performance.now() <= game.inputBufferUntil;
         if (game.state !== "playing" && !buffering) return;
         if (ev.pointerId !== game.dragStart.pointerId) return;
         const dx = ev.clientX - game.dragStart.x;
         const dy = ev.clientY - game.dragStart.y;
-        const threshold = Math.max(12, game.cellPx * 0.28);
+        const threshold = Math.max(10, game.cellPx * 0.25);
         if (Math.hypot(dx, dy) < threshold) return;
 
         game.dragStart.swiped = true;
