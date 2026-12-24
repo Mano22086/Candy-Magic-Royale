@@ -1,0 +1,386 @@
+CANDY MAGIC ROYALE — ADDENDUM SPECIFICATION (SECTIONS 24–76)
+Companion file to: Candy Magic Royale Master Prompt (Sections 1–23, already implemented)
+Asset pack to upload with this file: candy_magic_royale_20_blockers.zip (1.74 MB, 20 RGBA WebP sheets + blockers_manifest.json)
+
+EXECUTION RULES:
+- Keep the game name strictly "Candy Magic Royale" (never "Candy Magic Royale 2").
+- Preserve the existing purple-cloud & crystal world map background, 6 gem shapes, 4 boosters, 100dvh layout, env(safe-area-inset-*), and 100% English default UI with the Arabic/English switcher in Settings.
+- Do NOT add Ramadan themes, Boss fights, separate dark kingdoms/realms, CSS/yellow placeholder boxes, harsh white cell borders, or "x2"/"x3" text badges on obstacles.
+- Treat Sections 1–23 as already implemented — apply Sections 24–76 cleanly on top without regressing existing passing tests.
+
+================================================================
+24. 20 NEW BLOCKER PACK, 5-LAYER Z-STACKING & CLEANUP
+================================================================
+- CLEANUP RULE (CRITICAL): After installing and verifying all 20 WebP blocker files from `candy_magic_royale_20_blockers.zip`, DELETE the 12 old/superseded blocker sprite sheets and unused duplicates so the repo stays lean with zero broken imports.
+- 5-Layer Cell Data Model (every cell `[r][c]` supports ALL layers simultaneously):
+  * Layer 1 `underlay`: null | Ice / Sugar Frost (`09_sugar_frost_glass_3f.webp`, 1–2 HP).
+  * Layer 2 `content`: empty | gem | special_gem | solid_blocker | movable_blocker | spreading | spawner | multi_tile_2x2.
+  * Layer 3 `overlay`: null | Royal Jelly (`01_royal_jelly_tile_2f.webp`, semi-transparent) | Gilded Cage | Berry Glaze Shell | Silk Ribbon Seal.
+  * Layer 4 `edges`: `{ top, bottom, left, right }` booleans for `20_candy_cane_fence_1f.webp` edge barriers.
+  * Layer 5 `spawners`: column-top Cannon/Dispenser flags dropping gems, specials, or drop-collectors.
+- EXACT ICE & ROYAL JELLY MECHANICS:
+  * Ice / Sugar Frost (`underlay` — FIXED BENEATH gems):
+    - Exact 100% square cell size, stationary behind moving gems (`z-index` below gems).
+    - Levels 1–10 MUST use ONLY this Ice underlay as the core obstacle (NO other blockers in Levels 1–10).
+    - Gems above it are NOT locked — they swap, match, and fall freely with gravity.
+    - Matching or blasting the gem directly ON TOP peels 1 HP off Ice.
+  * Royal Jelly (`overlay` — FIXED SEMI-TRANSPARENT ABOVE gems):
+    - Exact 100% square cell size, semi-transparent (`opacity: 0.65–0.78`, `pointer-events: none`) so the gem underneath remains clearly visible.
+    - Stationary — NEVER locks gems or blocks gravity; gems pass straight through it normally.
+    - Matching or blasting the gem INSIDE that cell damages Royal Jelly (if both Royal Jelly and Ice exist on the same cell, hit Royal Jelly FIRST, then Ice on the next hit).
+- Exact Sprite Sheet Slicing (ZERO "x2"/"x3" badges):
+  * 1-frame sprites (`background-size: 100% 100%`):
+    - `06_gilded_cage_1f.webp` (hollow overlay lock — pins gem)
+    - `13_licorice_pinwheel_1f.webp` (movable — blocks linear Striped blasts)
+    - `14_crowned_bomb_1f.webp` (blank golden medallion — render live countdown number in code)
+    - `18_fudge_fountain_1f.webp` (indestructible spawner)
+    - `20_candy_cane_fence_1f.webp` (edge barrier between adjacent cells)
+  * 2-frame sheets (`background-size: 200% 100%`):
+    - `01_royal_jelly_tile_2f.webp` (1–2 layers semi-transparent overlay)
+    - `07_berry_glaze_shell_2f.webp` (hollow marmalade overlay)
+    - `08_silk_ribbon_seal_2f.webp` (2 HP overlay seal)
+    - `12_royal_honey_spread_2f.webp` (2 HP spreading honey)
+    - `15_bubblegum_gem_2f.webp` (2-state movable pop)
+  * 3-frame sheets (`background-size: 300% 100%`):
+    - `03_biscuit_fortress_3f.webp` (3 HP solid)
+    - `04_velvet_caramel_cube_3f.webp` (3 HP solid)
+    - `09_sugar_frost_glass_3f.webp` (Ice underlay / frost pane 3-state)
+    - `11_molten_fudge_3f.webp` (1–3 layers spreading fudge)
+    - `17_starlight_chest_3f.webp` (3 HP special-only blocker)
+  * 4-frame sheets (`background-size: 400% 100%`):
+    - `05_sapphire_crystal_4f.webp` (4 HP solid crystal)
+    - `16_grand_cake_2x2_4f.webp` (2x2 multi-tile cake; clears board & peels 1 layer from all blockers when destroyed)
+  * 5-frame sheets (`background-size: 500% 100%`):
+    - `02_whipped_cream_block_5f.webp` (1–5 layer frosting solid)
+    - `10_locked_velvet_box_5f.webp` (1–5 layer sugar chest)
+    - `19_arcane_mixer_5f.webp` (5 HP destructible spawner)
+
+================================================================
+25. DETERMINISTIC ANTI-REPETITION INFINITE LEVEL GENERATOR
+================================================================
+- Implement `levelGenerator.ts` using deterministic seeded PRNG: `mulberry32(levelNumber * 2654435761)`.
+- Level brackets define ONLY the unlocked blocker pool, max active types per board, max layer HP, and density range — NEVER a fixed layout:
+  * 1–10: Ice underlay ONLY (open board, 15–20% coverage).
+  * 11–100: 1–2 types, 15–25% density, no 3-layer stacking yet.
+  * 101–300: 2–3 types, 25–35% density (intro bottom walls, locks, chocolate/fudge, honey, bombs).
+  * 301–500: 2–3 types, 30–40% density (split halves, teleporters, first double stacks).
+  * 501–1000: 3–4 types, 35–50% density (vertical split, concentric fortress frame, 2x2 Grand Cake, Starlight Chest).
+  * 1001–1500: 3–4 types, 40–55% density (3-layer cell stacking, Arcane Mixer, Fudge Fountain).
+  * 1501–2000+: 3–4 types max, 45–60% density (asymmetric cutouts, Candy Cane Fence cages, ~40% Mixed Mode).
+- Diverse Pools:
+  * `BOARD_SHAPES` (12+): full_rect, notched_corners, cross, diamond, u_shape, hourglass, split_vertical, split_horizontal, islands, staircase, frame_hole, zigzag.
+  * `PLACEMENT_PATTERNS` (12+): corner_cluster, bottom_wall, top_wall, center_island, outer_ring, diagonal_band, checkerboard, twin_columns, horizontal_bands, vertical_split, concentric_fortress, scattered_symmetric.
+  * `SYMMETRY_TRANSFORM`: `none | flipH | flipV | flipBoth`.
+  * `OBJECTIVE_MODES`: alternate `clear_ice`, `clear_jelly`, `break_blockers`, `collect_drops`, `mixed_mode`.
+- Strict Anti-Repetition Window (check `levelNumber - 1` through `levelNumber - 3`):
+  * NEVER repeat the same `BOARD_SHAPE` twice in a row.
+  * NEVER repeat the same `PLACEMENT_PATTERN` within the last 3 consecutive levels.
+  * NEVER repeat the exact same active blocker subset within the last 2 consecutive levels (once >= 3 blockers unlocked).
+- Foundation Backbone across Levels 1–1000: keep `sugar_frost_glass` (Ice underlay) + `royal_jelly_tile` (semi-transparent overlay) + 1-layer `whipped_cream_block` rotating frequently alongside specialty blockers.
+
+================================================================
+26. CASCADE ACCELERATION, TRAUMA² SHAKE & AXIS-SNAP INPUT
+================================================================
+- Cascade Speed-Up Curve: scale animation durations smoothly per cascade wave:
+  `durationMultiplier = Math.max(0.68, 1 - 0.06 * cascadeIndex)`
+  so deep cascades feel snappy and exhilarating, never sluggish.
+- Trauma² Screen Shake (replaces flat random offsets):
+  * Maintain `trauma` clamped in `[0, 1]`. Add `+0.25` for Striped, `+0.45` for Wrapped, `+0.75` for Color Bomb combos.
+  * Compute `shake = trauma * trauma * maxOffsetPx` with smooth decay `trauma = Math.max(0, trauma - dt * 2.8)`.
+- Axis-Snap Forgiving Touch: on drag past dead-zone, resolve direction by dominant axis (`Math.abs(dx) >= Math.abs(dy) ? horizontal : vertical`) so slightly diagonal mobile thumb swipes always register cleanly.
+
+================================================================
+27. ROYAL RETENTION LOOPS (SUPER COLOR BOMB, VAULT, PREVIEW)
+================================================================
+- Super Color Bomb Charge: winning 5 consecutive levels upgrades the starting/created Color Bomb into a **2x Super Color Bomb** (triggers two color-wipe waves). Losing a level resets the charge — display a subtle glowing ring on the streak badge.
+- Royal Vault (Piggy Bank): bank a small bonus coin percentage after every win into a visual vault gauge.
+- Booster Target Preview & Safe Cancel: while a booster is armed, highlight all affected target cells with a soft pulsing glow before confirming. Tapping outside the board or tapping the booster again cancels cleanly with zero booster deducted.
+
+================================================================
+28. ADMOB REWARDED VIDEO HOOKS (`src/services/adService.ts`)
+================================================================
+- Isolate all rewarded ads behind a clean `adService.ts` adapter (graceful mock/skip fallback on web preview, ready for Capacitor AdMob plugin on Android):
+  * Rescue `+5 Extra Moves` (once per attempt).
+  * Free Heart Refill when hearts = 0.
+  * Double Daily Gift reward.
+  * 1 Extra Lucky Spin per day.
+- Rewarded ads are strictly opt-in (NEVER forced interstitials mid-level).
+
+================================================================
+29. QA FIXES, MAP Z-INDEX & FIRESTORE RULES
+================================================================
+- Fix Map HUD clipping: ensure `#btnDailyGift`, `#btnHudInbox`, and floating side icons have clean `z-index` and safe top/side margins so they never sit underneath `.map-hud-shell` or overlap domes `27/28/32`.
+- Fix single dome stacking: prevent duplicate dome nodes at milestone levels (e.g., node `25`).
+- Fix Shop blank icons (`HEARTS` / `SPECIAL`) and keep `Crowned Bomb` & booster badges strictly inside their slots.
+- Fix Arabic toggle UI: load `'Cairo'` or `'Tajawal'` font, apply proper `dir="rtl"` toast text, and reflect the active green state on `العربية` when selected (never stuck on `ENGLISH`).
+- Firestore real-player rules: document/ensure public-authenticated read access for Leaderboard rankings with graceful `"Offline"` fallback when unreachable.
+
+================================================================
+30. NEAR-MISS DRAMATIC FINISH & SMART RESCUE PRICING
+================================================================
+- When `movesLeft === 1` and the final move clears the final objective, trigger a crisp `350ms` dramatic slow-mo beat with a golden shimmer on the completed tile before launching Sugar Crush.
+- Smart Rescue Pricing: first `+5 Extra Moves` rescue uses a friendly entry price (`900` coins or opt-in rewarded ad) keeping the exact board state intact; subsequent rescues in the same attempt step up modestly.
+
+================================================================
+31. WEIGHTED COLOR BAG & CORNER RESCUE WEIGHTING
+================================================================
+- Weighted Color Bag: refill gems using a softly balanced bag guaranteeing a minimum representation of every active color on the board so a required color never starves unfairly.
+- Corner Rescue Weighting: when only 1–2 isolated corner objectives remain, gently increase the chance of helpful Striped/Homing Fish alignment on nearby rows/columns.
+
+================================================================
+32. LOCAL-FIRST LIVE-OPS & 7-DAY STREAK CALENDAR
+================================================================
+- Weekly Auto-Rotating Challenge (computed deterministically by ISO week date — zero admin backend required): e.g., clear 150 Red Gems or break 20 Blockers for a bonus prize.
+- 7-Day Daily Streak Calendar: escalating rewards each consecutive login day, culminating on Day 7 with a free booster + 30 min unlimited hearts.
+
+================================================================
+33. PRE-MATCH HIGHLIGHT & ADDITIVE COLOR SHOCKLIGHT
+================================================================
+- Pre-Match Highlight: while dragging a gem past the dead-zone over a valid swap, softly brighten the cells that will form the match before the player releases their thumb.
+- Additive Color Shocklight: on every match/blast, emit a quick `120ms` Canvas radial glow matching the cleared gem's hue onto neighboring cell edges.
+
+================================================================
+34. AUTO-FPS GRAPHICS TIER & ANTI-CHEAT SAVE GUARD
+================================================================
+- Auto-FPS Monitor: track rolling frame rate; if average drops below `45 FPS` on budget Android devices, automatically reduce particle counts and blur effects to maintain smooth gameplay.
+- Clock-Tamper Guard: store `maxSeenTimestamp`; reject backward/manipulated device clock jumps for lives regen or daily gifts, plus add a lightweight `checksum` verifying local save integrity.
+
+================================================================
+35. PROCEDURAL WEBAUDIO AMBIENT & VISIBILITY PAUSE
+================================================================
+- Optional subtle ambient background music loop synthesized cleanly via WebAudio (0 MB external MP3 bloat) that ducks gently during play and swells during Win / Sugar Crush.
+- Immediately pause audio and countdown timers on `document.visibilitychange` (`hidden`) to preserve Android battery and prevent background noise.
+
+================================================================
+36. EDGE-CASE INTERACTION MATRIX
+================================================================
+- Striped + Striped passing over `Candy Cane Fence`: beams continue through the board normally while respecting indestructible `Fudge Fountain` cells.
+- `Color Bomb` hitting `Crowned Bomb` at countdown `1`: defuses bomb immediately (`+3,000 pts`) BEFORE end-of-turn countdown tick.
+- `Grand Cake (2x2)` cleared during `Wrapped Blast 1`: marks cake destroyed in `hitSet` so `Blast 2` cannot double-count or trigger duplicate board wipes.
+- Overlay hit priority: any single blast damages `overlay` FIRST, never deleting the gem beneath until free.
+
+================================================================
+37. ACCESSIBILITY, COLOR-BLIND MODE & THUMB ZONE
+================================================================
+- Settings toggles: `Color-Blind Mode` (extra distinct contrast outline + subtle corner pip per gem shape) and `Reduced Motion` (disables screen shake, ambient motes, and heavy flashes).
+- Thumb Zone ergonomics: keep primary interactive controls (`PLAY`, `Boosters`, modals' confirm buttons) in the comfortable lower third of tall mobile screens.
+
+================================================================
+38. LOCAL FUNNEL TELEMETRY
+================================================================
+- Track lightweight anonymous metrics locally (ready to forward to Firebase Analytics): `avgMovesLeftOnWin`, `mostFailedLevel`, `boosterUsedCount`, `quitBeforeMove1Rate`, and `rescueAcceptedRate`.
+
+================================================================
+39. INFINITE-LOOP GUARD & REPAIR SHUFFLE
+================================================================
+- Hard cap `MAX_CASCADE_WAVES = 40` to guarantee rare `Arcane Mixer + Teleporter` interactions can never freeze the browser/app.
+- Repair Shuffle: when deadlocked, minimally swap the fewest unlocked normal gems required to create 2–3 guaranteed valid moves without scrambling the entire board unnecessarily.
+
+================================================================
+40. FIRST-SEEN BLOCKER MINI-CARDS
+================================================================
+- The very first time a player encounters any of the 20 new blockers, show a clean 2-second floating mini-card (sprite icon + 1 short English line, e.g. `"Special blasts only!"` for Starlight Chest) and record it in `seenBlockers[]` so it never repeats.
+
+================================================================
+41. CAPACITOR ANDROID HARDWARE BACK BUTTON & SPLASH PRELOAD
+================================================================
+- Android Hardware Back Button:
+  * In-level: open Pause/Safe-Quit confirmation (zero life loss if before move 1).
+  * In modal: close active modal.
+  * On world map: require double-tap within 2s to exit app.
+- Royal Splash Preload: keep a sleek lightweight loading screen visible until core WebP sprites complete `img.decode()` so the map opens instantaneously with zero blank frames.
+
+================================================================
+42. SPECIAL COMBO FUSION GLOW
+================================================================
+- When dragging a special gem adjacent to another special gem (e.g., Striped + Wrapped, Color Bomb + Striped), show a bright pulsing fusion aura linking the two pieces before release so players immediately feel the power of combining them.
+
+================================================================
+43. ECONOMY SOURCE & SINK BALANCE
+================================================================
+- Standardize economy tuning in `src/config/economy.ts`:
+  * Level win reward: `20–50` coins + `10` bonus coins per earned star.
+  * Daily Gift progression: `50 -> 75 -> 100 -> 150 -> 200 -> 250` coins.
+  * First `+5 Moves` Rescue: `900` coins (or rewarded ad).
+  * Starter Booster Bundle: `1,200` coins.
+
+================================================================
+44. MILESTONE ACHIEVEMENTS & TROPHIES
+================================================================
+- Persist progressive achievements locally & in Firestore (`achievements[]`) awarding small Gem bonuses: e.g., Clear 100 Ice tiles, Create 10 Color Bombs, Win 5 levels in a row, Reach Levels `50 / 100 / 250 / 500`.
+
+================================================================
+45. GUIDED FIRST-USE BOOSTER
+================================================================
+- On the first time a player earns a free booster (Hammer, Rocket, Bomb, Wand), display a gentle pulsing arrow pointing to it with no long text. Canceling or tapping an invalid cell immediately refunds the booster.
+
+================================================================
+46. OFFLINE SERVICE WORKER & ASSET VERSIONING
+================================================================
+- Implement a clean `Cache-First` Service Worker caching core JS/CSS and all `WebP` sprite assets under an explicit `ASSET_VERSION` key so repeat launches take < 1s offline and auto-invalidate cleanly on updates.
+
+================================================================
+47. HIDDEN DEV QA PANEL (`import.meta.env.DEV` ONLY)
+================================================================
+- Unlockable via 7 rapid taps on the Settings version number (completely disabled/stripped in production builds):
+  * Jump to any level (`1`, `616`, `7888`, etc.).
+  * Instant Win (test Sugar Crush & unlock glide).
+  * Reset `seenBlockers` / test blocker spawn.
+  * Toggle live FPS & active particle pool counter.
+
+================================================================
+48. SOFT COLOR TILT AFTER 10 CONSECUTIVE LOSSES
+================================================================
+- If `failCount[levelId] >= 10` on a 6-color level, gently lower the spawn weight of the least-present non-objective color to unlock fair satisfying cascades without altering player goals. Reset immediately on win.
+
+================================================================
+49. AMBIENT FLOATING MOTES
+================================================================
+- Render ultra-subtle slow drifting light motes behind the gameplay board (pure GPU `transform`, very low opacity) so the background feels alive. Automatically disable under `Reduced Motion` or low-FPS tier.
+
+================================================================
+50. CANVAS VICTORY SHARE CARD
+================================================================
+- Optional `Share` button after winning hard/milestone levels renders a clean PNG card on Canvas showing `Candy Magic Royale`, `Level X`, earned stars, and score ready for native Android/Web share sheets.
+
+================================================================
+51. ZERO-JANK RENDER SEPARATION
+================================================================
+- Drive falling physics, spring bounce, particles, and Canvas effects inside an independent `requestAnimationFrame` engine loop via refs — never call `setState` every frame. Only notify React when HUD numbers (`Score`, `Moves`, `Goals`) or modal states change.
+
+================================================================
+52. IDEMPOTENT REWARD CLAIMS (`claimId`)
+================================================================
+- Guard every reward endpoint (`Daily Gift`, `Road Chest`, `Spin Wheel`, `AdMob Reward`, `Achievement`) with a unique `claimId` + double-tap lock so network hiccups or rapid taps can never double-grant coins, gems, or boosters.
+
+================================================================
+53. AUTOMATED 1,000-LEVEL SEED VALIDATOR (`npm run validate-levels`)
+================================================================
+- Headless script validating Levels `1–1000` in seconds:
+  * Zero levels open with 0 valid moves.
+  * Every color-based goal exists in `colorsCount`.
+  * Every `dropItem` has an unobstructed exit path to a collector arrow.
+  * Anti-repetition window holds (no duplicate adjacent shapes/patterns).
+  * Levels `1–10` contain Ice underlay ONLY.
+
+================================================================
+54. ULTRA-TALL, TABLET & FOLDABLE ASPECT LOCK
+================================================================
+- Lock board aspect ratio cleanly across `20:9`, `21:9`, tablets, and foldables using `aspect-ratio`, centered `max-width`, and symmetric safe padding so tiles never stretch or clip rows.
+
+================================================================
+55. COMEBACK WELCOME BONUS
+================================================================
+- If a returning player was absent for `> 48 hours`, award a warm welcome-back popup granting `15 min` unlimited hearts or `1` free booster (capped at once per 7 days).
+
+================================================================
+56. MAGNETIC DRAG FOLLOW
+================================================================
+- While dragging a gem, follow the pointer smoothly (`0.25 * cellSize` max offset) and magnetically snap toward the neighbor socket once past the dead-zone for crisp Royal Match tactile feel.
+
+================================================================
+57. THREAT RIM PULSE
+================================================================
+- Whenever a `Crowned Bomb` reaches `<= 3` moves or `Molten Fudge` spreads on 2 consecutive turns, softly pulse that cell's border rim in warm amber/red so the player spots danger instantly without popup interruptions.
+
+================================================================
+58. WINDOWED MAP VIRTUALIZATION
+================================================================
+- Render only visible world map dome nodes plus a `±6` buffer above/below the viewport (`windowed virtualization`) so an endless map at Level `10,000` uses the exact same tiny RAM and DOM count as Level `10`.
+
+================================================================
+59. PRODUCTION RELEASE GUARD
+================================================================
+- Before building the Google Play AAB: verify `import.meta.env.DEV` strips the Dev QA Panel, zero `console.error` outputs, zero `404` WebP requests, zero placeholder strings, and full bundle minification.
+
+================================================================
+60. UNLOCKED-ONLY DAILY MISSIONS
+================================================================
+- Generate 3 daily missions (`Easy`, `Medium`, `Hard`) every 24h strictly from blockers the player has ALREADY unlocked (`highestLevel`) — never ask a Level 15 player to break an Arcane Mixer.
+
+================================================================
+61. PRE-LEVEL STRATEGY MODAL
+================================================================
+- Clean compact Play modal displaying: `Level X`, objective icons, previously earned stars, active `Win Streak` badge, and optional starting booster toggles right above `PLAY`.
+
+================================================================
+62. MULTI-TOUCH LOCKOUT (`activePointerId`)
+================================================================
+- Track `activePointerId` on the board so an accidental palm or second finger touch during a drag never interrupts swaps or wastes a booster.
+
+================================================================
+63. ZERO-FLASH SCENE CROSSFADE
+================================================================
+- Apply smooth `220ms` opacity crossfades between Map -> Level -> Victory only after required background images finish `img.decode()`, eliminating dark purple or blank flashes.
+
+================================================================
+64. TIERED 1 / 2 / 3-STAR VICTORY CELEBRATION
+================================================================
+- 1 Star: light crisp confetti burst.
+- 2 Stars: golden spark wave + star pop bounce.
+- 3 Stars: royal crown burst + full confetti shower + triumphant chime + pulsing `NEXT` button.
+
+================================================================
+65. SAVE SCHEMA MIGRATION (`saveVersion`)
+================================================================
+- Include `saveVersion` in `localStorage` and Firestore documents with a pure migration function mapping legacy 12-blocker IDs cleanly to the 20 new blockers so NO player ever loses stars, coins, gems, or progress during updates.
+
+================================================================
+66. BLOCKED-EDGE TACTILE BUMP
+================================================================
+- Swiping a gem toward a board wall or `Candy Cane Fence` gives an instant `3px` spring bump-back and soft muted tap sound so impassable edges feel physically solid.
+
+================================================================
+67. LAST-3-MOVES GOAL BEACON
+================================================================
+- When `movesLeft <= 3` and `<= 2` target tiles remain on the board, display a subtle thin pulsing ring around each remaining target cell to focus player attention cleanly.
+
+================================================================
+68. POST-BUILD SMOKE TEST SUITE
+================================================================
+- Lightweight automated tests verifying after every edit:
+  1. All 20 WebP blocker assets load cleanly with zero 404s.
+  2. Levels `1–10` contain Ice underlay ONLY.
+  3. Royal Jelly renders semi-transparent above moving gems without blocking gravity.
+  4. Anti-repetition checks hold across 5 consecutive levels.
+
+================================================================
+69. MICRO-COPY & ARABIC RTL FONT QUALITY
+================================================================
+- Keep all primary UI buttons strictly 1–2 words (`PLAY`, `SHOP`, `MISSIONS`, `RANKS`, `SPIN`, `NEXT`, `RETRY`).
+- Load `'Cairo'` or `'Tajawal'` for Arabic RTL mode so Arabic characters, toasts, and settings labels render sharply with zero missing glyph boxes (`□□□`).
+
+================================================================
+70. LIVE-UPDATE ARCHITECTURE
+================================================================
+- Keep `levelBrackets`, `blockers`, `economy`, `missions`, and `ASSET_VERSION` in isolated data config files so future monthly Google Play updates only add data/assets without destabilizing the core engine.
+
+================================================================
+71. SHAPE-AWARE GOAL SCALING
+================================================================
+- Automatically scale required goal counts and move budgets proportionally to the playable cell count of `BOARD_SHAPES` (e.g., smaller `diamond` or `staircase` cutouts never receive impossible full-board quotas).
+
+================================================================
+72. FIRST-COMBO LINK GLOW
+================================================================
+- The first time two combinable special gems sit adjacent on a new player's board, render a subtle golden link shimmer between them to visually teach that combining specials beats firing them separately.
+
+================================================================
+73. SUGAR CRUSH TAP-TO-SKIP PILL
+================================================================
+- Display a clean subtle `"Tap to Skip"` pill near the bottom during Sugar Crush's opening second so players discover the `4x` fast-forward immediately.
+
+================================================================
+74. CAPACITOR LOCAL SMART NOTIFICATIONS
+================================================================
+- Opt-in Android local notifications ONLY when hearts refill to `5/5` or the Daily Gift unlocks — respecting quiet hours and never spamming players.
+
+================================================================
+75. BILINGUAL TEXT-FIT & CQW GUARD
+================================================================
+- Enforce `min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;` and `cqw` proportional scaling across all Shop cards, tabs, badges, and buttons so neither English nor longer Arabic labels ever overflow their frames.
+
+================================================================
+76. TEXTURE CLEANUP & UNMOUNT GUARD
+================================================================
+- When exiting a level back to the world map, strictly cancel all `requestAnimationFrame` loops, pending timeouts, and pointer listeners, and reset active particles in the Object Pool so RAM stays flat after 30+ consecutive levels.

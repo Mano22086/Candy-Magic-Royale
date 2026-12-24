@@ -55,6 +55,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Cinzel:wght@900&family=Fredoka:wght@600;700&family=Lilita+One&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="./js/config/blockers-config.js"></script>
+  <script src="./js/config/economy.js"></script>
+  <script src="./js/services/ad-service.js"></script>
+  <script src="./js/gameplay/level-generator.js"></script>
   <script src="./js/candy/storybook-crystal-logic.js"></script>
   <script src="./js/candy/unified-build-engine.js"></script>
   <script src="./js/candy/apache-forest-map.js"></script>
@@ -1073,9 +1077,11 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Section 6: 3-stage horizontal obstacle breaking sprite sheet icons (0% intact -> 50% cracked -> 100% shattering) */
-    .obs-sheet-icon {
+    /* Section 24: Multi-frame horizontal blocker sprite sheet icons (1f..5f exact slicing, ZERO x2/x3 badges) */
+    .obs-sheet-icon,
+    .blocker-sheet-icon {
       display: inline-block;
+      aspect-ratio: 1 / 1;
       background-repeat: no-repeat;
       background-size: 300% 100%;
       background-position: 0% 50%;
@@ -1083,6 +1089,80 @@
     }
     .obs-sheet-icon.stage-crack   { background-position: 50% 50%; }
     .obs-sheet-icon.stage-shatter { background-position: 100% 50%; }
+
+    /* Section 75: Bilingual text-fit & cqw overflow guard */
+    .cmr-ellipsis-fit,
+    .shop-card-title,
+    .shop-tab-label,
+    .map-hud-name {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Section 69: Arabic RTL sharp Cairo font everywhere */
+    html[dir="rtl"],
+    html[dir="rtl"] body,
+    html[dir="rtl"] button,
+    html[dir="rtl"] .toast {
+      font-family: "Cairo", "Fredoka", sans-serif !important;
+    }
+
+    /* Section 37: Reduced motion accessibility mode */
+    body.cmr-reduced-motion *,
+    body.cmr-reduced-motion *::before,
+    body.cmr-reduced-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    /* Section 49: Subtle GPU ambient motes behind gameplay board */
+    .cmr-motes-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    body.cmr-reduced-motion .cmr-motes-layer,
+    body.cmr-low-fps .cmr-motes-layer {
+      display: none;
+    }
+    .cmr-mote {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.72), rgba(192, 132, 252, 0));
+      opacity: 0.45;
+      animation: cmrMoteDrift 14s linear infinite;
+      will-change: transform;
+    }
+    @keyframes cmrMoteDrift {
+      0% { transform: translate3d(0, 105vh, 0) scale(0.8); }
+      100% { transform: translate3d(24px, -10vh, 0) scale(1.25); }
+    }
+
+    /* Section 73: Sugar Crush Tap-to-Skip pill */
+    .cmr-skip-pill {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 9990;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(30, 14, 58, 0.88);
+      color: #fde68a;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      pointer-events: auto;
+      cursor: pointer;
+      border: 1.5px solid #facc15;
+    }
 
     /* Floating Red Alert Badge (top-right corner, ~20-22px) */
     .hud-alert-bang {
@@ -1172,9 +1252,9 @@
         0 2.5px 4px rgba(10, 4, 28, 0.72);
     }
     .map-hud-name {
-      left: 22.8%;
-      top: 19.5%;
-      width: 23%;
+      left: 22.3%;
+      top: 17.5%;
+      width: 23.5%;
       height: 10.5%;
       z-index: 8;
       font-size: clamp(8px, 2.5cqw, 11.5px);
@@ -1184,9 +1264,9 @@
       text-shadow: 0 1.8px 0 #2a0a4a, 0 0 5px rgba(10, 4, 28, 0.8);
     }
     .map-hud-avatar-btn {
-      left: 19.5%;
-      top: 50%;
-      width: 17.8%;
+      left: 21.9%;
+      top: 51%;
+      width: 20.4%;
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       overflow: hidden;
@@ -1196,29 +1276,29 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 50% 56%;
-      transform: scale(1.22);
+      object-position: 50% 42%;
+      transform: scale(1.16);
       display: block;
     }
     .map-hud-lv {
-      left: 22.8%;
-      top: 76.5%;
-      width: 11.4%;
-      height: 14%;
+      left: 21.9%;
+      top: 83.5%;
+      width: 10.5%;
+      height: 13%;
       z-index: 6;
-      font-size: clamp(8.5px, 2.4cqw, 11.5px);
+      font-size: clamp(8px, 2.35cqw, 11px);
       color: #fffef2;
       text-shadow: 0 1.5px 0 #6b2e00, 0 -1px 0 #6b2e00, 1px 0 0 #6b2e00, -1px 0 0 #6b2e00;
     }
-    .map-hud-icon-coin { left: 44.5%; top: 42%; width: 7.2%; aspect-ratio: 1 / 1; z-index: 4; }
-    .map-hud-icon-gem  { left: 71.5%; top: 42%; width: 7.2%; aspect-ratio: 1 / 1; z-index: 4; }
-    .map-hud-icon-heart { left: 44.5%; top: 63%; width: 7.4%; aspect-ratio: 1 / 1; z-index: 4; }
+    .map-hud-icon-coin { left: 44.8%; top: 38.5%; width: 7.4%; aspect-ratio: 1 / 1; z-index: 4; }
+    .map-hud-icon-gem  { left: 72.1%; top: 38.5%; width: 7.4%; aspect-ratio: 1 / 1; z-index: 4; }
+    .map-hud-icon-heart { left: 44.8%; top: 65.5%; width: 7.4%; aspect-ratio: 1 / 1; z-index: 4; }
     .hud-v3-socket img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .map-hud-val-coin { left: 53.5%; top: 42%; width: 10.2%; height: 12%; font-size: clamp(10px, 3.1cqw, 14px); }
-    .map-hud-val-gem  { left: 80.0%; top: 42%; width: 10.2%; height: 12%; font-size: clamp(10px, 3.1cqw, 14px); }
+    .map-hud-val-coin { left: 54.0%; top: 38.5%; width: 10.4%; height: 12%; font-size: clamp(10px, 3.1cqw, 14px); }
+    .map-hud-val-gem  { left: 81.2%; top: 38.5%; width: 10.4%; height: 12%; font-size: clamp(10px, 3.1cqw, 14px); }
     .map-hud-val-heart {
       left: 61.5%;
-      top: 63%;
+      top: 65.5%;
       width: 24.5%;
       height: 13%;
       gap: 4px;
@@ -1231,13 +1311,13 @@
       font-variant-numeric: tabular-nums;
       opacity: 0.96;
     }
-    .map-hud-plus-coin  { left: 62.5%; top: 42%; width: 6.8%; height: 22%; border-radius: 50%; z-index: 6; }
-    .map-hud-plus-gem   { left: 88.2%; top: 42%; width: 6.8%; height: 22%; border-radius: 50%; z-index: 6; }
-    .map-hud-plus-heart { left: 77.5%; top: 63%; width: 6.8%; height: 22%; border-radius: 50%; z-index: 6; }
+    .map-hud-plus-coin  { left: 62.6%; top: 38.5%; width: 7.0%; height: 22%; border-radius: 50%; z-index: 6; }
+    .map-hud-plus-gem   { left: 89.6%; top: 38.5%; width: 7.0%; height: 22%; border-radius: 50%; z-index: 6; }
+    .map-hud-plus-heart { left: 77.6%; top: 65.5%; width: 7.0%; height: 22%; border-radius: 50%; z-index: 6; }
     .map-hud-settings-btn {
-      left: 87.5%;
-      top: 63%;
-      width: 9.2%;
+      left: 87.9%;
+      top: 65.5%;
+      width: 9.6%;
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       z-index: 6;
@@ -1797,10 +1877,10 @@
     .nav-sprite-btn:not(:active) {
       transition: transform 180ms cubic-bezier(0.22, 1.4, 0.36, 1);
     }
-    .nav-sprite-btn.slot-shop     { left: 14.35%; top: 58.6%; }
-    .nav-sprite-btn.slot-missions { left: 26.87%; top: 58.2%; }
-    .nav-sprite-btn.slot-ranks    { left: 71.06%; top: 58.4%; }
-    .nav-sprite-btn.slot-spin     { left: 84.42%; top: 58.4%; }
+    .nav-sprite-btn.slot-shop     { left: 15.0%; top: 58.5%; }
+    .nav-sprite-btn.slot-missions { left: 28.2%; top: 58.5%; }
+    .nav-sprite-btn.slot-ranks    { left: 71.8%; top: 58.5%; }
+    .nav-sprite-btn.slot-spin     { left: 85.0%; top: 58.5%; }
     .nav-sprite-btn img.nav-sprite-art {
       width: 78%;
       height: 78%;
@@ -1810,11 +1890,11 @@
     }
     .nav-sprite-btn .nav-slot-label {
       position: absolute;
-      bottom: -24%;
+      bottom: -18%;
       left: 50%;
       transform: translateX(-50%);
       font-family: "Lilita One", "Fredoka", sans-serif;
-      font-size: clamp(7.5px, 2.0cqw, 9.2px);
+      font-size: clamp(7.2px, 1.95cqw, 9px);
       line-height: 1;
       color: #fff9c4;
       text-shadow: 0 1.5px 0 #1f0a42, 0 -1px 0 #1f0a42, 1px 0 0 #1f0a42, -1px 0 0 #1f0a42;
@@ -1838,9 +1918,9 @@
     .living-play-btn {
       position: absolute;
       left: 50%;
-      top: 48%;
-      width: 24%;
-      height: 68%;
+      top: 48.5%;
+      width: 21.5%;
+      height: 54%;
       transform: translate(-50%, -50%);
       border-radius: 999px;
       background: transparent;
@@ -3214,10 +3294,10 @@
     }
     .hud4k-settings-hitbox {
       position: absolute;
-      left: 90.0%;
+      left: 90.4%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 9.8%;
+      width: 9.6%;
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       background: transparent;
@@ -3239,11 +3319,11 @@
     }
     .hud4k-stage-slot {
       position: absolute;
-      left: 10.5%;
-      top: 50%;
+      left: 10.0%;
+      top: 51%;
       transform: translate(-50%, -50%);
-      width: 9.6%;
-      height: 46%;
+      width: 9.2%;
+      height: 42%;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -3268,11 +3348,11 @@
     }
     .hud4k-moves-slot {
       position: absolute;
-      left: 29.0%;
+      left: 28.6%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 17.5%;
-      height: 60%;
+      width: 15.2%;
+      height: 52%;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -3308,11 +3388,11 @@
     }
     .hud4k-goals-slot {
       position: absolute;
-      left: 61.5%;
+      left: 63.0%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 38.5%;
-      height: 46%;
+      width: 39%;
+      height: 42%;
       display: flex;
       align-items: center;
       justify-content: space-around;
@@ -3330,26 +3410,29 @@
       justify-content: center;
       text-align: center;
       line-height: 1;
-      overflow: hidden;
+      overflow: visible;
     }
     .hud4k-goals-slot .goal-slot .goal-sprite {
-      width: 78%;
-      height: 78%;
-      max-width: 32px;
-      max-height: 32px;
+      width: auto;
+      height: 88%;
+      max-width: 34px;
+      max-height: 34px;
+      aspect-ratio: 1 / 1;
+      background-repeat: no-repeat;
       object-fit: contain;
       display: block;
+      filter: drop-shadow(0 2px 3px rgba(10, 20, 48, 0.42));
     }
     .hud4k-goals-slot .goal-slot .goal-num-txt {
       position: absolute;
-      right: 1px;
-      bottom: 1px;
+      right: 2px;
+      bottom: -1px;
       font-family: "Lilita One", "Fredoka", sans-serif;
       font-weight: 700;
-      font-size: clamp(10px, 2.8cqw, 12.5px);
+      font-size: clamp(11px, 3.0cqw, 13.5px);
       font-variant-numeric: tabular-nums;
       color: #fffef2;
-      text-shadow: 0 1.5px 0 #0c2d6b, 0 -1px 0 #0c2d6b, 1px 0 0 #0c2d6b, -1px 0 0 #0c2d6b;
+      text-shadow: 0 1.8px 0 #0c2d6b, 0 -1px 0 #0c2d6b, 1px 0 0 #0c2d6b, -1px 0 0 #0c2d6b;
       line-height: 1;
       display: flex;
       align-items: center;
@@ -3369,10 +3452,10 @@
     }
     .hud4k-score-strip {
       position: absolute;
-      left: 63.8%;
+      left: 63.0%;
       transform: translateX(-50%);
-      width: 39%;
-      top: 90%;
+      width: 38.5%;
+      top: 92%;
       display: flex;
       align-items: center;
       gap: 4px;
@@ -3422,9 +3505,9 @@
     .booster-btn {
       position: absolute;
       transform: translate(-50%, -50%);
-      top: 50%;
-      width: 16.6%;
-      height: 48%;
+      top: 50.5%;
+      width: 17%;
+      height: 47%;
       border-radius: 14px;
       background: transparent;
       border: none;
@@ -3437,12 +3520,15 @@
       transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
       outline: none;
     }
-    .booster-btn[data-booster="hammer"]  { left: 16.54%; }
-    .booster-btn[data-booster="rocket"]  { left: 38.96%; }
-    .booster-btn[data-booster="wrapped"] { left: 61.11%; }
-    .booster-btn[data-booster="wand"]    { left: 83.51%; }
+    .booster-btn[data-booster="hammer"]  { left: 16.25%; }
+    .booster-btn[data-booster="rocket"]  { left: 38.75%; }
+    .booster-btn[data-booster="wrapped"] { left: 61.25%; }
+    .booster-btn[data-booster="wand"]    { left: 83.75%; }
     .booster-btn:active {
-      transform: translate(-50%, -50%) scale(0.92);
+      transform: translate(-50%, -50%);
+    }
+    .booster-btn:active .bst-icon-img {
+      filter: brightness(0.92) drop-shadow(0 2px 4px rgba(15, 23, 42, 0.45));
     }
     .booster-btn .bst-icon-wrap {
       position: relative;
@@ -3474,9 +3560,12 @@
       filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.35));
     }
     .booster-btn.is-armed {
-      border-color: #62FF80;
-      box-shadow: 0 0 18px rgba(98, 255, 128, 0.95), inset 0 0 14px rgba(255, 240, 148, 0.45);
-      transform: translateY(-4px);
+      transform: translate(-50%, -50%) !important;
+      box-shadow: 0 0 14px rgba(98, 255, 128, 0.92), inset 0 0 18px rgba(254, 240, 138, 0.6);
+      border-radius: 14px;
+    }
+    .booster-btn.is-armed .bst-icon-img {
+      filter: drop-shadow(0 0 9px rgba(98, 255, 128, 0.95)) drop-shadow(0 0 4px rgba(254, 240, 138, 0.92));
     }
     .booster-btn .bst-count {
       position: absolute;
@@ -5306,18 +5395,18 @@
       width: min(100%, 468px);
     }
     #worldMapScreen .lobby-side-col {
-      top: clamp(116px, 17.5dvh, 146px);
-      gap: clamp(7px, 1.4dvh, 11px);
+      top: clamp(134px, 19.5dvh, 158px);
+      gap: clamp(8px, 1.4dvh, 12px);
     }
     #worldMapScreen .lobby-side-col.is-left {
-      left: max(7px, env(safe-area-inset-left));
+      left: max(5px, env(safe-area-inset-left));
     }
     #worldMapScreen .lobby-side-col.is-right {
-      right: max(7px, env(safe-area-inset-right));
+      right: max(5px, env(safe-area-inset-right));
     }
     #worldMapScreen .lobby-side-icon-btn {
-      width: clamp(38px, 10.5vw, 46px);
-      height: clamp(38px, 10.5vw, 46px);
+      width: clamp(38px, 10vw, 44px);
+      height: clamp(38px, 10vw, 44px);
     }
     #worldMapScreen .apache-bottom-bar {
       bottom: 0;
@@ -5333,22 +5422,22 @@
       max-width: 115%;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-size: clamp(7px, 2.05cqw, 9px);
+      font-size: clamp(7px, 1.95cqw, 8.8px);
     }
     #worldMapScreen .living-play-btn {
-      top: 49%;
-      width: 23%;
-      height: 64%;
+      top: 48.5%;
+      width: 21.5%;
+      height: 54%;
     }
     @media (max-width: 380px) {
-      #worldMapScreen .lobby-side-col { top: clamp(108px, 16.5dvh, 132px); }
+      #worldMapScreen .lobby-side-col { top: clamp(122px, 18.5dvh, 146px); }
       #worldMapScreen .lobby-side-icon-btn {
-        width: 37px;
-        height: 37px;
+        width: 36px;
+        height: 36px;
       }
       #worldMapScreen .nav-sprite-btn { width: 11%; }
       #worldMapScreen .nav-sprite-btn .nav-slot-label { font-size: 7px; }
-      #worldMapScreen .living-play-btn { width: 24%; height: 62%; }
+      #worldMapScreen .living-play-btn { width: 22%; height: 54%; }
     }
     @media (max-height: 700px) {
       #worldMapScreen .lobby-side-col {
@@ -6103,7 +6192,7 @@
         </div>
 
         <div class="hud4k-goals-slot" aria-label="Stage Goals">
-          <div id="hudGoalsContainer" style="display:flex;align-items:center;justify-content:space-around;width:100%;"></div>
+          <div id="hudGoalsContainer" style="display:flex;align-items:center;justify-content:space-around;width:100%;height:100%;"></div>
         </div>
 
         <div class="hud4k-score-strip" aria-label="Score & Stars">
@@ -7881,21 +7970,31 @@
         }
       }
 
-      const ROYAL_OBSTACLE_SHEETS_12 = [
-        "./assets/obstacles_v3/obs_glass_dome_sheet.png",
-        "./assets/obstacles_v3/obs_gold_chain_sheet.png",
-        "./assets/obstacles_v3/obs_wafer_crate_sheet.png",
-        "./assets/obstacles_v3/obs_honey_pot_sheet.png",
-        "./assets/obstacles_v3/obs_ice_cube_sheet.png",
-        "./assets/obstacles_v3/obs_macaron_stack_sheet.png",
-        "./assets/obstacles_v3/obs_frosting_jelly_sheet.png",
-        "./assets/obstacles_v3/obs_crystal_lantern_sheet.png",
-        "./assets/obstacles_v3/obs_caramel_bubble_sheet.png",
-        "./assets/obstacles_v3/obs_magic_safe_sheet.png",
-        "./assets/obstacles_v3/obs_choco_box_sheet.png",
-        "./assets/obstacles_v3/obs_mystery_egg_sheet.png",
-      ];
-      const ROYAL_OBSTACLE_SHEET_URL = ROYAL_OBSTACLE_SHEETS_12[0];
+      const ROYAL_OBSTACLE_SHEETS_12 = window.CMRBlockersConfig
+        ? window.CMRBlockersConfig.getAllBlockerSheetUrls()
+        : [
+            "./assets/blockers_v4/01_royal_jelly_tile_2f.webp",
+            "./assets/blockers_v4/02_whipped_cream_block_5f.webp",
+            "./assets/blockers_v4/03_biscuit_fortress_3f.webp",
+            "./assets/blockers_v4/04_velvet_caramel_cube_3f.webp",
+            "./assets/blockers_v4/05_sapphire_crystal_4f.webp",
+            "./assets/blockers_v4/06_gilded_cage_1f.webp",
+            "./assets/blockers_v4/07_berry_glaze_shell_2f.webp",
+            "./assets/blockers_v4/08_silk_ribbon_seal_2f.webp",
+            "./assets/blockers_v4/09_sugar_frost_glass_3f.webp",
+            "./assets/blockers_v4/10_locked_velvet_box_5f.webp",
+            "./assets/blockers_v4/11_molten_fudge_3f.webp",
+            "./assets/blockers_v4/12_royal_honey_spread_2f.webp",
+            "./assets/blockers_v4/13_licorice_pinwheel_1f.webp",
+            "./assets/blockers_v4/14_crowned_bomb_1f.webp",
+            "./assets/blockers_v4/15_bubblegum_gem_2f.webp",
+            "./assets/blockers_v4/16_grand_cake_2x2_4f.webp",
+            "./assets/blockers_v4/17_starlight_chest_3f.webp",
+            "./assets/blockers_v4/18_fudge_fountain_1f.webp",
+            "./assets/blockers_v4/19_arcane_mixer_5f.webp",
+            "./assets/blockers_v4/20_candy_cane_fence_1f.webp",
+          ];
+      const ROYAL_OBSTACLE_SHEET_URL = "./assets/blockers_v4/09_sugar_frost_glass_3f.webp";
 
       const UNIFIED_PUBLIC_ASSETS = [
         "./assets/modal_victory_clean.webp",
@@ -10769,10 +10868,13 @@
             btn.dataset.langCode = l.code;
             btn.setAttribute("aria-label", l.native);
             btn.setAttribute("aria-pressed", String(active));
-            btn.style.cssText = `left:${leftPct}%;top:${topPct}%;width:33.5%;height:8.7%;`;
+            btn.style.cssText = `left:${leftPct}%;top:${topPct}%;width:33.5%;height:8.7%;${active ? "background:rgba(34,197,94,0.28);border-color:#4ade80;box-shadow:0 0 18px rgba(34,197,94,0.95),inset 0 0 12px rgba(74,222,128,0.45);" : ""}`;
             btn.onclick = () => {
               Sound.click();
               player.lang = l.code;
+              const isRtl = l.code === "ar";
+              document.documentElement.dir = isRtl ? "rtl" : "ltr";
+              document.documentElement.lang = l.code;
               savePlayer();
               renderLobbyBars();
               if (activeScreen === "playing") updateGameHud();
@@ -11425,27 +11527,64 @@
       }
 
       function getUnifiedObstacleDef(type) {
+        if (!type) return null;
+        if (window.CMRBlockersConfig?.BLOCKERS_BY_ID?.[type]) {
+          const b = window.CMRBlockersConfig.BLOCKERS_BY_ID[type];
+          return Object.assign({}, b, {
+            sprite: b.sheetUrl,
+            placement: b.layer === "underlay" ? "floor" : b.layer === "overlay" ? "overlay" : "obstacle",
+            swapLocked: Boolean(b.blocksSwap),
+            descEn: b.cardTipEn,
+            descAr: b.cardTipAr,
+          });
+        }
         const list = typeof window.CMRUnified?.getAllRoyalObstacles === "function"
           ? window.CMRUnified.getAllRoyalObstacles()
           : (window.CMRUnified?.ROYAL_OBSTACLES || []);
-        return list.find((o) => o.id === type) || null;
+        const found = list.find((o) => o.id === type);
+        if (found) return found;
+        if (window.CMRBlockersConfig?.resolveBlockerDef) {
+          const mapped = window.CMRBlockersConfig.resolveBlockerDef(type);
+          if (mapped) {
+            return Object.assign({}, mapped, {
+              sprite: mapped.sheetUrl,
+              placement: mapped.layer === "underlay" ? "floor" : mapped.layer === "overlay" ? "overlay" : "obstacle",
+              swapLocked: Boolean(mapped.blocksSwap),
+              descEn: mapped.cardTipEn,
+              descAr: mapped.cardTipAr,
+            });
+          }
+        }
+        return null;
       }
 
       function makeObstacle(type, hp, r = 0, c = 0, extra = {}) {
-        const uDef = getUnifiedObstacleDef(type) || window.CMRUnified?.ROYAL_OBSTACLES?.[2] || { row: 2, defaultHp: 2, movable: false, color: "#f472b6" };
+        const uDef = getUnifiedObstacleDef(type) || window.CMRBlockersConfig?.BLOCKERS_BY_ID?.whipped_cream_block || { defaultHp: 1, movable: false, color: "#fde68a" };
         const tx = game.offsetX + c * game.cellPx;
         const ty = game.offsetY + r * game.cellPx;
         const safeHp = Number.isFinite(hp) ? Math.max(1, Number(hp)) : (uDef.defaultHp || 1);
-        if (type === "crown_choco_box" && game.stageNumber >= 51) game.chocolateSeenThisStage = true;
+        if (type === "crown_choco_box" || type === "molten_fudge") {
+          if (game.stageNumber >= 51) game.chocolateSeenThisStage = true;
+        }
         return {
           uid: nextUid(),
           type: uDef.id || type,
-          row: uDef.row ?? (type === "crown_choco_box" ? 10 : 0),
-          color: uDef.color || (type === "crown_choco_box" ? "#92400e" : "#7dd3fc"),
-          hp: safeHp,
-          maxHp: safeHp,
+          blockerV4Id: uDef.blockerV4Id || uDef.id || type,
+          row: uDef.row ?? 0,
+          frames: Number(uDef.frames || 1),
+          color: uDef.color || "#fde68a",
+          hp: uDef.indestructible ? Infinity : safeHp,
+          maxHp: uDef.indestructible ? 999 : Math.max(safeHp, Number(uDef.maxHp || safeHp)),
           movable: Boolean(uDef.movable),
           spreads: Boolean(uDef.spreads),
+          specialOnly: Boolean(uDef.specialOnly),
+          indestructible: Boolean(uDef.indestructible),
+          blocksLinearBlast: Boolean(uDef.blocksLinearBlast),
+          isHazardBomb: Boolean(uDef.isHazardBomb),
+          countdown: uDef.isHazardBomb ? Number(extra.countdown ?? uDef.defaultCountdown ?? 12) : undefined,
+          clearsBoardOnBreak: Boolean(uDef.clearsBoardOnBreak),
+          spanRows: Number(uDef.spanRows || 1),
+          spanCols: Number(uDef.spanCols || 1),
           coinBonus: Number(uDef.coinBonus || 0),
           splashRadius: Number(uDef.splashRadius || 0),
           x: tx,
@@ -11463,18 +11602,22 @@
       }
 
       function makeOverlay(type, hp, r = 0, c = 0, extra = {}) {
-        const uDef = getUnifiedObstacleDef(type) || window.CMRUnified?.ROYAL_OBSTACLES?.[0] || { row: 0, defaultHp: 2, swapLocked: false, color: "#7dd3fc" };
+        const uDef = getUnifiedObstacleDef(type) || window.CMRBlockersConfig?.BLOCKERS_BY_ID?.royal_jelly_tile || { defaultHp: 1, swapLocked: false, color: "#c084fc" };
         const tx = game.offsetX + c * game.cellPx;
         const ty = game.offsetY + r * game.cellPx;
         const safeHp = Number.isFinite(hp) ? Math.max(1, Number(hp)) : (uDef.defaultHp || 1);
         return {
           uid: nextUid(),
           type: uDef.id || type,
+          blockerV4Id: uDef.blockerV4Id || uDef.id || type,
           row: uDef.row ?? 0,
-          color: uDef.color || "#7dd3fc",
+          frames: Number(uDef.frames || 1),
+          color: uDef.color || "#c084fc",
           swapLocked: Boolean(uDef.swapLocked),
+          passThrough: Boolean(uDef.passThrough),
+          overlayOpacity: Number(uDef.overlayOpacity || (uDef.passThrough ? 0.72 : 1)),
           hp: safeHp,
-          maxHp: safeHp,
+          maxHp: Math.max(safeHp, Number(uDef.maxHp || safeHp)),
           x: tx,
           y: ty,
           tx,
@@ -11490,17 +11633,19 @@
       }
 
       function makeFloorBlocker(type, hp, r = 0, c = 0, extra = {}) {
-        const uDef = getUnifiedObstacleDef(type) || window.CMRUnified?.ROYAL_OBSTACLES?.[4] || { row: 4, defaultHp: 2, color: "#38bdf8" };
+        const uDef = getUnifiedObstacleDef(type) || window.CMRBlockersConfig?.BLOCKERS_BY_ID?.sugar_frost_glass || { defaultHp: 1, color: "#7dd3fc" };
         const tx = game.offsetX + c * game.cellPx;
         const ty = game.offsetY + r * game.cellPx;
-        const safeHp = Number.isFinite(hp) ? Math.max(1, Number(hp)) : (uDef.defaultHp || 2);
+        const safeHp = Number.isFinite(hp) ? Math.max(1, Number(hp)) : (uDef.defaultHp || 1);
         return {
           uid: nextUid(),
           type: uDef.id || type,
-          row: uDef.row ?? 4,
-          color: uDef.color || "#38bdf8",
+          blockerV4Id: uDef.blockerV4Id || uDef.id || type,
+          row: uDef.row ?? 0,
+          frames: Number(uDef.frames || 3),
+          color: uDef.color || "#7dd3fc",
           hp: safeHp,
-          maxHp: safeHp,
+          maxHp: Math.max(safeHp, Number(uDef.maxHp || 2)),
           x: tx,
           y: ty,
           tx,
@@ -11527,10 +11672,34 @@
       }
 
       function getObstacleSpritePath(obs) {
-        if (obs?.type === "crown_choco_box") return "./assets/obstacles_v3/obs_choco_box_sheet.png";
-        const uDef = getUnifiedObstacleDef(obs?.type);
+        if (!obs) return "./assets/blockers_v4/09_sugar_frost_glass_3f.webp";
+        if (obs.type === "crown_choco_box" || obs.type === "molten_fudge") {
+          return "./assets/blockers_v4/11_molten_fudge_3f.webp";
+        }
+        const uDef = getUnifiedObstacleDef(obs.blockerV4Id || obs.type);
         if (uDef && (uDef.sheetUrl || uDef.sprite)) return uDef.sheetUrl || uDef.sprite;
-        return ROYAL_OBSTACLE_SHEETS_12[0];
+        return "./assets/blockers_v4/09_sugar_frost_glass_3f.webp";
+      }
+
+      function getBlockerSheetMeta(urlOrId) {
+        if (!window.CMRBlockersConfig) return null;
+        if (typeof urlOrId !== "string") return null;
+        const byId = window.CMRBlockersConfig.resolveBlockerDef(urlOrId);
+        if (byId) return byId;
+        return window.CMRBlockersConfig.BLOCKERS.find((b) => urlOrId.includes(b.file)) || null;
+      }
+
+      function renderGoalBlockerHtml(url, label = "", sizeCss = "78%") {
+        const meta = getBlockerSheetMeta(url);
+        if (meta) {
+          const bgSize = meta.bgSizeCss || `${meta.frames * 100}% 100%`;
+          const startPos = meta.frameOrder === "asc" && meta.frames > 1 ? "100% 50%" : "0% 50%";
+          return `<span class="blocker-sheet-icon" style="width:${sizeCss};height:${sizeCss};background-image:url('${url}');background-size:${bgSize};background-position:${startPos};" role="img" aria-label="${label}"></span>`;
+        }
+        if (String(url || "").includes("blockers_v4/")) {
+          return `<span class="obs-sheet-icon" style="width:${sizeCss};height:${sizeCss};background-image:url('${url}');" role="img" aria-label="${label}"></span>`;
+        }
+        return `<img src="${url}" style="width:${sizeCss};height:${sizeCss};object-fit:contain;display:block;" alt="${label}" />`;
       }
 
       function triggerCallout(wordKey, arText = "") {
@@ -11969,70 +12138,87 @@
           )
         );
 
-        // Introduce fixed Jelly tiles in later stages; preserve explicit level layouts.
-        if (!Array.isArray(cfg.underlays) && sNum >= 20 && sNum % 5 === 0) {
-          cfg.underlays = [];
-          for (let r = 2; r <= 7; r++) {
-            for (let c = 1; c <= 6; c++) {
-              if (board[r][c] && (r + c + sNum / 5) % 3 === 0) cfg.underlays.push({ r, c });
-            }
-          }
-        }
-        // Optional fixed underlay tiles, independent of moving pieces and blockers.
-        // Level config: underlays: [{ r, c }] (one layer per playable cell).
-        for (const tile of (Array.isArray(cfg.underlays) ? cfg.underlays : [])) {
-          if (!tile || !Number.isInteger(tile.r) || !Number.isInteger(tile.c)) continue;
-          const cell = board[tile.r]?.[tile.c];
-          if (cell) cell.underlay = "jelly";
-        }
-
-        if (sNum === 1) {
-          // Stage 1: strictly ZERO obstacles, pure color goals (15 red + 15 blue), 25 generous moves
-          cfg.moves = 25;
-          cfg.goals = [
-            { kind: "collect_color", id: "red", target: 15, sprite: M3.SPRITE_MANIFEST.base.red },
-            { kind: "collect_color", id: "blue", target: 15, sprite: M3.SPRITE_MANIFEST.base.blue },
-          ];
-        } else {
-          cfg.moves = Math.max(cfg.moves + (sNum <= 10 ? 4 : 2), sNum <= 10 ? 24 : 22);
-          // Strict Lv 2-10: <= 3 obstacles total & <= 3 types; Lv 11+: progressive ramp
-          const royalSpecList = window.CMRUnified?.getObstaclesForStage
-            ? window.CMRUnified.getObstaclesForStage(sNum)
-            : [];
-
-          const anchorSpots = [
-            { r: 3, c: 2 }, { r: 3, c: 5 }, { r: 6, c: 3 },
-            { r: 5, c: 2 }, { r: 5, c: 5 }, { r: 4, c: 3 },
-            { r: 4, c: 4 }, { r: 6, c: 5 }, { r: 2, c: 4 },
-          ];
-          const availCoords = [];
-          for (const pt of anchorSpots) {
-            if (board[pt.r]?.[pt.c]) availCoords.push(pt);
-          }
-          for (let r = 2; r < ROWS - 1; r++) {
-            for (let c = 1; c < COLS - 1; c++) {
-              if (!board[r]?.[c]) continue;
-              if (!availCoords.some((p) => p.r === r && p.c === c)) availCoords.push({ r, c });
-            }
-          }
-
-          let cursor = 0;
-          for (const item of royalSpecList) {
-            const def = item.def;
-            const targetCount = sNum <= 10 ? Math.min(item.count, 3) : item.count;
-            for (let k = 0; k < targetCount && cursor < availCoords.length; k++) {
-              const pt = availCoords[cursor++];
-              const cell = board[pt.r][pt.c];
-              if (!cell) continue;
-              const hp = sNum <= 10 ? Math.min(2, def.defaultHp || 1) : (def.defaultHp || 2);
-              if (def.placement === "overlay") {
-                cell.overlay = makeOverlay(def.id, hp, pt.r, pt.c);
-              } else if (def.placement === "floor") {
-                cell.floorBlocker = makeFloorBlocker(def.id, hp, pt.r, pt.c);
-              } else {
-                cell.obstacle = makeObstacle(def.id, hp, pt.r, pt.c);
+        // Legacy flat gold underlay squares only when v4 generator is unavailable
+        if (!window.CMRLevelGenerator?.generateLevel) {
+          if (!Array.isArray(cfg.underlays) && sNum >= 20 && sNum % 5 === 0) {
+            cfg.underlays = [];
+            for (let r = 2; r <= 7; r++) {
+              for (let c = 1; c <= 6; c++) {
+                if (board[r][c] && (r + c + sNum / 5) % 3 === 0) cfg.underlays.push({ r, c });
               }
             }
+          }
+          for (const tile of (Array.isArray(cfg.underlays) ? cfg.underlays : [])) {
+            if (!tile || !Number.isInteger(tile.r) || !Number.isInteger(tile.c)) continue;
+            const cell = board[tile.r]?.[tile.c];
+            if (cell) cell.underlay = "jelly";
+          }
+        }
+
+        if (sNum <= 10) {
+          // Sections 24 & 25: Levels 1–10 strictly use ONLY Ice underlay (09_sugar_frost_glass_3f.webp) fixed below moving gems!
+          cfg.moves = Math.max(cfg.moves + 4, 24);
+          const iceCount = sNum === 1 ? 8 : Math.min(14, 7 + sNum);
+          let placed = 0;
+          for (let r = 2; r < ROWS - 2 && placed < iceCount; r++) {
+            for (let c = 2; c < COLS - 2 && placed < iceCount; c++) {
+              const cell = board[r]?.[c];
+              if (!cell) continue;
+              cell.floorBlocker = makeFloorBlocker("sugar_frost_glass", sNum >= 7 ? 2 : 1, r, c);
+              cell.underlay = null;
+              placed++;
+            }
+          }
+          // Stage 1 keeps generous color goals alongside subtle ice introduction
+          if (sNum === 1) {
+            cfg.moves = 25;
+          }
+        } else if (window.CMRLevelGenerator?.generateLevel) {
+          // Section 25: Deterministic anti-repetition infinite level generator (5-layer cell model)
+          const gen = window.CMRLevelGenerator.generateLevel(sNum);
+          cfg.moves = Math.max(cfg.moves, gen.moves);
+          cfg.levelShape = gen.shape;
+          cfg.levelPattern = gen.pattern;
+          // Sync playable board mask with the generator's unique anti-repetition shape (rows 0..8 + open row 9 exits)
+          if (Array.isArray(gen.mask)) {
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                const open = r < gen.mask.length ? gen.mask[r]?.[c] === 1 : (gen.mask[gen.mask.length - 1]?.[c] === 1);
+                cfg.boardMask[r][c] = open ? 1 : 0;
+                board[r][c] = open
+                  ? { piece: null, obstacle: null, overlay: null, floorBlocker: null, exitPortal: false, magicPortal: null, portalFlashUntil: 0 }
+                  : null;
+              }
+            }
+          }
+          for (const ul of gen.layers.underlay || []) {
+            const cell = board[ul.r]?.[ul.c];
+            if (cell) cell.floorBlocker = makeFloorBlocker(ul.id, ul.hp, ul.r, ul.c);
+          }
+          for (const ov of gen.layers.overlay || []) {
+            const cell = board[ov.r]?.[ov.c];
+            if (cell) cell.overlay = makeOverlay(ov.id, ov.hp, ov.r, ov.c);
+          }
+          for (const ct of gen.layers.content || []) {
+            const cell = board[ct.r]?.[ct.c];
+            if (!cell) continue;
+            if (ct.id === "grand_cake_2x2" && ct.r + 1 < ROWS && ct.c + 1 < COLS) {
+              const anchor = makeObstacle("grand_cake_2x2", 4, ct.r, ct.c, { spanRows: 2, spanCols: 2, isCakeAnchor: true });
+              cell.obstacle = anchor;
+              // Secondary 3 cells point to anchor so hitSet deduplicates multi-tile hits!
+              for (const [dr, dc] of [[0, 1], [1, 0], [1, 1]]) {
+                const sub = board[ct.r + dr]?.[ct.c + dc];
+                if (sub) sub.obstacle = { uid: anchor.uid, type: "grand_cake_2x2", isCakeProxy: true, anchorR: ct.r, anchorC: ct.c, hp: 4, maxHp: 4 };
+              }
+            } else {
+              cell.obstacle = makeObstacle(ct.id, ct.hp, ct.r, ct.c, ct.countdown ? { countdown: ct.countdown } : {});
+            }
+          }
+          for (const ed of gen.layers.edges || []) {
+            const cell = board[ed.r]?.[ed.c];
+            if (!cell) continue;
+            if (!cell.edges) cell.edges = {};
+            cell.edges[ed.side] = true;
           }
         }
 
@@ -12048,7 +12234,7 @@
           }
         }
 
-        if (sNum > 1) {
+        if (sNum >= 1) {
           const syncedGoals = [];
           for (const [oType, count] of Object.entries(placedCounts)) {
             if (count > 0 && syncedGoals.length < 3) {
@@ -12210,9 +12396,7 @@
             const slot = document.createElement("div");
             slot.style.cssText = "position:relative;width:54px;height:54px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:12px;background:rgba(46,16,101,0.52);";
             const gUrl = getUrl(g.sprite);
-            const gArtHtml = g.kind === "clear_underlay" ? `<span aria-label="Jelly" style="font-size:28px;color:#facc15;">◆</span>` : String(gUrl || "").includes("obstacles_v3/")
-              ? `<span class="obs-sheet-icon" style="width:78%;height:78%;background-image:url('${gUrl}');" role="img" aria-label="${g.id}"></span>`
-              : `<img src="${gUrl}" style="width:76%;height:76%;object-fit:contain;display:block;" alt="${g.id}" />`;
+            const gArtHtml = g.kind === "clear_underlay" ? `<span aria-label="Jelly" style="font-size:28px;color:#facc15;">◆</span>` : renderGoalBlockerHtml(gUrl, g.id, "78%");
             slot.innerHTML = `
               ${gArtHtml}
               <span class="royal-gold-text" style="position:absolute;right:3px;bottom:2px;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;">${g.target}</span>
@@ -12653,7 +12837,7 @@
         wrap.innerHTML = `
           <div class="tut-pulse-ring" style="left:${fx + 14}px;top:${fy + 8}px;--tut-cell-size:${cs * 0.9}px;" aria-hidden="true"></div>
           <div class="obs-tut-card" role="note" dir="${rtlObs ? "rtl" : "ltr"}">
-            <span class="obs-sheet-icon" style="width:48px;height:48px;background-image:url('${firstObs.sheetUrl || firstObs.sprite}');" role="img" aria-label="${firstObs.nameEn || firstObs.nameAr}"></span>
+            ${renderGoalBlockerHtml(firstObs.sheetUrl || firstObs.sprite, firstObs.nameEn || firstObs.nameAr, "48px")}
             <div style="flex:1;text-align:${rtlObs ? "right" : "left"};">
               <div class="royal-gold-text" style="font-size:13.5px;line-height:1.18;">${obsTitle}</div>
               <div style="font-size:11.5px;font-weight:700;color:#e0f2fe;line-height:1.3;margin-top:2px;">${obsDesc}</div>
@@ -12700,11 +12884,13 @@
           slot.className = `goal-slot${changed ? " is-pop" : ""}`;
           g._prevRemaining = displayedRemaining;
           const sprUrl = getUrl(g.sprite);
-          const isObsSheet = typeof sprUrl === "string" && sprUrl.includes("/obstacles_v3/");
-          if (isObsSheet) {
+          const meta = getBlockerSheetMeta(sprUrl) || getBlockerSheetMeta(g.id);
+          if (meta || String(sprUrl || "").includes("/blockers_v4/")) {
             const sp = document.createElement("span");
-            sp.className = "goal-sprite obs-sheet-icon";
+            sp.className = "goal-sprite blocker-sheet-icon";
             sp.style.backgroundImage = `url("${sprUrl}")`;
+            sp.style.backgroundSize = meta ? meta.bgSizeCss : "300% 100%";
+            sp.style.backgroundPosition = meta && meta.frameOrder === "asc" && meta.frames > 1 ? "100% 50%" : "0% 50%";
             sp.setAttribute("role", "img");
             sp.setAttribute("aria-label", g.id);
             slot.appendChild(sp);
@@ -12751,18 +12937,7 @@
           btn.classList.toggle("is-armed", btn.dataset.booster === game.armedBooster);
         });
         const hintBar = $("armedBoosterBar");
-        if (game.armedBooster) {
-          const labels = {
-            hammer: "Hammer Armed: Tap any candy or obstacle to smash it!",
-            rocket: "Striped Rocket Armed: Tap any candy to blast its row/column!",
-            wrapped: "Candy Bomb Armed: Tap anywhere for a 3x3 blast!",
-            wand: "Rainbow Lollipop Armed: Tap a candy color to clear all matching!",
-          };
-          $("armedBoosterLabel").textContent = labels[game.armedBooster] || "";
-          hintBar.classList.remove("hidden");
-        } else {
-          hintBar.classList.add("hidden");
-        }
+        if (hintBar) hintBar.classList.add("hidden");
       }
 
       /* =======================================================================
@@ -12997,8 +13172,22 @@
         }
 
         if (cell.obstacle) {
-          const obs = cell.obstacle;
-          if (!Number.isFinite(obs.hp)) return false;
+          let obs = cell.obstacle;
+          // Section 36: Grand Cake 2x2 routes proxy hits to anchor & respects hitSet dedupe
+          if (obs.isCakeProxy) {
+            const aCell = game.board?.[obs.anchorR]?.[obs.anchorC];
+            if (!aCell || !aCell.obstacle) { cell.obstacle = null; return false; }
+            obs = aCell.obstacle;
+            r = obs.anchorR ?? r;
+            c = obs.anchorC ?? c;
+          }
+          if (obs.indestructible || !Number.isFinite(obs.hp)) return false;
+          // Section 24/36: Starlight Chest damaged ONLY by special blasts
+          if (obs.specialOnly && !isDirect) return false;
+          if (obs.isHazardBomb) {
+            addScore(window.CMRMasterCore?.CROWNED_BOMB_DEFUSE_BONUS || 3000);
+            showToast("+3,000 DEFUSED!");
+          }
           obs.hp -= 1;
           if (obs.type !== "frost_macaron_safe") addScore(SCORE_RULES.obstacleHit);
           Sound.obstacleHit(obs.type);
@@ -13900,23 +14089,28 @@
             }
             addScore(basePts * cascadeMult);
 
-            // The candy the player dragged is now at (r2,c2): keep the new special there
-            // whenever that cell belongs to this match; only cascades use the group center.
-            // Identify the actual candy the player dragged, not just a coordinate.
-            // This remains correct even if swap direction or board state changes.
-            const movedCandyCell = swapOrigin
-              ? (g.cells.find((pt) => {
-                  const matchedPiece = game.board[pt.r]?.[pt.c]?.piece;
-                  return Boolean(swapOrigin.piece) && matchedPiece === swapOrigin.piece;
-                }) || g.cells.find((pt) => pt.r === swapOrigin.r && pt.c === swapOrigin.c))
+            // Always spawn earned specials at the exact piece/cell the player just swapped
+            // on wave 1 (p1 at destination r2,c2 first; p2 at origin r1,c1 second).
+            const activeSwap = combo === 1 ? swapOrigin : null;
+            const findSwappedCell = (targetR, targetC, targetPiece) => {
+              if (!targetPiece && !Number.isInteger(targetR)) return null;
+              return (
+                g.cells.find((pt) => Boolean(targetPiece) && game.board[pt.r]?.[pt.c]?.piece === targetPiece) ||
+                g.cells.find((pt) => pt.r === targetR && pt.c === targetC) ||
+                null
+              );
+            };
+            const movedCandyCell = activeSwap
+              ? (findSwappedCell(activeSwap.r, activeSwap.c, activeSwap.piece) ||
+                 findSwappedCell(activeSwap.altR, activeSwap.altC, activeSwap.altPiece))
               : null;
             const safeSpawnCell = (pt) => {
               const cell = game.board[pt.r]?.[pt.c];
               return cell && !cell.obstacle && !cell.overlay && !cell.floorBlocker && !cell.piece?.special;
             };
             const anchor = (movedCandyCell && safeSpawnCell(movedCandyCell) ? movedCandyCell : null)
+              || (movedCandyCell && !game.board[movedCandyCell.r]?.[movedCandyCell.c]?.obstacle ? movedCandyCell : null)
               || g.cells.find(safeSpawnCell)
-              || movedCandyCell
               || g.cells[Math.floor(g.cells.length / 2)];
 
             if (combo >= 2 || spawnSpec) {
@@ -13942,7 +14136,7 @@
           const protectedSpawnCells = new Set();
           for (const sp of specialsToCreate) {
             const cell = game.board[sp.r]?.[sp.c];
-            if (!cell || cell.obstacle || cell.overlay || cell.floorBlocker || cell.piece?.special) continue;
+            if (!cell || cell.obstacle || cell.piece?.special) continue;
             const earnedPiece = makePiece(sp.color, sp.special);
             earnedPiece.tx = game.offsetX + sp.c * game.cellPx;
             earnedPiece.ty = game.offsetY + sp.r * game.cellPx;
@@ -14607,7 +14801,7 @@
             await applyGravityAndRefill();
           }
           if (game.stageRunId !== runId || game.turnToken !== token) return false;
-          await resolveCascades({ r: r2, c: c2, piece: p1 });
+          await resolveCascades({ r: r2, c: c2, piece: p1, altR: r1, altC: c1, altPiece: p2 });
           if (game.stageRunId !== runId || game.turnToken !== token) return false;
 
           if (game._activeFirstObsId) {
@@ -15130,9 +15324,7 @@
           remStrip.innerHTML = remGoals.length
             ? remGoals.map((g) => {
                 const gUrl = getUrl(g.sprite);
-                const iconHtml = g.kind === "clear_underlay" ? `<span style="color:#facc15;">◆</span>` : String(gUrl || "").includes("obstacles_v3/")
-                  ? `<span class="obs-sheet-icon" style="width:16px;height:16px;background-image:url('${gUrl}');" aria-hidden="true"></span>`
-                  : `<img src="${gUrl}" style="width:16px;height:16px;object-fit:contain;" alt="" />`;
+                const iconHtml = g.kind === "clear_underlay" ? `<span style="color:#facc15;">◆</span>` : renderGoalBlockerHtml(gUrl, g.id, "16px");
                 return `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(46,16,101,0.92);border:1.5px solid #facc15;box-shadow:0 2px 5px rgba(0,0,0,0.4);">${iconHtml}<span class="royal-gold-text" style="font-size:11px;">${g.remaining}</span></span>`;
               }).join("")
             : `<span class="royal-gold-text" style="font-size:11.5px;">-1 ❤️ (${player.hearts}/${MAX_HEARTS})</span>`;
@@ -15347,37 +15539,115 @@
         ctx.restore();
       }
 
-      function drawRoyalObstacleSprite(ent, x, y, w, h, scaleX = 1, scaleY = 1, shakeX = 0, hitFlash = 0) {
+      function drawRoyalObstacleSprite(ent, x, y, w, h, scaleX = 1, scaleY = 1, shakeX = 0, hitFlash = 0, ts = 0) {
+        if (!ent || ent.isCakeProxy) return;
         const sheetUrl = getObstacleSpritePath(ent);
         const sheet = getImg(sheetUrl);
-        if (isImgUsable(sheet) && sheet.naturalWidth >= sheet.naturalHeight * 2.5) {
-          const maxHp = Math.max(1, Number(ent?.maxHp || 1));
-          const hp = Math.max(0, Number(ent?.hp ?? maxHp));
-          // Pure 3-stage visual breaking progression: 0 intact -> 1 cracked -> 2 shattering (zero x2/x3 text badges)
-          let frame = 0;
-          if (maxHp >= 3) {
-            frame = hp >= maxHp ? 0 : hp === maxHp - 1 ? 1 : 2;
-          } else if (maxHp === 2) {
-            frame = hp >= 2 ? 0 : 1;
-          }
-          const fw = sheet.naturalWidth / 3;
-          const fh = sheet.naturalHeight;
-          const cx = x + w * 0.5 + shakeX;
-          const cy = y + h * 0.5;
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.scale(scaleX, scaleY);
-          ctx.drawImage(sheet, frame * fw, 0, fw, fh, -w * 0.5, -h * 0.5, w, h);
-          if (hitFlash > 0.02) {
-            ctx.globalCompositeOperation = "lighter";
-            ctx.globalAlpha = hitFlash * 0.58;
-            ctx.drawImage(sheet, frame * fw, 0, fw, fh, -w * 0.5, -h * 0.5, w, h);
-          }
-          ctx.restore();
-          return;
+        if (!isImgUsable(sheet)) return;
+        const bMeta = getBlockerSheetMeta(ent.blockerV4Id || ent.type) || getBlockerSheetMeta(sheetUrl);
+        const frames = Math.max(1, Number(bMeta?.frames || ent.frames || 1));
+        const maxHp = Math.max(1, Number(ent.maxHp || bMeta?.maxHp || 1));
+        const hp = Math.max(0, Number(ent.hp ?? maxHp));
+        const frame = window.CMRBlockersConfig
+          ? window.CMRBlockersConfig.getBlockerFrameIndex(bMeta || ent.type, hp, maxHp)
+          : (frames > 1 ? Math.min(frames - 1, Math.max(0, maxHp - hp)) : 0);
+        const fw = sheet.naturalWidth / frames;
+        const fh = sheet.naturalHeight;
+        const drawW = ent.isCakeAnchor ? w * 2 : w;
+        const drawH = ent.isCakeAnchor ? h * 2 : h;
+        // Compensate baked transparent margins so every blocker matches the exact board square edge-to-edge
+        const bId = bMeta?.id || ent.blockerV4Id || ent.type || "";
+        const fillMap = {
+          royal_jelly_tile: 1.07,
+          whipped_cream_block: 1.06,
+          biscuit_fortress: 1.15,
+          velvet_caramel_cube: 1.10,
+          sapphire_crystal: 1.07,
+          gilded_cage: 1.05,
+          berry_glaze_shell: 1.04,
+          silk_ribbon_seal: 1.04,
+          sugar_frost_glass: 1.04,
+          locked_velvet_box: 1.07,
+          molten_fudge: 1.07,
+          royal_honey_spread: 1.06,
+          licorice_pinwheel: 1.04,
+          crowned_bomb: 1.06,
+          bubblegum_gem: 1.04,
+          grand_cake_2x2: 1.08,
+          starlight_chest: 1.06,
+          fudge_fountain: 1.06,
+          arcane_mixer: 1.07,
+        };
+        const tileFill = fillMap[bId] || 1.06;
+        const cx = x + drawW * 0.5 + shakeX;
+        const cy = y + drawH * 0.5;
+        ctx.save();
+        // Section 24: Royal Jelly overlay semi-transparent pass-through above moving gems
+        if (bMeta?.passThrough && bMeta.layer === "overlay") {
+          ctx.globalAlpha = Number(bMeta.overlayOpacity || 0.72);
         }
-        if (isImgUsable(sheet)) {
-          drawScaledSprite(sheet, x, y, w, h, scaleX, scaleY, shakeX, hitFlash);
+        ctx.translate(cx, cy);
+        ctx.scale(scaleX * tileFill, scaleY * tileFill);
+        ctx.drawImage(sheet, frame * fw, 0, fw, fh, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+        if (hitFlash > 0.02) {
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = hitFlash * 0.55;
+          ctx.drawImage(sheet, frame * fw, 0, fw, fh, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+        }
+        ctx.restore();
+
+        // Section 24: Dynamic countdown number dead-center inside 14_crowned_bomb_1f golden medallion (43.5%, 60.5%)
+        if (ent.isHazardBomb && Number.isFinite(ent.countdown)) {
+          const medX = (bMeta?.bombMedallion?.x ?? 0.435) - 0.5;
+          const medY = (bMeta?.bombMedallion?.y ?? 0.605) - 0.5;
+          const mx = cx + drawW * medX * tileFill;
+          const my = cy + drawH * medY * tileFill;
+          ctx.save();
+          ctx.font = `900 ${Math.max(10, Math.round(w * 0.25 * tileFill))}px "Fredoka","Lilita One",sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = ent.countdown <= 3 ? "#7f1d1d" : "#422006";
+          ctx.strokeText(String(ent.countdown), mx, my);
+          ctx.fillStyle = ent.countdown <= 3 ? "#fecaca" : "#fffbeb";
+          ctx.fillText(String(ent.countdown), mx, my);
+          ctx.restore();
+          // Section 57: Threat rim pulse when bomb countdown <= 3
+          if (ent.countdown <= 3) {
+            ctx.save();
+            const pulse = 0.55 + 0.45 * Math.sin((ts || performance.now()) * 0.012);
+            ctx.strokeStyle = `rgba(248, 113, 113, ${pulse.toFixed(2)})`;
+            ctx.lineWidth = 3;
+            drawRoundedRect(x - 1, y - 1, w + 2, h + 2, 8);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // Section 24/66: Draw Candy Cane Fence edge barriers between adjacent cells
+      function drawCandyCaneEdges(ox, oy, cs, R, C) {
+        const fenceImg = getImg("./assets/blockers_v4/20_candy_cane_fence_1f.webp");
+        if (!isImgUsable(fenceImg)) return;
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const edges = game.board?.[r]?.[c]?.edges;
+            if (!edges) continue;
+            const x = ox + c * cs;
+            const y = oy + r * cs;
+            const fw = cs * 1.12;
+            const fh = Math.max(12, fw * (240 / 512));
+            if (edges.right) {
+              ctx.save();
+              ctx.translate(x + cs, y + cs * 0.5);
+              ctx.rotate(Math.PI * 0.5);
+              ctx.drawImage(fenceImg, -fw * 0.5, -fh * 0.5, fw, fh);
+              ctx.restore();
+            }
+            if (edges.bottom) {
+              ctx.drawImage(fenceImg, x + cs * 0.5 - fw * 0.5, y + cs - fh * 0.5, fw, fh);
+            }
+          }
         }
       }
 
@@ -15538,8 +15808,8 @@
 
         // 3. Draw Floor Blockers, Royal Obstacles (3-stage sprite sheet), Candies & Overlays
         let hasIdleObstacles = false;
-        const obsPad = cs * 0.02;
-        const ovPad = cs * 0.02;
+        const obsPad = 0;
+        const ovPad = 0;
         for (let r = 0; r < R; r++) {
           for (let c = 0; c < C; c++) {
             const cell = game.board[r]?.[c];
@@ -15561,7 +15831,7 @@
               const idlePulse = 1 + Math.sin(ts * 0.0024 + phase) * 0.018;
               if (stepSpringEntity(obs, moveEase, springEase, dt, true)) anyActive = true;
               const shakeX = obs.shakeT > 0 ? Math.sin(obs.shakeT * 52) * 4 * obs.shakeT : 0;
-              drawRoyalObstacleSprite(obs, obs.x + obsPad, obs.y + obsPad + idleBob, cs - obsPad * 2, cs - obsPad * 2, obs.scaleX * idlePulse, obs.scaleY * idlePulse, shakeX, obs.hitFlash);
+              drawRoyalObstacleSprite(obs, obs.x + obsPad, obs.y + obsPad + idleBob, cs - obsPad * 2, cs - obsPad * 2, obs.scaleX * idlePulse, obs.scaleY * idlePulse, shakeX, obs.hitFlash, ts);
               continue;
             }
 
@@ -15589,6 +15859,12 @@
               if (isImgUsable(img)) {
                 const pad = cs * 0.03;
                 let drawX = p.x, drawY = p.y;
+                // Section 56: Magnetic drag follow (0.25 * cellSize max offset)
+                if (game.dragStart && game.dragStart.r === r && game.dragStart.c === c && game.dragOffset) {
+                  drawX += game.dragOffset.x;
+                  drawY += game.dragOffset.y;
+                  anyActive = true;
+                }
                 const hm = game.smartHintMove;
                 if (hm && game.state === "playing" && !game.armedBooster && !game.selected) {
                   const cycleStart = game.hintStartedAt || (game.hintStartedAt = ts);
@@ -15609,6 +15885,19 @@
                   }
                 }
                 drawScaledSprite(img, drawX + pad, drawY + pad, cs - pad * 2, cs - pad * 2, p.scaleX, p.scaleY);
+                // Section 37: Color-Blind Mode subtle corner pip
+                if (player.colorBlindMode && p.color && !p.special) {
+                  const cbMap = { red: "●", blue: "▲", green: "■", yellow: "◆", purple: "★", orange: "✚" };
+                  ctx.save();
+                  ctx.font = `900 ${Math.max(8, Math.round(cs * 0.22))}px sans-serif`;
+                  ctx.fillStyle = "#ffffff";
+                  ctx.strokeStyle = "rgba(15,23,42,0.85)";
+                  ctx.lineWidth = 2;
+                  const sym = cbMap[p.color] || "•";
+                  ctx.strokeText(sym, drawX + cs * 0.14, drawY + cs * 0.24);
+                  ctx.fillText(sym, drawX + cs * 0.14, drawY + cs * 0.24);
+                  ctx.restore();
+                }
               }
             }
 
@@ -15619,10 +15908,27 @@
               const phase = ov.idlePhase || 0;
               const idlePulse = 1 + Math.sin(ts * 0.0024 + phase) * 0.016;
               const shakeX = ov.shakeT > 0 ? Math.sin(ov.shakeT * 52) * 4 * ov.shakeT : 0;
-              drawRoyalObstacleSprite(ov, ov.x + ovPad, ov.y + ovPad, cs - ovPad * 2, cs - ovPad * 2, ov.scaleX * idlePulse, ov.scaleY * idlePulse, shakeX, ov.hitFlash);
+              drawRoyalObstacleSprite(ov, ov.x + ovPad, ov.y + ovPad, cs - ovPad * 2, cs - ovPad * 2, ov.scaleX * idlePulse, ov.scaleY * idlePulse, shakeX, ov.hitFlash, ts);
+            }
+
+            // Section 67: Last-3-moves goal beacon ring when <= 2 target tiles remain
+            if (game.movesLeft > 0 && game.movesLeft <= 3 && (cell.floorBlocker || cell.overlay || (cell.obstacle && !cell.obstacle.indestructible))) {
+              const remTotal = (game.goals || []).reduce((acc, g) => acc + Math.max(0, g.remaining || 0), 0);
+              if (remTotal > 0 && remTotal <= 2) {
+                ctx.save();
+                const bp = 0.55 + 0.45 * Math.sin(ts * 0.01);
+                ctx.strokeStyle = `rgba(253, 224, 71, ${bp.toFixed(2)})`;
+                ctx.lineWidth = 2.5;
+                drawRoundedRect(ox + c * cs + 2, oy + r * cs + 2, cs - 4, cs - 4, 8);
+                ctx.stroke();
+                ctx.restore();
+                anyActive = true;
+              }
             }
           }
         }
+        // Layer 4: Candy Cane Fence edge barriers rendered above tiles/overlays
+        drawCandyCaneEdges(ox, oy, cs, R, C);
         if (hasIdleObstacles) anyActive = true;
 
         // Viscous chocolate stretch between the source and the newly covered candy (220ms).
@@ -16272,6 +16578,8 @@
       }
 
       boardCanvas.addEventListener("pointerdown", (ev) => {
+        // Section 62: Multi-touch lockout (activePointerId) ignores accidental palm / second finger
+        if (game.activePointerId !== null && game.activePointerId !== undefined) return;
         const now = performance.now();
         const canBuffer = game.state === "resolving" && !game.armedBooster && now >= game.inputBufferWindowStart && now <= game.inputBufferUntil;
         if (game.state !== "playing" && !canBuffer) return;
@@ -16287,22 +16595,48 @@
           return;
         }
         try { boardCanvas.setPointerCapture?.(ev.pointerId); } catch {}
+        game.activePointerId = ev.pointerId;
+        game.dragOffset = { x: 0, y: 0 };
         game.dragStart = { pointerId: ev.pointerId, r: cell.r, c: cell.c, x: ev.clientX, y: ev.clientY, swiped: false };
       });
 
       boardCanvas.addEventListener("pointermove", (ev) => {
         if (!game.dragStart || game.dragStart.swiped) return;
+        if (ev.pointerId !== game.dragStart.pointerId) return;
         const buffering = game.state === "resolving" && !game.armedBooster && performance.now() >= game.inputBufferWindowStart && performance.now() <= game.inputBufferUntil;
         if (game.state !== "playing" && !buffering) return;
-        if (ev.pointerId !== game.dragStart.pointerId) return;
         const dx = ev.clientX - game.dragStart.x;
         const dy = ev.clientY - game.dragStart.y;
+        // Section 56: Magnetic drag follow preview before dead-zone snap
+        if (window.CMRMasterCore?.computeMagneticDragOffset) {
+          game.dragOffset = window.CMRMasterCore.computeMagneticDragOffset(dx, dy, game.cellPx);
+          game.dirty = true;
+        }
         const threshold = Math.max(10, game.cellPx * 0.25);
-        if (Math.hypot(dx, dy) < threshold) return;
+        // Section 26: Axis-snap forgiving touch resolution
+        const snap = window.CMRMasterCore?.resolveAxisSnapDirection
+          ? window.CMRMasterCore.resolveAxisSnapDirection(dx, dy, threshold)
+          : (Math.hypot(dx, dy) >= threshold ? { dr: Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0, dc: Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0 } : null);
+        if (!snap) return;
 
         game.dragStart.swiped = true;
-        const nr = game.dragStart.r + (Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0);
-        const nc = game.dragStart.c + (Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0);
+        game.dragOffset = null;
+        const nr = game.dragStart.r + snap.dr;
+        const nc = game.dragStart.c + snap.dc;
+        // Section 66: Candy Cane Fence edge barrier bump-back
+        const curEdges = game.board?.[game.dragStart.r]?.[game.dragStart.c]?.edges;
+        const nxtEdges = game.board?.[nr]?.[nc]?.edges;
+        const blockedByFence =
+          (snap.dr === 1 && (curEdges?.bottom || nxtEdges?.top)) ||
+          (snap.dr === -1 && (curEdges?.top || nxtEdges?.bottom)) ||
+          (snap.dc === 1 && (curEdges?.right || nxtEdges?.left)) ||
+          (snap.dc === -1 && (curEdges?.left || nxtEdges?.right));
+        if (blockedByFence) {
+          const p = game.board?.[game.dragStart.r]?.[game.dragStart.c]?.piece;
+          if (p) { p.x += snap.dc * 3; p.y += snap.dr * 3; game.dirty = true; }
+          triggerMicroBoardShake();
+          return;
+        }
         if (buffering) game.queuedSwipe = { r1: game.dragStart.r, c1: game.dragStart.c, r2: nr, c2: nc };
         else attemptSwap(game.dragStart.r, game.dragStart.c, nr, nc, game.armedBooster === "swap");
       });
@@ -16313,6 +16647,8 @@
         try { boardCanvas.releasePointerCapture?.(ev.pointerId); } catch {}
         const ds = game.dragStart;
         game.dragStart = null;
+        game.dragOffset = null;
+        game.activePointerId = null;
         if (ds.swiped || game.state !== "playing") return;
 
         if (game.selected) {
@@ -16336,6 +16672,8 @@
         if (game.dragStart && ev.pointerId === game.dragStart.pointerId) {
           try { boardCanvas.releasePointerCapture?.(ev.pointerId); } catch {}
           game.dragStart = null;
+          game.dragOffset = null;
+          game.activePointerId = null;
         }
       });
 
@@ -16679,6 +17017,184 @@
           }
         })();
       }
+      // =========================================================================
+      // CANDY MAGIC ROYALE v4 RUNTIME ENHANCEMENTS (SECTIONS 24-76)
+      // =========================================================================
+      try {
+        // Section 65: Save schema migration (12 -> 20 blockers) preserving ALL progress
+        if (window.CMRBlockersConfig?.migrateSaveSchema) {
+          const migrated = window.CMRBlockersConfig.migrateSaveSchema(player);
+          Object.assign(player, migrated);
+        }
+        // Section 34: Clock-tamper guard
+        if (window.CMREconomy?.evaluateClockIntegrity) {
+          const ck = window.CMREconomy.evaluateClockIntegrity(player.maxSeenTimestamp || 0, Date.now());
+          player.maxSeenTimestamp = ck.nextMaxSeen;
+        }
+        // Section 69: Sync RTL & Cairo font when Arabic is selected
+        const isAr = (player.lang || "en") === "ar";
+        document.documentElement.dir = isAr ? "rtl" : "ltr";
+        document.documentElement.lang = player.lang || "en";
+        // Section 37: Sync accessibility preferences
+        if (player.reducedMotion) document.body.classList.add("cmr-reduced-motion");
+        // Section 55: Comeback welcome bonus after >48h absence (capped once per 7 days)
+        if (window.CMREconomy?.checkComebackBonusEligible?.(player.lastActiveTimestamp || 0, player.lastComebackBonusAt || 0, Date.now())) {
+          player.lastComebackBonusAt = Date.now();
+          player.unlimitedHeartsUntil = Math.max(player.unlimitedHeartsUntil || 0, Date.now() + 15 * 60 * 1000);
+          player.boosters.hammer = (player.boosters.hammer || 0) + 1;
+          setTimeout(() => {
+            showToast(isAr ? "أهلاً بعودتك! +15 دقيقة قلوب ومطرقة" : "Welcome back! +15m Hearts & 1 Hammer");
+          }, 900);
+        }
+        player.lastActiveTimestamp = Date.now();
+      } catch {}
+
+      // Section 49: Subtle GPU ambient floating motes behind gameplay board
+      (function mountAmbientMotes() {
+        const gs = $("gameScreen");
+        if (!gs || gs.querySelector(".cmr-motes-layer")) return;
+        const layer = document.createElement("div");
+        layer.className = "cmr-motes-layer";
+        for (let i = 0; i < 10; i++) {
+          const m = document.createElement("span");
+          m.className = "cmr-mote";
+          m.style.left = `${(i * 11 + 5) % 94}%`;
+          m.style.animationDelay = `${-(i * 1.4)}s`;
+          m.style.animationDuration = `${12 + (i % 5) * 2.5}s`;
+          layer.appendChild(m);
+        }
+        gs.insertBefore(layer, gs.firstChild);
+      })();
+
+      // Section 34: Auto-FPS monitor (<45 FPS switches to low-particle tier)
+      (function startAutoFpsMonitor() {
+        const samples = [];
+        let last = performance.now();
+        function tick(now) {
+          if (activeScreen === "playing" && !document.hidden) {
+            const dt = now - last;
+            if (dt > 0 && dt < 500) {
+              samples.push(1000 / dt);
+              if (samples.length > 60) samples.shift();
+              if (samples.length >= 20 && window.CMRMasterCore?.shouldEnableLowFpsTier?.(samples)) {
+                document.body.classList.add("cmr-low-fps");
+              }
+            }
+          }
+          last = now;
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      })();
+
+      // Section 35: Visibility pause to save battery & mute background audio
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          try { if (Sound?.bgm) Sound.bgm.pause?.(); } catch {}
+          if (game) {
+            game.activePointerId = null;
+            game.dragOffset = null;
+          }
+        } else {
+          try { if (player.musicOn) Sound?.syncMusic?.(); } catch {}
+        }
+      });
+
+      // Section 41: Android Hardware Back Button handler
+      let lastBackTapAt = 0;
+      window.addEventListener("popstate", () => {
+        const mb = $("modalBackdrop");
+        if (mb && !mb.classList.contains("hidden")) {
+          closeModal();
+          return;
+        }
+        if (activeScreen === "playing") {
+          openSettingsModal(true);
+          return;
+        }
+        const now = Date.now();
+        if (now - lastBackTapAt > 2000) {
+          lastBackTapAt = now;
+          showToast((player.lang || "en") === "ar" ? "اضغط رجوع مرة أخرى للخروج" : "Press back again to exit");
+        }
+      });
+
+      // Section 50: Canvas Victory Share Card PNG generator
+      window.CMR_V4 = {
+        getVersion: () => window.CMRBlockersConfig?.ASSET_VERSION || "cmr-v4-blockers-20",
+        getLevelBlueprint: (lvl) => window.CMRLevelGenerator?.generateLevel(lvl) || null,
+        getWeeklyChallenge: () => window.CMREconomy?.getWeeklyChallenge() || null,
+        toggleColorBlindMode: () => {
+          player.colorBlindMode = !player.colorBlindMode;
+          game.dirty = true;
+          savePlayer();
+          showToast(`Color-Blind Mode: ${player.colorBlindMode ? "ON" : "OFF"}`);
+          return player.colorBlindMode;
+        },
+        toggleReducedMotion: () => {
+          player.reducedMotion = !player.reducedMotion;
+          document.body.classList.toggle("cmr-reduced-motion", Boolean(player.reducedMotion));
+          savePlayer();
+          showToast(`Reduced Motion: ${player.reducedMotion ? "ON" : "OFF"}`);
+          return player.reducedMotion;
+        },
+        generateVictoryShareCard: (stageNum, stars, score) => {
+          const c = document.createElement("canvas");
+          c.width = 720;
+          c.height = 420;
+          const g = c.getContext("2d");
+          const bg = g.createLinearGradient(0, 0, 0, 420);
+          bg.addColorStop(0, "#3b0764");
+          bg.addColorStop(1, "#0f172a");
+          g.fillStyle = bg;
+          g.fillRect(0, 0, 720, 420);
+          g.strokeStyle = "#facc15";
+          g.lineWidth = 8;
+          g.strokeRect(18, 18, 684, 384);
+          g.fillStyle = "#fde68a";
+          g.textAlign = "center";
+          g.font = '900 44px "Cinzel", serif';
+          g.fillText("Candy Magic Royale", 360, 108);
+          g.fillStyle = "#ffffff";
+          g.font = '800 54px "Fredoka", sans-serif';
+          g.fillText(`Level ${stageNum}`, 360, 200);
+          g.fillStyle = "#facc15";
+          g.font = '900 52px sans-serif';
+          g.fillText("★".repeat(Math.max(1, Math.min(3, stars))) + "☆".repeat(Math.max(0, 3 - stars)), 360, 278);
+          g.fillStyle = "#e0f2fe";
+          g.font = '700 32px "Fredoka", sans-serif';
+          g.fillText(`Score: ${Number(score || 0).toLocaleString()}`, 360, 344);
+          return c.toDataURL("image/png");
+        },
+        showSugarCrushSkipPill: (onSkip) => {
+          const prev = document.getElementById("cmrSkipPill");
+          if (prev) prev.remove();
+          const btn = document.createElement("button");
+          btn.id = "cmrSkipPill";
+          btn.type = "button";
+          btn.className = "cmr-skip-pill";
+          btn.textContent = (player.lang || "en") === "ar" ? "اضغط للتخطي" : "Tap to Skip";
+          btn.onclick = () => {
+            btn.remove();
+            if (typeof onSkip === "function") onSkip();
+          };
+          document.body.appendChild(btn);
+          return btn;
+        },
+        // Section 76: Cleanup helper when returning to world map
+        cleanupLevelState: () => {
+          game.activePointerId = null;
+          game.dragOffset = null;
+          game.dragStart = null;
+          game.particles = [];
+          game.beams = [];
+          game.shockwaves = [];
+          game.lightnings = [];
+          game.shatters = [];
+          const pill = document.getElementById("cmrSkipPill");
+          if (pill) pill.remove();
+        },
+      };
     })();
   </script>
 </body>

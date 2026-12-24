@@ -1,0 +1,306 @@
+{
+  "game": "Candy Magic Royale",
+  "count": 20,
+  "blockers": [
+    {
+      "file": "01_royal_jelly_tile_2f.webp",
+      "frames": 2,
+      "layer": "overlay",
+      "mechanic": "semi_transparent_pass_through",
+      "width": 512,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "200% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "02_whipped_cream_block_5f.webp",
+      "frames": 5,
+      "layer": "solid",
+      "mechanic": "frosting_1_to_5_layers",
+      "width": 1280,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "500% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "03_biscuit_fortress_3f.webp",
+      "frames": 3,
+      "layer": "solid",
+      "mechanic": "adjacent_match_3hp",
+      "width": 768,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "300% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "04_velvet_caramel_cube_3f.webp",
+      "frames": 3,
+      "layer": "solid",
+      "mechanic": "adjacent_match_3hp",
+      "width": 768,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "300% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "05_sapphire_crystal_4f.webp",
+      "frames": 4,
+      "layer": "solid",
+      "mechanic": "adjacent_match_4hp",
+      "width": 1024,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "400% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "06_gilded_cage_1f.webp",
+      "frames": 1,
+      "layer": "overlay",
+      "mechanic": "lock_pins_gem",
+      "width": 256,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "100% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "07_berry_glaze_shell_2f.webp",
+      "frames": 2,
+      "layer": "overlay",
+      "mechanic": "marmalade_cover",
+      "width": 512,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "200% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "08_silk_ribbon_seal_2f.webp",
+      "frames": 2,
+      "layer": "overlay",
+      "mechanic": "seal_2hp",
+      "width": 512,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "200% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "09_sugar_frost_glass_3f.webp",
+      "frames": 3,
+      "layer": "underlay",
+      "mechanic": "ice_fixed_below_gems_levels_1_10",
+      "width": 768,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "300% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "10_locked_velvet_box_5f.webp",
+      "frames": 5,
+      "layer": "solid",
+      "mechanic": "sugar_chest_1_to_5_layers",
+      "width": 1280,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "500% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "11_molten_fudge_3f.webp",
+      "frames": 3,
+      "layer": "spreading",
+      "mechanic": "chocolate_1_to_3_layers",
+      "width": 768,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "300% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "12_royal_honey_spread_2f.webp",
+      "frames": 2,
+      "layer": "spreading",
+      "mechanic": "honey_2hp",
+      "width": 512,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "200% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "13_licorice_pinwheel_1f.webp",
+      "frames": 1,
+      "layer": "movable",
+      "mechanic": "blocks_linear_blasts",
+      "width": 256,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "100% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "14_crowned_bomb_1f.webp",
+      "frames": 1,
+      "layer": "movable_hazard",
+      "mechanic": "countdown_bomb_dynamic_text",
+      "width": 256,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "100% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "15_bubblegum_gem_2f.webp",
+      "frames": 2,
+      "layer": "movable",
+      "mechanic": "bubblegum_pop_2f",
+      "width": 512,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "200% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "16_grand_cake_2x2_4f.webp",
+      "frames": 4,
+      "layer": "multi_tile_2x2",
+      "mechanic": "clears_board_when_broken",
+      "width": 1536,
+      "height": 384,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "400% 100%",
+      "frame_width": 384,
+      "frame_height": 384
+    },
+    {
+      "file": "17_starlight_chest_3f.webp",
+      "frames": 3,
+      "layer": "special_only",
+      "mechanic": "damaged_by_specials_only",
+      "width": 768,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "300% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "18_fudge_fountain_1f.webp",
+      "frames": 1,
+      "layer": "spawner",
+      "mechanic": "indestructible_fudge_spawner",
+      "width": 256,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "100% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "19_arcane_mixer_5f.webp",
+      "frames": 5,
+      "layer": "spawner",
+      "mechanic": "destructible_mixer_5hp",
+      "width": 1280,
+      "height": 256,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "500% 100%",
+      "frame_width": 256,
+      "frame_height": 256
+    },
+    {
+      "file": "20_candy_cane_fence_1f.webp",
+      "frames": 1,
+      "layer": "edge",
+      "mechanic": "indestructible_edge_barrier",
+      "width": 512,
+      "height": 240,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "bg_size_css": "100% 100%",
+      "frame_width": 512,
+      "frame_height": 240
+    }
+  ]
+}
