@@ -11603,6 +11603,7 @@
         return {
           id: stageNum, moves: Number(cfg.moves) || 0,
           colorsCount: Array.isArray(cfg.activeColors) ? cfg.activeColors.length : 0,
+          activeColors: Array.isArray(cfg.activeColors) ? [...cfg.activeColors] : [],
           boardMask: mask, boardMaskSymmetric: symmetric, boardMaskIntentional: !symmetric,
           goals: (Array.isArray(cfg.goals) ? cfg.goals : []).map(g => ({ ...g, target: Number(g.target ?? g.remaining ?? 0) })),
           underlays, solids, overlays, chocolate, bombs,
@@ -11622,8 +11623,22 @@
         if (!Number.isInteger(schema?.colorsCount) || schema.colorsCount < 3 || schema.colorsCount > 6) errors.push("colorsCount must be between 3 and 6");
         if (!rows || !cols || schema.boardMask.some(line => !Array.isArray(line) || line.length !== cols || line.some(v => v !== 0 && v !== 1)))
           errors.push("boardMask must be a rectangular 0/1 matrix");
-        if (!Array.isArray(schema?.goals) || schema.goals.length === 0 || schema.goals.some(g => !g || !Number.isFinite(g.target) || g.target < 1))
+        if (!Array.isArray(schema?.goals) || schema.goals.length === 0 || schema.goals.some(g => !g || !Number.isFinite(g.target) || g.target < 1)) {
           errors.push("every level needs goals with positive targets");
+        } else {
+          for (const goal of schema.goals) {
+            if (goal.kind === "collect_color" && !schema.activeColors.includes(goal.id))
+              errors.push("color goal is outside activeColors: " + goal.id);
+            if (goal.kind === "clear_obstacle") {
+              const placed = [...(schema.solids || []), ...(schema.overlays || [])].filter(item => item.type === goal.id).length;
+              if (placed < goal.target) errors.push("obstacle goal exceeds placed layers: " + goal.id);
+            }
+            if (goal.kind === "clear_underlay" && (schema.underlays || []).length < goal.target)
+              errors.push("underlay goal exceeds placed tiles");
+            if (goal.kind === "collect_item" && !(schema.exitCols || []).length)
+              errors.push("collectible goal has no collector exit");
+          }
+        }
         const [s1, s2, s3] = schema?.starThresholds || [];
         if (![s1, s2, s3].every(Number.isFinite) || !(s1 > 0 && s1 <= s2 && s2 <= s3)) errors.push("invalid star thresholds");
         if (!schema?.boardMaskSymmetric && !schema?.boardMaskIntentional) warnings.push("asymmetric board mask is not marked intentional");
