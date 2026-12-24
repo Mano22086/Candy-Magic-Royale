@@ -11572,6 +11572,68 @@
         };
       }
 
+
+      // Section 20: normalize each generated stage into one inspectable data-driven schema.
+      function buildLevelDataSchema(stageNum, cfg, board) {
+        const rows = board.length;
+        const cols = board[0]?.length || 0;
+        const solids = [], overlays = [], underlays = [], chocolate = [], bombs = [], dropItems = [];
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          const cell = board[r]?.[c];
+          if (!cell) continue;
+          if (cell.obstacle) {
+            const item = { r, c, type: cell.obstacle.type, hp: cell.obstacle.hp };
+            solids.push(item);
+            if (/choco|chocolate/i.test(String(item.type))) chocolate.push({ ...item });
+          }
+          if (cell.floorBlocker) solids.push({ r, c, type: cell.floorBlocker.type, hp: cell.floorBlocker.hp, layer: "floor" });
+          if (cell.overlay) overlays.push({ r, c, type: cell.overlay.type, hp: cell.overlay.hp });
+          if (cell.underlay) underlays.push({ r, c, type: cell.underlay });
+          const piece = cell.piece;
+          if (piece && (/bomb/i.test(String(piece.kind || piece.type || "")) || piece.countdown != null))
+            bombs.push({ r, c, kind: piece.kind || piece.type || "timed_bomb", countdown: Number(piece.countdown ?? piece.timer ?? 0) });
+          if (piece && (piece.kind === "collect_item" || piece.kind === "drop_item" || piece.collectible === true))
+            dropItems.push({ r, c, kind: piece.kind || "collect_item", id: piece.id || piece.itemId || null });
+        }
+        const mask = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => board[r]?.[c] ? 1 : 0));
+        const symmetric = mask.every(line => line.every((value, c) => value === line[cols - 1 - c]));
+        const tierRaw = String(cfg.winRateTier || cfg.difficultyTier || "").toLowerCase();
+        const winRateTier = ["relief", "normal", "hard"].includes(tierRaw) ? tierRaw :
+          (stageNum % 10 === 0 || stageNum % 10 === 1 ? "relief" : (stageNum % 5 === 0 ? "hard" : "normal"));
+        return {
+          id: stageNum, moves: Number(cfg.moves) || 0,
+          colorsCount: Array.isArray(cfg.activeColors) ? cfg.activeColors.length : 0,
+          boardMask: mask, boardMaskSymmetric: symmetric, boardMaskIntentional: !symmetric,
+          goals: (Array.isArray(cfg.goals) ? cfg.goals : []).map(g => ({ ...g, target: Number(g.target ?? g.remaining ?? 0) })),
+          underlays, solids, overlays, chocolate, bombs,
+          portals: (Array.isArray(cfg.portalPairs) ? cfg.portalPairs : []).map(p => ({ ...p })),
+          dispensers: (Array.isArray(cfg.dispensers) ? cfg.dispensers : []).map(d => ({ ...d })),
+          dropItems, exitCols: Array.isArray(cfg.exitCols) ? [...cfg.exitCols] : [],
+          winRateTier, starThresholds: computeStarThresholds(stageNum, cfg),
+        };
+      }
+
+      function validateLevelDataSchema(schema) {
+        const errors = [], warnings = [];
+        const rows = schema?.boardMask?.length || 0;
+        const cols = rows ? schema.boardMask[0].length : 0;
+        if (!Number.isInteger(schema?.id) || schema.id < 1) errors.push("invalid level id");
+        if (!Number.isInteger(schema?.moves) || schema.moves < 1) errors.push("moves must be a positive integer");
+        if (!Number.isInteger(schema?.colorsCount) || schema.colorsCount < 3 || schema.colorsCount > 6) errors.push("colorsCount must be between 3 and 6");
+        if (!rows || !cols || schema.boardMask.some(line => !Array.isArray(line) || line.length !== cols || line.some(v => v !== 0 && v !== 1)))
+          errors.push("boardMask must be a rectangular 0/1 matrix");
+        if (!Array.isArray(schema?.goals) || schema.goals.length === 0 || schema.goals.some(g => !g || !Number.isFinite(g.target) || g.target < 1))
+          errors.push("every level needs goals with positive targets");
+        const [s1, s2, s3] = schema?.starThresholds || [];
+        if (![s1, s2, s3].every(Number.isFinite) || !(s1 > 0 && s1 <= s2 && s2 <= s3)) errors.push("invalid star thresholds");
+        if (!schema?.boardMaskSymmetric && !schema?.boardMaskIntentional) warnings.push("asymmetric board mask is not marked intentional");
+        if (schema?.dropItems?.length) {
+          const exits = (schema.exitCols || []).filter(c => Number.isInteger(c) && c >= 0 && c < cols && schema.boardMask[rows - 1]?.[c] === 1);
+          if (!exits.length) errors.push("drop items have no playable bottom exit column");
+        }
+        return { valid: errors.length === 0, errors, warnings };
+      }
+
       function prepareDeterministicStage(stageNum) {
         const sNum = Math.max(1, Number(stageNum) || 1);
         const rawCfg = M3.generateStageConfig(sNum, player.winStreak);
@@ -11796,6 +11858,12 @@
           }
         }
 
+        const levelSchema = buildLevelDataSchema(sNum, cfg, board);
+        const schemaValidation = validateLevelDataSchema(levelSchema);
+        cfg.levelSchema = levelSchema;
+        cfg.schemaValidation = schemaValidation;
+        if (!schemaValidation.valid) console.warn("[CMR] Level schema validation:", sNum, schemaValidation.errors);
+        if (schemaValidation.warnings.length) console.warn("[CMR] Level schema warnings:", sNum, schemaValidation.warnings);
         const prepared = { stageNum: sNum, cfg, board, placedCounts };
         game.preparedStage = prepared;
         return prepared;
@@ -16237,6 +16305,8 @@
         openKingGuide: () => openKingGuideModal(0),
         openPreLevel: (s = player.highestStage) => openPreLevelModal(s),
         prepareDeterministicStage,
+        buildLevelDataSchema,
+        validateLevelDataSchema,
         computeStarThresholds,
         computeEarnedStars,
         SCORE_RULES,
