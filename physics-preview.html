@@ -12982,6 +12982,40 @@
         return false;
       }
 
+      function tryPortalLandingAtCell(r, c) {
+        const sourceCell = game.board?.[r]?.[c];
+        const portal = sourceCell?.magicPortal;
+        const piece = sourceCell?.piece;
+        if (!portal || portal.role !== "exit" || !piece) return false;
+        const target = portal.target;
+        const targetCell = game.board?.[target?.r]?.[target?.c];
+        if (!targetCell || targetCell.piece || targetCell.obstacle || targetCell.floorBlocker) return false;
+        const fromX = game.offsetX + c * game.cellPx;
+        const fromY = game.offsetY + r * game.cellPx;
+        const toX = game.offsetX + target.c * game.cellPx;
+        const toY = game.offsetY + target.r * game.cellPx;
+        targetCell.piece = piece;
+        sourceCell.piece = null;
+        piece.tx = toX;
+        piece.ty = toY;
+        piece.vy = Math.max(0, Number(piece.vy) || 0);
+        piece.gravityPhysics = true;
+        piece.gravityLandSpring = false;
+        piece.moving = true;
+        piece.portalWarp = { elapsed: 0, duration: 520, entered: false, fromX: piece.x ?? fromX, fromY: piece.y ?? fromY, toX, toY, cellPx: game.cellPx };
+        if (sourceCell.overlay && !targetCell.overlay) {
+          targetCell.overlay = sourceCell.overlay;
+          sourceCell.overlay = null;
+          targetCell.overlay.tx = toX;
+          targetCell.overlay.ty = toY;
+          targetCell.overlay.moving = true;
+        }
+        sourceCell.portalFlashUntil = performance.now() + 520;
+        targetCell.portalFlashUntil = performance.now() + 520;
+        game.dirty = true;
+        return true;
+      }
+
       async function applyGravityAndRefill() {
         const R = game.rows || 10;
         const C = game.cols || 8;
@@ -13171,6 +13205,8 @@
                   cell.piece.tx = ox + c * cs;
                   cell.piece.ty = oy + r * cs;
                   cell.piece.moving = true;
+                  // Diagonal cascades can also land on a portal exit.
+                  tryPortalLandingAtCell(r, c);
                   if (diag.overlay) {
                     cell.overlay = diag.overlay;
                     diag.overlay = null;
@@ -13747,10 +13783,13 @@
           const isColorBombSwap =
             (p1.special === "color_bomb" && p2.kind !== "collectible") ||
             (p2.special === "color_bomb" && p1.kind !== "collectible");
+          // Swapping a normal candy onto an empty EXIT portal is itself a valid portal move.
+          const portalTriggered = !isSpecialPair && !isColorBombSwap &&
+            (tryPortalLandingAtCell(r2, c2) || tryPortalLandingAtCell(r1, c1));
           const matches = findMatchGroups();
 
           // Striped Rockets & Wrapped Bombs do NOT detonate when swapped alone with non-matching normal candies
-          if (!isFreeGlove && !isSpecialPair && !isColorBombSwap && matches.length === 0) {
+          if (!isFreeGlove && !isSpecialPair && !isColorBombSwap && matches.length === 0 && !portalTriggered) {
             Sound.invalid();
             game.board[r1][c1].piece = p1;
             game.board[r2][c2].piece = p2;
