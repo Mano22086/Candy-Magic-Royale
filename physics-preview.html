@@ -14824,7 +14824,7 @@
         }
 
         const sig = `${boardCanvas.width}x${boardCanvas.height}:${game.stageRunId}:${game.state}:${game.turnCounter}:${game.movesLeft}:${game.score}:${game.selected ? game.selected.r + "," + game.selected.c : "-"}:${assetImgs.size}`;
-        const hasFx = game.beams.length > 0 || game.shockwaves.length > 0 || game.lightnings.length > 0 || game.fishes.length > 0 || game.splashes.length > 0 || game.particles.length > 0 || (game.shatters && game.shatters.length > 0) || Boolean(game.giantCombo) || Boolean(game.orbFocus);
+        const hasFx = game.beams.length > 0 || game.shockwaves.length > 0 || game.lightnings.length > 0 || game.fishes.length > 0 || game.splashes.length > 0 || game.particles.length > 0 || (game.shatters && game.shatters.length > 0) || Boolean(game.giantCombo) || Boolean(game.orbFocus) || Boolean(game.smartHintMove);
         const idleHintDue = game.state === "playing" && !game.armedBooster && !game.tutorialActive && !game.selected && !game.smartHintMove && ts - (game.idleSince || ts) >= 4500;
         if (!game.dirty && !hasFx && !idleHintDue && sig === game._lastSig && (game._settledCount || 0) >= 3) {
           return;
