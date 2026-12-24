@@ -11888,7 +11888,8 @@
         game.orbFocus = null;
         game.hammerFx = null;
         game.tutorialStep = stageNum === 1 ? 0 : -1;
-        game.tutorialActive = stageNum === 1;
+        const portalTestMode = new URLSearchParams(window.location.search).get("testPortals") === "1";
+        game.tutorialActive = stageNum === 1 && !portalTestMode;
         game.tutorialGuide = null;
         game.turnCounter = 0;
         game.victoryAdDoubled = false;
@@ -11998,9 +11999,26 @@
         game.dirty = true;
         game.state = "playing";
 
-        if (stageNum === 1) {
+        // Test-only launch demonstration: clear both endpoints once so the first
+        // gravity pass visibly proves that a candy travels through the linked pair.
+        if (portalTestMode && cfg.portalPairs?.length) {
+          const testPair = cfg.portalPairs[0];
+          const exitCell = board[testPair.exit?.r]?.[testPair.exit?.c];
+          const entryCell = board[testPair.entry?.r]?.[testPair.entry?.c];
+          if (exitCell && entryCell) {
+            exitCell.piece = null;
+            entryCell.piece = null;
+            game.dirty = true;
+            await applyGravityAndRefill();
+            updateGameHud();
+          }
+        }
+
+        if (stageNum === 1 && !portalTestMode) {
           seedStage1TutorialStep(0);
           renderStage1TutorialOverlay();
+        } else if (stageNum === 1) {
+          clearTutorialOverlays();
         } else if (stageNum >= 2) {
           showFirstObstacleTutorialIfNeeded();
         }
