@@ -9011,6 +9011,7 @@
               this.playerPinEl.classList.remove("is-unlocking");
               void this.playerPinEl.offsetWidth;
               this.playerPinEl.classList.add("is-unlocking");
+              setTimeout(() => this.playerPinEl?.classList.remove("is-unlocking"), 760);
             }
             this._lastPlayerPinStage = highest;
             const activeRadius = Math.max(17, Math.min(25, this.viewW * 0.055));
