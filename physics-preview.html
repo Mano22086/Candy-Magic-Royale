@@ -15604,19 +15604,50 @@
         if (game.state === "playing" && !game.armedBooster && !game.tutorialActive && !game.selected) {
           if (!game.smartHintMove && ts - (game.idleSince || ts) >= 4500) game.smartHintMove = findSmartHintMove();
           if (game.smartHintMove) {
+            // Familiar match-3 tutorial gesture: a cartoon finger demonstrates
+            // one real valid swipe, then returns to its starting candy.
             const hm = game.smartHintMove;
-            const pulse = 1 + 0.12 * (0.5 + 0.5 * Math.sin(ts * 0.006));
+            const x1 = ox + (hm.c1 + 0.5) * cs, y1 = oy + (hm.r1 + 0.5) * cs;
+            const x2 = ox + (hm.c2 + 0.5) * cs, y2 = oy + (hm.r2 + 0.5) * cs;
+            const dx = x2 - x1, dy = y2 - y1;
+            const cycle = (ts - (game.hintStartedAt || (game.hintStartedAt = ts))) % 1900;
+            const travel = 520, hold = 180, pause = 230;
+            let t;
+            if (cycle < travel) t = cycle / travel;
+            else if (cycle < travel + hold) t = 1;
+            else if (cycle < travel + hold + travel) t = 1 - (cycle - travel - hold) / travel;
+            else t = 0;
+            // Ease the finger movement so it feels like a real drag, not a teleport.
+            const eased = t * t * (3 - 2 * t);
+            const hx = x1 + dx * eased, hy = y1 + dy * eased;
+            const angle = Math.atan2(dy, dx) + Math.PI / 2;
+            const press = cycle < travel ? Math.sin(Math.min(1, cycle / travel) * Math.PI) : 0;
             ctx.save();
-            for (const pt of [{r:hm.r1,c:hm.c1},{r:hm.r2,c:hm.c2}]) {
-              const hx = ox + (pt.c + 0.5) * cs, hy = oy + (pt.r + 0.5) * cs;
-              ctx.globalAlpha = 0.72 + 0.2 * Math.sin(ts * 0.006);
-              ctx.strokeStyle = "#FFF4A8"; ctx.lineWidth = Math.max(2, cs * 0.055);
-              ctx.shadowColor = "#FFE66D"; ctx.shadowBlur = cs * 0.22;
-              ctx.beginPath(); ctx.arc(hx + Math.sin(ts * 0.004) * 4, hy, cs * 0.43 * pulse, 0, Math.PI * 2); ctx.stroke();
-            }
-            ctx.restore(); anyActive = true;
+            // Softly illuminate the destination candy; no rings or generic target markers.
+            const glow = ctx.createRadialGradient(x2, y2, cs * 0.08, x2, y2, cs * 0.58);
+            glow.addColorStop(0, "rgba(255,255,255,0.24)");
+            glow.addColorStop(1, "rgba(255,224,90,0)");
+            ctx.globalAlpha = 0.72 + 0.18 * Math.sin(ts * 0.006);
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.arc(x2, y2, cs * 0.58, 0, Math.PI * 2); ctx.fill();
+            // Native emoji artwork gives the familiar white/yellow tutorial hand.
+            ctx.translate(hx, hy - cs * 0.12 * press);
+            ctx.rotate(angle);
+            ctx.globalAlpha = cycle < travel + hold + travel ? 1 : 0.88;
+            ctx.shadowColor = "rgba(20,8,40,0.72)";
+            ctx.shadowBlur = cs * 0.16;
+            ctx.shadowOffsetY = Math.max(1, cs * 0.045);
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = `900 ${Math.max(28, cs * 0.82)}px "Apple Color Emoji","Noto Color Emoji",sans-serif`;
+            ctx.fillText("👆", 0, 0);
+            ctx.restore();
+            anyActive = true;
           }
-        } else if (game.smartHintMove) game.smartHintMove = null;
+        } else if (game.smartHintMove) {
+          game.smartHintMove = null;
+          game.hintStartedAt = 0;
+        }
         game.dirty = false;
         game._lastSig = sig;
         game._settledCount = anyActive ? 0 : Math.min(10, (game._settledCount || 0) + 1);
