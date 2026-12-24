@@ -49,6 +49,8 @@ test("Road Chests trigger at 15, 30, 45, 60 and scale rewards", () => {
   const r30 = Core.getRoadChestReward(30);
   assert.ok(r30.coins > r15.coins);
   assert.ok(r30.gems > r15.gems);
+  assert.equal(r15.unlimitedHeartMinutes, 0);
+  assert.equal(Core.getRoadChestReward(45).unlimitedHeartMinutes, 15);
 });
 
 test("Real leaderboard filters bots, dedupes UIDs, and sorts by level > stars > score", () => {
