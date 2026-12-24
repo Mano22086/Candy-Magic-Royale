@@ -3200,8 +3200,8 @@
     }
     .hud4k-settings-hitbox {
       position: absolute;
-      left: 90.2%;
-      top: 49%;
+      left: 90.0%;
+      top: 50%;
       transform: translate(-50%, -50%);
       width: 9.8%;
       aspect-ratio: 1 / 1;
@@ -3225,8 +3225,8 @@
     }
     .hud4k-stage-slot {
       position: absolute;
-      left: 10.2%;
-      top: 49%;
+      left: 10.5%;
+      top: 50%;
       transform: translate(-50%, -50%);
       width: 9.6%;
       height: 46%;
@@ -3254,8 +3254,8 @@
     }
     .hud4k-moves-slot {
       position: absolute;
-      left: 28.3%;
-      top: 49%;
+      left: 29.0%;
+      top: 50%;
       transform: translate(-50%, -50%);
       width: 17.5%;
       height: 60%;
@@ -3294,8 +3294,8 @@
     }
     .hud4k-goals-slot {
       position: absolute;
-      left: 63.8%;
-      top: 49%;
+      left: 61.5%;
+      top: 50%;
       transform: translate(-50%, -50%);
       width: 38.5%;
       height: 46%;
@@ -4415,26 +4415,83 @@
 
     .royal-shop-card {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 23px 16px 13px;
-      min-height: 148px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      container-type: inline-size;
+      display: block;
+      padding: 0;
+      min-height: 0;
       text-align: center;
-      gap: 3px;
       border-radius: 16px;
       background: transparent;
       border: none;
       box-shadow: none;
       overflow: hidden;
     }
+    .royal-shop-card .shop-card-title {
+      position: absolute;
+      left: 8%;
+      top: 12%;
+      width: 84%;
+      height: 17%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: "Lilita One", "Fredoka", sans-serif;
+      font-size: clamp(9px, 7cqw, 16px);
+      line-height: 1;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: #2e1065;
+      pointer-events: none;
+    }
+    .royal-shop-card .shop-card-item-icon {
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      width: 38%;
+      height: 38%;
+      transform: translate(-50%, -50%);
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .royal-shop-card .shop-card-quantity {
+      position: absolute;
+      left: 50%;
+      top: 69%;
+      width: 78%;
+      height: 10%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: clamp(9px, 6.2cqw, 14px);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .royal-shop-card .shop-card-buy {
+      position: absolute;
+      left: 50%;
+      top: 88%;
+      width: 78%;
+      height: 17%;
+      min-height: 0 !important;
+      transform: translate(-50%, -50%);
+      padding: 0 3%;
+      font-size: clamp(8px, 5.8cqw, 13px);
+      overflow: hidden;
+      white-space: nowrap;
+      z-index: 2;
+    }
     .royal-shop-card > img.card-frame-bg {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: fill;
+      object-fit: contain;
       pointer-events: none;
       z-index: 0;
     }
@@ -7924,6 +7981,8 @@
         window.addEventListener(evt, unlockVideoAudioOnFirstGesture, { once: true, passive: true });
       });
 
+      let royalUiSpritesPromise = Promise.resolve([]);
+
       function preloadRoyalUiSprites() {
         const urls = [
           SPRITE_CLOSE_X,
@@ -7965,11 +8024,24 @@
           "./assets/royal_pack/02_screens_transparent/scr_language_10_buttons.webp",
           "./assets/royal_pack/02_screens_transparent/scr_account.webp",
         ];
-        urls.forEach((u) => {
+        const uniqueUrls = [...new Set(urls.filter(Boolean))];
+        return Promise.allSettled(uniqueUrls.map((url) => new Promise((resolve) => {
           const im = new Image();
           im.decoding = "async";
-          im.src = u;
-          if (typeof im.decode === "function") im.decode().catch(() => {});
+          im.onload = () => {
+            if (typeof im.decode === "function") im.decode().then(() => resolve({ url, ok: true })).catch(() => resolve({ url, ok: false }));
+            else resolve({ url, ok: true });
+          };
+          im.onerror = () => resolve({ url, ok: false });
+          im.src = url;
+          if (im.complete && im.naturalWidth > 0) {
+            if (typeof im.decode === "function") im.decode().then(() => resolve({ url, ok: true })).catch(() => resolve({ url, ok: false }));
+            else resolve({ url, ok: true });
+          }
+        }))).then((results) => {
+          const failed = results.filter((item) => item.status !== "fulfilled" || !item.value?.ok);
+          if (failed.length) console.warn("[CMR] Some royal UI sprites could not be preloaded:", failed.length);
+          return results;
         });
       }
 
@@ -9232,7 +9304,8 @@
 
       const SHOP_TAB_HISTORY = [];
 
-      function openShopModal(activeTab = "gems") {
+      async function openShopModal(activeTab = "gems") {
+        await royalUiSpritesPromise;
         const ui = window.CMRRoyalUI;
         const tabId = ui ? ui.normalizeShopTab(activeTab) : "gems";
         if (SHOP_TAB_HISTORY[SHOP_TAB_HISTORY.length - 1] !== tabId) {
@@ -9302,17 +9375,17 @@
 
             card.innerHTML = `
               <img class="card-frame-bg" src="${bgSrc}" alt="" />
-              <div style="font-size:9.5px;font-weight:700;color:#2e1065;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;line-height:1.1;">${titleTxt}</div>
-              <img src="${item.icon || "./assets/royal_v3/icon_gem.png"}" style="width:36px;height:36px;object-fit:contain;" alt="" />
-              <div class="royal-gold-text" style="font-size:13px;line-height:1;font-variant-numeric:tabular-nums;">${item.amountLabel || ""}</div>
+              <div class="shop-card-title">${titleTxt}</div>
+              <img class="shop-card-item-icon" src="${item.icon || "./assets/royal_v3/icon_gem.png"}" alt="" />
+              <div class="shop-card-quantity royal-gold-text">${item.amountLabel || ""}</div>
             `;
 
             const buyBtn = document.createElement("button");
             buyBtn.type = "button";
-            buyBtn.className = `popup-mini-btn ${item.currency === "coins" ? "is-gold" : "is-green"}`;
+            buyBtn.className = `popup-mini-btn shop-card-buy ${item.currency === "coins" ? "is-gold" : "is-green"}`;
             buyBtn.dataset.shopItem = item.id;
             buyBtn.textContent = priceLabel;
-            buyBtn.style.cssText = "width:78%;min-height:22px;max-width:100%;box-shadow:none;display:flex;align-items:center;justify-content:center;line-height:1;font-variant-numeric:tabular-nums;";
+            buyBtn.style.cssText = "max-width:100%;box-shadow:none;display:flex;align-items:center;justify-content:center;line-height:1;font-variant-numeric:tabular-nums;";
             buyBtn.onclick = () => {
               Sound.click();
               const res = ui.applyShopPurchase(player, item.id, Date.now());
@@ -16359,7 +16432,7 @@
       storybookPackPromise = resolveStorybookPack().catch(() => {});
       megaPackPromise = resolveMegaPack().catch(() => {});
       resolveArAudioPack().catch(() => {});
-      preloadRoyalUiSprites();
+      royalUiSpritesPromise = preloadRoyalUiSprites();
       Sound.preloadBuffers();
       checkInactivityNotification();
       masterPackPromise = unpackMasterPack().catch(() => {});
