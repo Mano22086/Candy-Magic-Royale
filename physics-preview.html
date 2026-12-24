@@ -13380,10 +13380,14 @@
           player.totalMatches += groups.length;
           Sound.pop(combo);
 
-          const comboFb = window.CMRStorybook?.resolveComboFeedback?.(combo, null) || null;
-          if (comboFb) {
-            triggerCallout(comboFb.wordKey, comboFb.text);
-          }
+          const comboFb = combo >= 2 ? (combo === 2
+            ? { wordKey: "sweet", text: "Sweet!" }
+            : combo === 3
+            ? { wordKey: "tasty", text: "Tasty!" }
+            : combo === 4
+            ? { wordKey: "divine", text: "Delicious!" }
+            : { wordKey: "legendary", text: "Divine!" }) : null;
+          if (comboFb) triggerCallout(comboFb.wordKey, comboFb.text);
 
           const toDetonate = [];
           const specialsToCreate = [];
