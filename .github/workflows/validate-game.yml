@@ -22,11 +22,11 @@ jobs:
           import xml.etree.ElementTree as ET
           from pathlib import Path
           paths = [
-              "assets/board-bg-01.svg",
-              "assets/board-bg-02.svg",
-              "assets/board-bg-03.svg",
+              "assets/enchanted-garden-backdrop.svg",
               "assets/queen-luma.svg",
-              "assets/dragon-prince.svg",
+              "assets/royal-gameplay-4k.svg",
+              "assets/royal-world-map.svg",
+              "assets/world-render-01.svg",
           ]
           for path in paths:
               ET.parse(Path(path))
