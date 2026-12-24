@@ -14198,28 +14198,31 @@
         clearTutorialOverlays();
 
         if (!skipFinale) {
-          // 1. Show celebratory Arabic banner
-          const banner = $("finaleBanner");
-          if (banner) banner.classList.remove("hidden");
-          await sleep(1050);
-          if (banner) banner.classList.add("hidden");
-          if (game.stageRunId !== runId) return;
-
-          // 2. Convert remaining moves ONE BY ONE into Rockets/Bombs
-          const totalLeft = Math.max(0, game.movesLeft || 0);
-          const visualConversions = totalLeft;
-          const extraMovesBeyondCap = Math.max(0, totalLeft - visualConversions);
-          if (extraMovesBeyondCap > 0) {
-            game.movesLeft -= extraMovesBeyondCap;
-            addScore(extraMovesBeyondCap * SCORE_RULES.remainingMoveBonus);
-            updateGameHud();
-          }
-
+          // Sugar Crush Phase 1: detonate every special already on the board
+          // in reading order (top-to-bottom, left-to-right).
           const R = game.rows || 10;
           const C = game.cols || 8;
+          const existingSpecials = [];
+          for (let r = 0; r < R; r++) {
+            for (let c = 0; c < C; c++) {
+              const piece = game.board?.[r]?.[c]?.piece;
+              if (piece?.special && piece.wrappedStage !== 2) existingSpecials.push({ r, c });
+            }
+          }
+          if (existingSpecials.length && game.stageRunId === runId) {
+            await processDetonationQueue(existingSpecials);
+            if (game.stageRunId !== runId) return;
+            await sleep(140);
+          }
+
+          // Sugar Crush Phase 2: convert each remaining move into a special candy.
+          // Keep the created piece UID so gravity cannot make a stale coordinate
+          // detonate an unrelated candy during Phase 3.
+          const totalLeft = Math.max(0, game.movesLeft || 0);
+          const specialOrder = ["fish", "wrapped", "striped_h", "striped_v"];
           const spawnedSpecials = [];
           const pickedKeys = new Set();
-          for (let i = 0; i < visualConversions; i++) {
+          for (let i = 0; i < totalLeft; i++) {
             if (game.stageRunId !== runId) return;
             game.movesLeft = Math.max(0, game.movesLeft - 1);
             addScore(SCORE_RULES.remainingMoveBonus);
@@ -14228,37 +14231,52 @@
             const cands = [];
             for (let r = 0; r < R; r++) {
               for (let c = 0; c < C; c++) {
-                const p = game.board?.[r]?.[c]?.piece;
-                if (p && !p.kind && !p.special && !pickedKeys.has(`${r},${c}`)) {
+                const piece = game.board?.[r]?.[c]?.piece;
+                if (piece && !piece.kind && !piece.special && !pickedKeys.has(`${r},${c}`)) {
                   cands.push({ r, c });
                 }
               }
             }
-            if (cands.length > 0) {
+            if (cands.length) {
               const pt = cands[Math.floor(Math.random() * cands.length)];
               pickedKeys.add(`${pt.r},${pt.c}`);
-              const specPool = ["striped_h", "striped_v", "wrapped"];
-              const spec = specPool[i % specPool.length];
-              game.board[pt.r][pt.c].piece.special = spec;
-              game.board[pt.r][pt.c].piece.scaleX = 1.28;
-              game.board[pt.r][pt.c].piece.scaleY = 0.78;
+              const special = specialOrder[i % specialOrder.length];
+              const piece = game.board[pt.r][pt.c].piece;
+              piece.special = special;
+              piece.scaleX = 1.28;
+              piece.scaleY = 0.78;
               spawnParticles(pt.r, pt.c, "#FFE866", 14, "sparkle");
               Sound.bonusMoveFly();
-              spawnedSpecials.push({ r: pt.r, c: pt.c, special: spec });
+              spawnedSpecials.push({ uid: piece.uid, special });
             }
-            await sleep(320);
+            await sleep(130);
           }
 
-          // 3. Resolve all converted specials through the normal detonation queue.
-          // This includes chained specials, wrapped second blasts, fish and gravity.
-          if (spawnedSpecials.length && game.stageRunId === runId) {
-            await processDetonationQueue(spawnedSpecials.map(({ r, c }) => ({ r, c })));
-            if (game.stageRunId !== runId) return;
-            updateGameHud();
-            await sleep(280);
+          // Sugar Crush Phase 3: detonate newly created specials in the required
+          // priority order. Re-find each piece by UID after every gravity settle.
+          const phase3Order = ["fish", "wrapped", "striped_h", "striped_v"];
+          for (const special of phase3Order) {
+            const batch = spawnedSpecials.filter(item => item.special === special);
+            for (const item of batch) {
+              if (game.stageRunId !== runId) return;
+              let target = null;
+              for (let r = 0; r < R && !target; r++) {
+                for (let c = 0; c < C; c++) {
+                  if (game.board?.[r]?.[c]?.piece?.uid === item.uid) {
+                    target = { r, c };
+                    break;
+                  }
+                }
+              }
+              if (target) {
+                await processDetonationQueue([target]);
+                if (game.stageRunId !== runId) return;
+              }
+            }
           }
+          updateGameHud();
+          await sleep(280);
         }
-
         if (game.stageRunId !== runId) return;
 
         // Compute non-guaranteed 3-star rating & exact rewards (1★=50/1, 2★=100/3, 3★=150/5)
