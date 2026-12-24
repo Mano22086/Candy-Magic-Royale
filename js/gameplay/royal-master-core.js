@@ -104,6 +104,7 @@
       hammer: tier % 2 === 1 ? 1 : 0,
       rocket: 1,
       wrapped: tier % 2 === 0 ? 1 : 0,
+      unlimitedHeartMinutes: tier % 3 === 0 ? 15 : 0,
     };
   }
 
