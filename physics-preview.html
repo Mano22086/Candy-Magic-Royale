@@ -13169,7 +13169,7 @@
         piece.gravityPhysics = true;
         piece.gravityLandSpring = false;
         piece.moving = true;
-        piece.portalWarp = { elapsed: 0, duration: 520, entered: false, fromX: piece.x ?? fromX, fromY: piece.y ?? fromY, toX, toY, cellPx: game.cellPx };
+        piece.portalWarp = { elapsed: 0, duration: 220, entered: false, fromX: piece.x ?? fromX, fromY: piece.y ?? fromY, toX, toY, cellPx: game.cellPx };
         if (sourceCell.overlay && !targetCell.overlay) {
           targetCell.overlay = sourceCell.overlay;
           sourceCell.overlay = null;
@@ -13177,8 +13177,8 @@
           targetCell.overlay.ty = toY;
           targetCell.overlay.moving = true;
         }
-        sourceCell.portalFlashUntil = performance.now() + 520;
-        targetCell.portalFlashUntil = performance.now() + 520;
+        sourceCell.portalFlashUntil = performance.now() + 110;
+        targetCell.portalFlashUntil = performance.now() + 110;
         game.dirty = true;
         return true;
       }
@@ -13235,7 +13235,7 @@
               piece.gravityLandSpring = false;
               piece.moving = true;
               piece.portalWarp = {
-                elapsed: 0, duration: 760, entered: false,
+                elapsed: 0, duration: 220, entered: false,
                 fromX: piece.x, fromY: piece.y, toX: tx, toY: ty, cellPx: cs,
               };
               if (sourceCell.overlay && !entryCell.overlay) {
@@ -13245,8 +13245,8 @@
                 entryCell.overlay.ty = ty;
                 entryCell.overlay.moving = true;
               }
-              exitCell.portalFlashUntil = performance.now() + 760;
-              entryCell.portalFlashUntil = performance.now() + 760;
+              exitCell.portalFlashUntil = performance.now() + 110;
+              entryCell.portalFlashUntil = performance.now() + 110;
               maxDropCells = Math.max(maxDropCells, Math.abs(entry.r - sourceR), Math.abs(entry.c - exitC));
               movedThisPass = true;
               anyMovement = true;
@@ -13311,11 +13311,11 @@
                     // Keep the current fall velocity across the warp.
                     piece.vy = Math.max(0, Number(piece.vy) || 0);
                     piece.portalWarp = {
-                      elapsed: 0, duration: 760, entered: false,
+                      elapsed: 0, duration: 220, entered: false,
                       fromX: piece.x, fromY: piece.y, toX: tx, toY: ty, cellPx: cs,
                     };
-                    cell.portalFlashUntil = performance.now() + 760;
-                    targetCell.portalFlashUntil = performance.now() + 760;
+                    cell.portalFlashUntil = performance.now() + 110;
+                    targetCell.portalFlashUntil = performance.now() + 110;
                   } else {
                     piece.vy = 0;
                     piece.portalWarp = null;
@@ -13932,6 +13932,30 @@
         return { bombExploded: false };
       }
 
+      // Treat a swap that feeds an empty linked portal as a valid flow move.
+      // Match detection itself remains strictly orthogonal on the visible board.
+      function isPortalSwapCandidate(r1, c1, r2, c2) {
+        const a = game.board?.[r1]?.[c1];
+        const b = game.board?.[r2]?.[c2];
+        if (!a || !b || !a.piece || !b.piece) return false;
+        const p1 = a.piece, p2 = b.piece;
+        a.piece = p2;
+        b.piece = p1;
+        let canFlow = false;
+        for (const [r, c] of [[r2, c2], [r1, c1]]) {
+          const portal = game.board?.[r]?.[c]?.magicPortal;
+          const target = portal?.target;
+          const targetCell = game.board?.[target?.r]?.[target?.c];
+          if (portal && targetCell && !targetCell.piece && !targetCell.obstacle && !targetCell.floorBlocker) {
+            canFlow = true;
+            break;
+          }
+        }
+        a.piece = p1;
+        b.piece = p2;
+        return canFlow;
+      }
+
       function countValidMoves(limit = Infinity) {
         const R = game.rows || 10;
         const C = game.cols || 8;
@@ -13944,7 +13968,8 @@
               if (!canSwapCell(nr, nc)) continue;
               const p1 = game.board[r][c].piece;
               const p2 = game.board[nr][nc].piece;
-              if ((p1.special === "color_bomb" && p2.kind !== "collectible") ||
+              if (isPortalSwapCandidate(r, c, nr, nc) ||
+                  (p1.special === "color_bomb" && p2.kind !== "collectible") ||
                   (p2.special === "color_bomb" && p1.kind !== "collectible") ||
                   (p1.special && p2.special)) {
                 count++;
@@ -14006,6 +14031,7 @@
               if (!canSwapCell(nr, nc)) continue;
               const p1 = game.board[r][c].piece;
               const p2 = game.board[nr][nc].piece;
+              if (isPortalSwapCandidate(r, c, nr, nc)) return { r1: r, c1: c, r2: nr, c2: nc };
               if ((p1.special === "color_bomb" && p2.kind !== "collectible") || (p2.special === "color_bomb" && p1.kind !== "collectible")) {
                 return { r1: r, c1: c, r2: nr, c2: nc };
               }
@@ -14033,7 +14059,8 @@
             if (!canSwapCell(nr, nc)) continue;
             const a = game.board[r][c].piece, b = game.board[nr][nc].piece;
             let rank = -1;
-            if ((a.special === "color_bomb" && b.kind !== "collectible") || (b.special === "color_bomb" && a.kind !== "collectible")) rank = 600;
+            if (isPortalSwapCandidate(r, c, nr, nc)) rank = 250;
+            else if ((a.special === "color_bomb" && b.kind !== "collectible") || (b.special === "color_bomb" && a.kind !== "collectible")) rank = 600;
             else if (a.special && b.special) rank = 590;
             else {
               game.board[r][c].piece = b; game.board[nr][nc].piece = a;
