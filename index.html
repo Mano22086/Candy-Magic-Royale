@@ -6981,6 +6981,7 @@
         let step = 0;
         let sfxDecodeStarted = false;
         const sfxBuffers = new Map();
+        const toneCooldownAt = new Map();
         const melody = [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25];
 
         const SFX_MANIFEST = {
@@ -7067,6 +7068,11 @@
 
         function tone(freq, dur, type = "sine", gainVal = 0.14, delay = 0, slideTo = null) {
           if (!player.sfxOn || document.hidden) return;
+          const toneKey = `${type}:${Math.round(freq)}`;
+          const nowMs = performance.now();
+          const lastToneMs = toneCooldownAt.get(toneKey) || 0;
+          if (nowMs - lastToneMs < 50) return;
+          toneCooldownAt.set(toneKey, nowMs);
           const ac = ensure();
           if (!ac) return;
           const t0 = ac.currentTime + delay;
@@ -7897,6 +7903,8 @@
           if (p && typeof p.catch === "function") p.catch(() => {});
         }
       }
+      // Unlock Web Audio on the first real pointer gesture; keep video unlock separate.
+      window.addEventListener("pointerdown", () => Sound.unlock(), { once: true, passive: true });
       ["pointerdown", "touchstart", "click"].forEach((evt) => {
         window.addEventListener(evt, unlockVideoAudioOnFirstGesture, { once: true, passive: true });
       });
