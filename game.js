@@ -318,9 +318,22 @@
     clearHintOverlay();
     if (!canInteractWithBoard()) return;
     if (window.CMRQueenTutorial?.isActive?.()) return;
+
+    // Wait 5 seconds before the first hint. Keep each hint visible for 5 seconds,
+    // then leave a 5-second quiet gap before showing a different valid move.
     idleHintTimer = setTimeout(() => {
       idleHintTimer = null;
-      renderSmartHint();
+      const hint = renderSmartHint();
+      if (!hint) {
+        resetIdleHintTimer();
+        return;
+      }
+      idleHintTimer = setTimeout(() => {
+        idleHintTimer = null;
+        const layer = $("boardHintLayer");
+        if (layer) layer.textContent = "";
+        resetIdleHintTimer();
+      }, 5000);
     }, 5000);
   }
 
@@ -1637,7 +1650,30 @@
     return Core.findMatchesInGrid(state.grid, ROWS, COLS);
   }
 
-  function findSpecialCandidate(matches) {
+  function findSpecialCandidate(matches, preferredCell = null) {
+    // Candy Crush rule: create the special on the candy the player moved into
+    // the match, when that destination belongs to a valid special-candy shape.
+    if (preferredCell && matches.has(preferredCell.r + "," + preferredCell.c)) {
+      const { r, c } = preferredCell;
+      const item = state.grid[r]?.[c];
+      if (item && !item.special && !isCellLocked(item)) {
+        let left = 0, right = 0, up = 0, down = 0;
+        for (let x = c - 1; x >= 0 && state.grid[r][x] && !state.grid[r][x].special && state.grid[r][x].type === item.type; x--) left++;
+        for (let x = c + 1; x < COLS && state.grid[r][x] && !state.grid[r][x].special && state.grid[r][x].type === item.type; x++) right++;
+        for (let y = r - 1; y >= 0 && state.grid[y][c] && !state.grid[y][c].special && state.grid[y][c].type === item.type; y--) up++;
+        for (let y = r + 1; y < ROWS && state.grid[y][c] && !state.grid[y][c].special && state.grid[y][c].type === item.type; y++) down++;
+        if (left + right + 1 >= 3 && up + down + 1 >= 3) {
+          return { length: Math.max(left + right + 1, up + down + 1), type: "wrapped", cell: { r, c } };
+        }
+        const horizontal = [];
+        for (let x = c - left; x <= c + right; x++) if (matches.has(r + "," + x)) horizontal.push({ r, c: x });
+        const vertical = [];
+        for (let y = r - up; y <= r + down; y++) if (matches.has(y + "," + c)) vertical.push({ r: y, c });
+        const run = horizontal.length >= 4 ? horizontal : vertical.length >= 4 ? vertical : null;
+        if (run) return { length: run.length, type: run.length >= 5 ? "color" : "striped", cell: { r, c } };
+      }
+    }
+
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         if (!matches.has(r + "," + c)) continue;
@@ -1955,7 +1991,7 @@
     return state.levelReady && (bossDefeated || (state.obstacleGoal > 0 && state.iceRemaining === 0));
   }
 
-  async function settle(actionToken) {
+  async function settle(actionToken, preferredSpawnCell = null) {
     let chain = 0;
     while (chain < 8) {
       // Abort cleanly if stage changed, exited, or restarted mid-cascade
@@ -2064,7 +2100,7 @@
       }
 
       const specialCandidate =
-        matchedSpecials.length === 0 && chain === 1 ? findSpecialCandidate(matches) : null;
+        matchedSpecials.length === 0 && chain === 1 ? findSpecialCandidate(matches, preferredSpawnCell) : null;
       const groupSpecial = specialCandidate?.type || null;
       const keep = specialCandidate?.cell || null;
 
@@ -2193,7 +2229,9 @@
         state.moves = Math.max(0, state.moves - 1);
         state.turnConsumedMove = true;
         updateHud();
-        await settle(token);
+        // A moved candy travels from `a` to `b`; prefer its destination as the
+        // special-candy spawn cell, matching Royal Match / Candy Crush behavior.
+        await settle(token, b);
       }
     } catch (error) {
       console.error("[CMR] Candy swap failed:", error);
