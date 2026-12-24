@@ -13325,8 +13325,15 @@
 
             // The candy the player dragged is now at (r2,c2): keep the new special there
             // whenever that cell belongs to this match; only cascades use the group center.
+            // Identify the actual candy the player dragged, not just a coordinate.
+            // This remains correct even if swap direction or board state changes.
             const movedCandyCell = swapOrigin
-              ? g.cells.find((pt) => pt.r === swapOrigin.r && pt.c === swapOrigin.c)
+              ? g.cells.find((pt) => {
+                  const matchedPiece = game.board[pt.r]?.[pt.c]?.piece;
+                  return swapOrigin.piece
+                    ? matchedPiece === swapOrigin.piece
+                    : pt.r === swapOrigin.r && pt.c === swapOrigin.c;
+                })
               : null;
             const safeSpawnCell = (pt) => {
               const cell = game.board[pt.r]?.[pt.c];
@@ -13839,7 +13846,7 @@
             await applyGravityAndRefill();
           }
           if (game.stageRunId !== runId || game.turnToken !== token) return false;
-          await resolveCascades({ r: r2, c: c2 });
+          await resolveCascades({ r: r2, c: c2, piece: p1 });
           if (game.stageRunId !== runId || game.turnToken !== token) return false;
 
           if (game._activeFirstObsId) {
