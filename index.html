@@ -8529,6 +8529,11 @@
         if (rew.hammer) player.boosters.hammer = (player.boosters.hammer || 0) + rew.hammer;
         if (rew.rocket) player.boosters.rocket = (player.boosters.rocket || 0) + rew.rocket;
         if (rew.wrapped) player.boosters.wrapped = (player.boosters.wrapped || 0) + rew.wrapped;
+        if (rew.unlimitedHeartMinutes) {
+          const now = Date.now();
+          player.unlimitedHeartUntil = Math.max(now, Number(player.unlimitedHeartUntil) || 0) + rew.unlimitedHeartMinutes * 60 * 1000;
+          syncUnifiedTimers();
+        }
         savePlayer();
         renderLivingHud();
         updateBoosterDockUI();
@@ -8536,7 +8541,7 @@
         openClaimRewardModal({
           title: `Road Chest · Stage ${stageNum}`,
           icon: ROYAL_ROAD_CHEST_SRC,
-          amountText: `+${rew.coins}🪙  +${rew.gems}💎`,
+          amountText: `+${rew.coins}🪙  +${rew.gems}💎${rew.unlimitedHeartMinutes ? `  +${rew.unlimitedHeartMinutes}m ❤️` : ""}`,
           onCollect,
         });
         return true;
