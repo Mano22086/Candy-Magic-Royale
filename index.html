@@ -6152,6 +6152,8 @@
         match4: 120,
         match5OrLT: 200,
         obstacleHit: 100,
+        creamClear: 20,
+        jellyClear: 1000,
         cascadeCap: 2.0,
         remainingMoveBonus: 3000,
       };
@@ -12446,7 +12448,7 @@
           spawnParticles(r, c, ov.color || "#7dd3fc", 5, "shard");
           spawnParticles(r, c, "#FFF0C2", 3, "sparkle");
           if (ov.hp <= 0) {
-            if (ov.type === "frost_macaron_safe") addScore(20);
+            if (ov.type === "frost_macaron_safe") addScore(SCORE_RULES.creamClear);
             spawnObstacleShatter(r, c, ov);
             cell.overlay = null;
             decrementGoal("clear_obstacle", type);
@@ -12468,7 +12470,7 @@
           spawnParticles(r, c, obs.color || "#7dd3fc", 5, "shard");
           spawnParticles(r, c, "#FFF0C2", 3, "sparkle");
           if (obs.hp <= 0) {
-            if (obs.type === "frost_macaron_safe") addScore(20);
+            if (obs.type === "frost_macaron_safe") addScore(SCORE_RULES.creamClear);
             const oType = obs.type;
             if (oType === "amber_honey_vault" || oType === "enchanted_rose") {
               game.royalSpreadBrokenThisTurn = true;
@@ -12516,7 +12518,7 @@
           fb.scaleY = 0.87;
           spawnParticles(r, c, fb.color || "#38bdf8", 5, "shard");
           if (fb.hp <= 0) {
-            if (fb.type === "frost_macaron_safe") addScore(20);
+            if (fb.type === "frost_macaron_safe") addScore(SCORE_RULES.creamClear);
             const fType = fb.type;
             spawnObstacleShatter(r, c, fb);
             cell.floorBlocker = null;
@@ -12890,7 +12892,7 @@
       function clearFixedJelly(cell) {
         if (!cell || cell.underlay !== "jelly") return;
         cell.underlay = null;
-        addScore(1000);
+        addScore(SCORE_RULES.jellyClear);
         decrementGoal("clear_underlay", "jelly");
       }
 
