@@ -10929,6 +10929,19 @@
       const boardCanvas = $("boardCanvas");
       const ctx = boardCanvas.getContext("2d");
 
+      // Reusable pool for every particle rendered on the single board canvas.
+      // Reuse objects instead of allocating fresh shard/sparkle/bubble objects each cascade.
+      const particlePool = [];
+      const PARTICLE_POOL_LIMIT = 320;
+      function acquireParticle(data) {
+        const particle = particlePool.pop() || {};
+        Object.assign(particle, data);
+        return particle;
+      }
+      function releaseParticle(particle) {
+        if (particle && particlePool.length < PARTICLE_POOL_LIMIT) particlePool.push(particle);
+      }
+
       const game = {
         state: "idle", // idle | playing | resolving | paused | won | lost
         stageNumber: 1,
@@ -11297,7 +11310,7 @@
         for (let i = 0; i < count; i++) {
           const ang = (Math.PI * 2 * i) / Math.max(1, count) + (Math.random() - 0.5) * 0.55;
           const spd = (kind === "bubble" ? 45 : 85) + Math.random() * (kind === "bubble" ? 85 : 195);
-          game.particles.push({
+          game.particles.push(acquireParticle({
             x: cx + (Math.random() - 0.5) * 6,
             y: cy + (Math.random() - 0.5) * 6,
             vx: Math.cos(ang) * spd,
@@ -11310,7 +11323,7 @@
             kind,
             rot: Math.random() * Math.PI * 2,
             vRot: (Math.random() - 0.5) * 14,
-          });
+          }));
         }
       }
 
@@ -14858,7 +14871,7 @@
         requestAnimationFrame(renderBoardFrame);
         const ts = now || performance.now();
         const rawDt = game.lastFrameTs ? (ts - game.lastFrameTs) / 1000 : 1 / 60;
-        const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
+        const dt = Math.min(Math.max(rawDt, 0), 0.05);
         game.lastFrameTs = ts;
 
         if (activeScreen !== "playing" || !game.board) {
@@ -15524,7 +15537,7 @@
             const vLen = Math.hypot(pose.vx, pose.vy) || 1;
             const tailX = pose.x - (pose.vx / vLen) * cs * 0.36;
             const tailY = pose.y - (pose.vy / vLen) * cs * 0.36;
-            game.particles.push({
+            game.particles.push(acquireParticle({
               x: tailX + (Math.random() - 0.5) * 6,
               y: tailY + (Math.random() - 0.5) * 6,
               vx: -(pose.vx / vLen) * 28 + (Math.random() - 0.5) * 26,
@@ -15535,7 +15548,7 @@
               gravity: -35,
               color: Math.random() < 0.55 ? "#C9F8FF" : f.colorHex,
               kind: Math.random() < 0.65 ? "bubble" : "sparkle",
-            });
+            }));
           }
 
           const fImg = getImg(f.sprite);
@@ -15598,7 +15611,11 @@
           pt.vy += (pt.gravity != null ? pt.gravity : 420) * dt;
           pt.rot = (pt.rot || 0) + (pt.vRot || 0) * dt;
           pt.life -= (pt.decay || 2.3) * dt;
-          if (pt.life <= 0) { game.particles.splice(i, 1); continue; }
+          if (pt.life <= 0) {
+            game.particles.splice(i, 1);
+            releaseParticle(pt);
+            continue;
+          }
 
           const rad = Math.max(0.8, pt.size * (pt.kind === "bubble" ? (0.55 + pt.life * 0.5) : pt.life));
           ctx.save();
