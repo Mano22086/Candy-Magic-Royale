@@ -12733,6 +12733,8 @@
         } else {
           goalBefore.remaining = Math.max(0, goalBefore.remaining - 1);
         }
+        const activeGoal = game.goals.find((x) => x.kind === kind && x.id === id);
+        if (fromCell && activeGoal) activeGoal._hudRemaining = goalBefore._hudRemaining;
 
         if (fromCell) {
           void animateGoalFly(fromCell.r, fromCell.c, goalBefore, goalIndex).then(() => {
