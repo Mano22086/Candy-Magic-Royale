@@ -11261,6 +11261,7 @@
         game.idleSince = game.turnLastProgressTs;
         game.smartHintMove = null;
         game.hintStartedAt = 0;
+        game.nextHintAt = game.idleSince + 5000;
       }
 
       function scheduleTurnWatchdog(runId, token) {
@@ -15401,7 +15402,9 @@
 
         const sig = `${boardCanvas.width}x${boardCanvas.height}:${game.stageRunId}:${game.state}:${game.turnCounter}:${game.movesLeft}:${game.score}:${game.selected ? game.selected.r + "," + game.selected.c : "-"}:${assetImgs.size}`;
         const hasFx = game.beams.length > 0 || game.shockwaves.length > 0 || game.lightnings.length > 0 || game.fishes.length > 0 || game.splashes.length > 0 || game.particles.length > 0 || (game.shatters && game.shatters.length > 0) || (game.chocolateOozes && game.chocolateOozes.length > 0) || Boolean(game.giantCombo) || Boolean(game.orbFocus) || Boolean(game.smartHintMove);
-        const idleHintDue = game.state === "playing" && !game.armedBooster && !game.tutorialActive && !game.selected && !game.smartHintMove && ts - (game.idleSince || ts) >= 4500;
+        const idleHintDue = game.state === "playing" && !game.armedBooster && !game.tutorialActive && !game.selected &&
+          ((!game.smartHintMove && ts >= Math.max((game.idleSince || ts) + 5000, game.nextHintAt || 0)) ||
+           (game.smartHintMove && ts - (game.hintStartedAt || ts) >= 5000));
         if (!game.dirty && !hasFx && !idleHintDue && sig === game._lastSig && (game._settledCount || 0) >= 3) {
           return;
         }
@@ -16231,11 +16234,21 @@
           ctx.restore();
         }
         if (game.state === "playing" && !game.armedBooster && !game.tutorialActive && !game.selected) {
-          if (!game.smartHintMove && ts - (game.idleSince || ts) >= 4500) game.smartHintMove = findSmartHintMove();
+          if (game.smartHintMove && ts - (game.hintStartedAt || ts) >= 5000) {
+            game.smartHintMove = null;
+            game.hintStartedAt = 0;
+            game.nextHintAt = ts + 5000;
+          }
+          if (!game.smartHintMove && ts >= Math.max((game.idleSince || ts) + 5000, game.nextHintAt || 0)) {
+            game.smartHintMove = findSmartHintMove();
+            if (game.smartHintMove) game.hintStartedAt = ts;
+            else game.nextHintAt = ts + 1000;
+          }
           if (game.smartHintMove) anyActive = true;
         } else if (game.smartHintMove) {
           game.smartHintMove = null;
           game.hintStartedAt = 0;
+          game.nextHintAt = ts + 5000;
         }
         game.dirty = false;
         game._lastSig = sig;
