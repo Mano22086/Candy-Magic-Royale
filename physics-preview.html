@@ -12975,6 +12975,64 @@
         for (let pass = 0; pass < R * 2; pass++) {
           let movedThisPass = false;
 
+          // Resolve linked portal exits before ordinary columns, so an entry cell
+          // cannot be filled earlier in this same pass by its own column gravity.
+          for (let exitR = 0; exitR < R; exitR++) {
+            for (let exitC = 0; exitC < C; exitC++) {
+              const exitCell = game.board[exitR][exitC];
+              const portal = exitCell?.magicPortal;
+              if (!portal || portal.role !== "exit" || exitCell.piece || exitCell.obstacle) continue;
+              const entry = portal.target;
+              const entryCell = game.board[entry?.r]?.[entry?.c];
+              if (!entryCell || entryCell.piece || entryCell.obstacle || entryCell.floorBlocker) continue;
+
+              let sourceR = -1;
+              for (let rr = exitR - 1; rr >= 0; rr--) {
+                const above = game.board[rr][exitC];
+                if (!above) continue;
+                if (above.obstacle) {
+                  if (above.obstacle.movable) sourceR = rr;
+                  break;
+                }
+                if (above.piece) {
+                  sourceR = rr;
+                  break;
+                }
+              }
+              if (sourceR < 0) continue;
+              const sourceCell = game.board[sourceR][exitC];
+              if (!sourceCell?.piece) continue;
+
+              const piece = sourceCell.piece;
+              const tx = ox + entry.c * cs;
+              const ty = oy + entry.r * cs;
+              entryCell.piece = piece;
+              sourceCell.piece = null;
+              piece.tx = tx;
+              piece.ty = ty;
+              piece.vy = Math.max(0, Number(piece.vy) || 0);
+              piece.gravityPhysics = true;
+              piece.gravityLandSpring = false;
+              piece.moving = true;
+              piece.portalWarp = {
+                elapsed: 0, duration: 110, entered: false,
+                fromX: piece.x, fromY: piece.y, toX: tx, toY: ty, cellPx: cs,
+              };
+              if (sourceCell.overlay && !entryCell.overlay) {
+                entryCell.overlay = sourceCell.overlay;
+                sourceCell.overlay = null;
+                entryCell.overlay.tx = tx;
+                entryCell.overlay.ty = ty;
+                entryCell.overlay.moving = true;
+              }
+              exitCell.portalFlashUntil = performance.now() + 110;
+              entryCell.portalFlashUntil = performance.now() + 110;
+              maxDropCells = Math.max(maxDropCells, Math.abs(entry.r - sourceR), Math.abs(entry.c - exitC));
+              movedThisPass = true;
+              anyMovement = true;
+            }
+          }
+
           // 1. Vertical Gravity Drop for pieces, overlays, AND movable single-tile Royal Obstacles
           for (let c = 0; c < C; c++) {
             for (let r = R - 1; r >= 0; r--) {
