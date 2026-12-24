@@ -13807,16 +13807,17 @@
       }
 
       function ensurePlayableBoard(showBanner = false) {
-        if (findValidMove()) return;
+        if (findValidMove()) return true;
         const R = game.rows || 10;
         const C = game.cols || 8;
         const slots = [];
         for (let r = 0; r < R; r++) {
           for (let c = 0; c < C; c++) {
             const cell = game.board[r][c];
-            if (cell && !cell.obstacle && !cell.overlay && cell.piece && !cell.piece.kind && !cell.piece.special) {
-              slots.push(cell);
-            }
+            // Only movable normal gems may be shuffled. Specials, bombs,
+            // collectibles, overlays and every solid blocker remain in place.
+            if (cell && !cell.obstacle && !cell.overlay && !cell.floorBlocker &&
+                cell.piece && !cell.piece.kind && !cell.piece.special) slots.push(cell);
           }
         }
         Sound.boardShuffle();
@@ -13825,37 +13826,42 @@
           banner.classList.remove("hidden");
           setTimeout(() => banner.classList.add("hidden"), 1100);
         }
-        for (let attempt = 0; attempt < 24 && !findValidMove(); attempt++) {
-          for (let i = slots.length - 1; i > 0; i--) {
+
+        const originalColors = slots.map(cell => cell.piece.color);
+        let bestColors = null;
+        let bestMoveCount = 0;
+        for (let attempt = 0; attempt < 180; attempt++) {
+          const colors = [...originalColors];
+          // Fisher-Yates: shuffle colors only, never move pieces or blockers.
+          for (let i = colors.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            const tmp = slots[i].piece.color;
-            slots[i].piece.color = slots[j].piece.color;
-            slots[j].piece.color = tmp;
+            [colors[i], colors[j]] = [colors[j], colors[i]];
+          }
+          slots.forEach((cell, i) => { cell.piece.color = colors[i]; });
+          const hasInstantMatch = findMatchGroups().length > 0;
+          if (hasInstantMatch) continue;
+          const moveCount = countValidMoves(2);
+          if (moveCount > bestMoveCount) {
+            bestMoveCount = moveCount;
+            bestColors = colors;
+          }
+          if (moveCount >= 2) {
+            game.dirty = true;
+            return true;
           }
         }
-        // Fallback deterministic valid-move guarantee if random permutations fail on constrained masks
-        if (!findValidMove()) {
-          const colA = game.activeColors?.[0] || "red";
-          const colB = game.activeColors?.[1] || "blue";
-          outer: for (let r = 1; r < R - 1; r++) {
-            for (let c = 0; c < C - 3; c++) {
-              if (canSwapCell(r, c) && canSwapCell(r, c + 1) && canSwapCell(r, c + 2) && canSwapCell(r + 1, c + 2)) {
-                const p0 = game.board[r][c].piece;
-                const p1 = game.board[r][c + 1].piece;
-                const p2 = game.board[r][c + 2].piece;
-                const p3 = game.board[r + 1][c + 2].piece;
-                if (!p0.kind && !p1.kind && !p2.kind && !p3.kind && !p2.special && !p3.special) {
-                  p0.color = colA;
-                  p1.color = colA;
-                  p2.color = colB;
-                  p3.color = colA;
-                  break outer;
-                }
-              }
-            }
-          }
+
+        // On unusually constrained masks, retain the best match-free layout found.
+        if (bestColors) {
+          slots.forEach((cell, i) => { cell.piece.color = bestColors[i]; });
+          game.dirty = true;
+          return bestMoveCount > 0;
         }
+        // Last-resort recovery: restore the exact pre-shuffle colors rather than
+        // leaving a partially shuffled board or altering protected pieces.
+        slots.forEach((cell, i) => { cell.piece.color = originalColors[i]; });
         game.dirty = true;
+        return false;
       }
 
       async function attemptSwap(r1, c1, r2, c2, isFreeGlove = false) {
