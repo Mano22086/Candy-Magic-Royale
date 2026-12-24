@@ -10912,6 +10912,11 @@
         selected: null,
         dragStart: null,
         swapAnim: null,
+        idleSince: performance.now(),
+        smartHintMove: null,
+        inputBufferWindowStart: 0,
+        inputBufferUntil: 0,
+        queuedSwipe: null,
         particles: [],
         beams: [],
         fishes: [],
@@ -10938,6 +10943,8 @@
 
       function touchTurnActivity() {
         game.turnLastProgressTs = performance.now();
+        game.idleSince = game.turnLastProgressTs;
+        game.smartHintMove = null;
       }
 
       function scheduleTurnWatchdog(runId, token) {
@@ -13310,7 +13317,11 @@
         const runId = game.stageRunId;
         const turnToken = game.turnToken;
         const settleMs = anyMovement ? Math.min(340, Math.max(220, Math.round(maxDropCells * 62))) : 110;
+        game.inputBufferWindowStart = performance.now() + Math.max(0, settleMs - 150);
+        game.inputBufferUntil = game.inputBufferWindowStart + 150;
         await sleep(settleMs);
+        game.inputBufferWindowStart = 0;
+        game.inputBufferUntil = 0;
         if (game.stageRunId !== runId || game.turnToken !== turnToken) return;
         if (collectedAny) {
           await applyGravityAndRefill();
@@ -13824,6 +13835,34 @@
         return null;
       }
 
+      function findSmartHintMove() {
+        const R = game.rows || 10, C = game.cols || 8;
+        let best = null, bestRank = -1;
+        const goalColors = new Set((game.goals || []).filter(g => g.kind === "collect_color" && g.remaining > 0).map(g => g.id));
+        for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+          if (!canSwapCell(r, c)) continue;
+          for (const [dr, dc] of [[0, 1], [1, 0]]) {
+            const nr = r + dr, nc = c + dc;
+            if (!canSwapCell(nr, nc)) continue;
+            const a = game.board[r][c].piece, b = game.board[nr][nc].piece;
+            let rank = -1;
+            if ((a.special === "color_bomb" && b.kind !== "collectible") || (b.special === "color_bomb" && a.kind !== "collectible")) rank = 600;
+            else if (a.special && b.special) rank = 590;
+            else {
+              game.board[r][c].piece = b; game.board[nr][nc].piece = a;
+              const groups = findMatchGroups();
+              game.board[r][c].piece = a; game.board[nr][nc].piece = b;
+              for (const g of groups) {
+                const candidateRank = g.cells.length >= 5 ? 500 : (g.dirs.has("h") && g.dirs.has("v")) ? 400 : g.cells.length === 4 ? 300 : (goalColors.has(g.color) ? 200 : 100);
+                rank = Math.max(rank, candidateRank);
+              }
+            }
+            if (rank > bestRank) { bestRank = rank; best = { r1:r, c1:c, r2:nr, c2:nc, rank }; }
+          }
+        }
+        return best;
+      }
+
       function ensurePlayableBoard(showBanner = false) {
         if (findValidMove()) return true;
         const R = game.rows || 10;
@@ -13907,7 +13946,7 @@
           p1.ty = game.offsetY + r2 * game.cellPx;
           p2.tx = game.offsetX + c1 * game.cellPx;
           p2.ty = game.offsetY + r1 * game.cellPx;
-          await sleep(165);
+          await sleep(110);
           if (game.stageRunId !== runId || game.turnToken !== token) return false;
 
           const isSpecialPair = Boolean(p1.special && p2.special);
@@ -13924,11 +13963,15 @@
             Sound.invalid();
             game.board[r1][c1].piece = p1;
             game.board[r2][c2].piece = p2;
-            p1.tx = game.offsetX + c1 * game.cellPx;
+            await sleep(30);
+            p1.tx = game.offsetX + c1 * game.cellPx + 2;
             p1.ty = game.offsetY + r1 * game.cellPx;
-            p2.tx = game.offsetX + c2 * game.cellPx;
+            p2.tx = game.offsetX + c2 * game.cellPx - 2;
             p2.ty = game.offsetY + r2 * game.cellPx;
-            await sleep(165);
+            await sleep(28);
+            p1.tx = game.offsetX + c1 * game.cellPx;
+            p2.tx = game.offsetX + c2 * game.cellPx;
+            await sleep(110);
             return false;
           }
 
@@ -13995,6 +14038,11 @@
           if (game.stageRunId === runId && game.turnToken === token) {
             clearTimeout(game.resolveWatchdog);
             if (game.state === "resolving") game.state = "playing";
+            const queued = game.queuedSwipe;
+            game.queuedSwipe = null;
+            if (queued && game.state === "playing" && canSwapCell(queued.r1, queued.c1) && canSwapCell(queued.r2, queued.c2)) {
+              setTimeout(() => { if (game.state === "playing") attemptSwap(queued.r1, queued.c1, queued.r2, queued.c2, false); }, 0);
+            }
           }
         }
       }
@@ -15486,6 +15534,22 @@
           }
           ctx.restore();
         }
+        if (game.state === "playing" && !game.armedBooster && !game.tutorialActive && !game.selected) {
+          if (!game.smartHintMove && ts - (game.idleSince || ts) >= 4500) game.smartHintMove = findSmartHintMove();
+          if (game.smartHintMove) {
+            const hm = game.smartHintMove;
+            const pulse = 1 + 0.12 * (0.5 + 0.5 * Math.sin(ts * 0.006));
+            ctx.save();
+            for (const pt of [{r:hm.r1,c:hm.c1},{r:hm.r2,c:hm.c2}]) {
+              const hx = ox + (pt.c + 0.5) * cs, hy = oy + (pt.r + 0.5) * cs;
+              ctx.globalAlpha = 0.72 + 0.2 * Math.sin(ts * 0.006);
+              ctx.strokeStyle = "#FFF4A8"; ctx.lineWidth = Math.max(2, cs * 0.055);
+              ctx.shadowColor = "#FFE66D"; ctx.shadowBlur = cs * 0.22;
+              ctx.beginPath(); ctx.arc(hx + Math.sin(ts * 0.004) * 4, hy, cs * 0.43 * pulse, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.restore(); anyActive = true;
+          }
+        } else if (game.smartHintMove) game.smartHintMove = null;
         game.dirty = false;
         game._lastSig = sig;
         game._settledCount = anyActive ? 0 : Math.min(10, (game._settledCount || 0) + 1);
@@ -15508,7 +15572,11 @@
       }
 
       boardCanvas.addEventListener("pointerdown", (ev) => {
-        if (game.state !== "playing") return;
+        const now = performance.now();
+        const canBuffer = game.state === "resolving" && now >= game.inputBufferWindowStart && now <= game.inputBufferUntil;
+        if (game.state !== "playing" && !canBuffer) return;
+        game.idleSince = now;
+        game.smartHintMove = null;
         Sound.unlock();
         const cell = pointerToCell(ev);
         if (!cell) return;
@@ -15522,7 +15590,9 @@
       });
 
       boardCanvas.addEventListener("pointermove", (ev) => {
-        if (!game.dragStart || game.dragStart.swiped || game.state !== "playing") return;
+        if (!game.dragStart || game.dragStart.swiped) return;
+        const buffering = game.state === "resolving" && performance.now() >= game.inputBufferWindowStart && performance.now() <= game.inputBufferUntil;
+        if (game.state !== "playing" && !buffering) return;
         if (ev.pointerId !== game.dragStart.pointerId) return;
         const dx = ev.clientX - game.dragStart.x;
         const dy = ev.clientY - game.dragStart.y;
@@ -15532,7 +15602,8 @@
         game.dragStart.swiped = true;
         const nr = game.dragStart.r + (Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0);
         const nc = game.dragStart.c + (Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0);
-        attemptSwap(game.dragStart.r, game.dragStart.c, nr, nc, game.armedBooster === "swap");
+        if (buffering) game.queuedSwipe = { r1: game.dragStart.r, c1: game.dragStart.c, r2: nr, c2: nc };
+        else attemptSwap(game.dragStart.r, game.dragStart.c, nr, nc, game.armedBooster === "swap");
       });
 
       boardCanvas.addEventListener("pointerup", (ev) => {
