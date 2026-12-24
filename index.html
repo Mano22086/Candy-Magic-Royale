@@ -11890,6 +11890,7 @@
         game.tutorialStep = stageNum === 1 ? 0 : -1;
         const portalTestMode = new URLSearchParams(window.location.search).get("testPortals") === "1";
         game.tutorialActive = stageNum === 1 && !portalTestMode;
+        game.portalTestMode = portalTestMode;
         game.tutorialGuide = null;
         game.turnCounter = 0;
         game.victoryAdDoubled = false;
@@ -13033,7 +13034,7 @@
               piece.gravityLandSpring = false;
               piece.moving = true;
               piece.portalWarp = {
-                elapsed: 0, duration: 110, entered: false,
+                elapsed: 0, duration: 760, entered: false,
                 fromX: piece.x, fromY: piece.y, toX: tx, toY: ty, cellPx: cs,
               };
               if (sourceCell.overlay && !entryCell.overlay) {
@@ -13043,8 +13044,8 @@
                 entryCell.overlay.ty = ty;
                 entryCell.overlay.moving = true;
               }
-              exitCell.portalFlashUntil = performance.now() + 110;
-              entryCell.portalFlashUntil = performance.now() + 110;
+              exitCell.portalFlashUntil = performance.now() + 760;
+              entryCell.portalFlashUntil = performance.now() + 760;
               maxDropCells = Math.max(maxDropCells, Math.abs(entry.r - sourceR), Math.abs(entry.c - exitC));
               movedThisPass = true;
               anyMovement = true;
@@ -13109,11 +13110,11 @@
                     // Keep the current fall velocity across the warp.
                     piece.vy = Math.max(0, Number(piece.vy) || 0);
                     piece.portalWarp = {
-                      elapsed: 0, duration: 110, entered: false,
+                      elapsed: 0, duration: 760, entered: false,
                       fromX: piece.x, fromY: piece.y, toX: tx, toY: ty, cellPx: cs,
                     };
-                    cell.portalFlashUntil = performance.now() + 110;
-                    targetCell.portalFlashUntil = performance.now() + 110;
+                    cell.portalFlashUntil = performance.now() + 760;
+                    targetCell.portalFlashUntil = performance.now() + 760;
                   } else {
                     piece.vy = 0;
                     piece.portalWarp = null;
@@ -14623,24 +14624,24 @@
               const portalArt = getImg("./public/assets/obs_47_mirror_portal.png");
               if (isImgUsable(portalArt)) {
                 ctx.globalAlpha = 0.72;
-                ctx.drawImage(portalArt, x + cs * 0.27, edgeY - cs * 0.22, cs * 0.46, cs * 0.34);
+                ctx.drawImage(portalArt, x + cs * 0.16, edgeY - cs * 0.30, cs * 0.68, cs * 0.48);
                 ctx.globalAlpha = 1;
               }
               ctx.save();
               ctx.strokeStyle = portal.color || "#38bdf8";
               ctx.shadowColor = portal.color || "#38bdf8";
               ctx.shadowBlur = flashing ? 22 : 9;
-              ctx.lineWidth = flashing ? 4 : 2.5;
+              ctx.lineWidth = flashing ? 6 : 3.5;
               ctx.beginPath();
-              ctx.ellipse(x + cs / 2, edgeY, cs * 0.34, cs * 0.095, 0, 0, Math.PI * 2);
+              ctx.ellipse(x + cs / 2, edgeY, cs * 0.43, cs * 0.15, 0, 0, Math.PI * 2);
               ctx.stroke();
               ctx.shadowBlur = 0;
               ctx.beginPath();
-              const arrowY = edgeY + (isExit ? -cs * 0.13 : cs * 0.13);
+              const arrowY = edgeY + (isExit ? -cs * 0.18 : cs * 0.18);
               const arrowDir = isExit ? 1 : -1;
-              ctx.moveTo(x + cs / 2 - cs * 0.09, arrowY - arrowDir * cs * 0.04);
-              ctx.lineTo(x + cs / 2, arrowY + arrowDir * cs * 0.04);
-              ctx.lineTo(x + cs / 2 + cs * 0.09, arrowY - arrowDir * cs * 0.04);
+              ctx.moveTo(x + cs / 2 - cs * 0.13, arrowY - arrowDir * cs * 0.06);
+              ctx.lineTo(x + cs / 2, arrowY + arrowDir * cs * 0.06);
+              ctx.lineTo(x + cs / 2 + cs * 0.13, arrowY - arrowDir * cs * 0.06);
               ctx.strokeStyle = portal.color || "#38bdf8";
               ctx.lineWidth = 2.5;
               ctx.stroke();
