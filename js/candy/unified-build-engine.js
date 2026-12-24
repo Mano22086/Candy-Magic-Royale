@@ -585,6 +585,7 @@
       defaultHp: 2,
       placement: "obstacle",
       movable: false,
+      spreads: true,
       color: "#92400e",
       nameEn: "Crown Chocolate Box",
       nameAr: "صندوق الشوكولاتة الملكي",
