@@ -10984,6 +10984,10 @@
         lastFrameTs: 0,
         dirty: true,
         royalSpreadBrokenThisTurn: false,
+        chocolateBrokenThisTurn: false,
+        chocolateSeenThisStage: false,
+        chocolateClearBonusAwarded: false,
+        chocolateOozes: [],
         turnCounter: 0,
         uidSeq: 1,
         score: 0,
@@ -11169,11 +11173,12 @@
         const tx = game.offsetX + c * game.cellPx;
         const ty = game.offsetY + r * game.cellPx;
         const safeHp = Number.isFinite(hp) ? Math.max(1, Number(hp)) : (uDef.defaultHp || 1);
+        if (type === "crown_choco_box" && game.stageNumber >= 51) game.chocolateSeenThisStage = true;
         return {
           uid: nextUid(),
           type: uDef.id || type,
-          row: uDef.row ?? 0,
-          color: uDef.color || "#7dd3fc",
+          row: uDef.row ?? (type === "crown_choco_box" ? 10 : 0),
+          color: uDef.color || (type === "crown_choco_box" ? "#92400e" : "#7dd3fc"),
           hp: safeHp,
           maxHp: safeHp,
           movable: Boolean(uDef.movable),
@@ -11259,6 +11264,7 @@
       }
 
       function getObstacleSpritePath(obs) {
+        if (obs?.type === "crown_choco_box") return "./assets/obstacles_v3/obs_choco_box_sheet.png";
         const uDef = getUnifiedObstacleDef(obs?.type);
         if (uDef && (uDef.sheetUrl || uDef.sprite)) return uDef.sheetUrl || uDef.sprite;
         return ROYAL_OBSTACLE_SHEETS_12[0];
@@ -11955,6 +11961,10 @@
         const myRunId = game.stageRunId;
         game.state = "idle";
         game.stageNumber = stageNum;
+        game.chocolateBrokenThisTurn = false;
+        game.chocolateSeenThisStage = false;
+        game.chocolateClearBonusAwarded = false;
+        game.chocolateOozes = [];
         game.config = cfg;
         game.cols = C;
         game.rows = R;
@@ -12615,6 +12625,9 @@
             const oType = obs.type;
             if (oType === "amber_honey_vault" || oType === "enchanted_rose") {
               game.royalSpreadBrokenThisTurn = true;
+            }
+            if (oType === "crown_choco_box" && game.stageNumber >= 51) {
+              game.chocolateBrokenThisTurn = true;
             }
             if (oType === "velvet_sugar_box") {
               player.coins += 25;
@@ -13819,7 +13832,7 @@
         const C = game.cols || 8;
         game.turnCounter++;
 
-        // Spreading Royal Obstacles: Amber Honey Vault & Enchanted Rose expand 1 tile if none broken this turn
+        // Existing royal spread blockers retain their original rule.
         if (!game.royalSpreadBrokenThisTurn) {
           const candidates = [];
           const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
@@ -13848,6 +13861,63 @@
             spawnParticles(pick.r, pick.c, pick.color || "#f59e0b", 6, "shard");
           }
         }
+
+        // Section 16 — Classic chocolate creep, enabled from stage 51.
+        // Choose one source first, then one eligible orthogonal normal candy.
+        if (game.stageNumber >= 51 && !game.chocolateBrokenThisTurn) {
+          const sources = [];
+          const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+          for (let r = 0; r < R; r++) {
+            for (let c = 0; c < C; c++) {
+              const source = game.board[r]?.[c];
+              if (source?.obstacle?.type !== "crown_choco_box") continue;
+              const targets = [];
+              for (const [dr, dc] of dirs) {
+                const nr = r + dr, nc = c + dc;
+                const target = game.board[nr]?.[nc];
+                if (target && !target.obstacle && !target.overlay && !target.floorBlocker &&
+                    target.piece && !target.piece.special && !target.piece.kind) {
+                  targets.push({ r: nr, c: nc });
+                }
+              }
+              if (targets.length) sources.push({ r, c, targets });
+            }
+          }
+          if (sources.length) {
+            const source = sources[Math.floor(Math.random() * sources.length)];
+            const target = source.targets[Math.floor(Math.random() * source.targets.length)];
+            const sourceX = game.offsetX + (source.c + 0.5) * game.cellPx;
+            const sourceY = game.offsetY + (source.r + 0.5) * game.cellPx;
+            const targetX = game.offsetX + (target.c + 0.5) * game.cellPx;
+            const targetY = game.offsetY + (target.r + 0.5) * game.cellPx;
+            const targetCell = game.board[target.r][target.c];
+            targetCell.piece = null;
+            targetCell.obstacle = makeObstacle("crown_choco_box", 1, target.r, target.c);
+            game.chocolateSeenThisStage = true;
+            game.chocolateOozes.push({
+              fromX: sourceX, fromY: sourceY, toX: targetX, toY: targetY,
+              startTs: performance.now(), durationMs: 220, cellPx: game.cellPx,
+            });
+            const goal = game.goals.find((g) => g.kind === "clear_obstacle" && g.id === "crown_choco_box");
+            if (goal) {
+              goal.remaining = (goal.remaining || 0) + 1;
+              goal.target = (goal.target || 0) + 1;
+            }
+            tone(185, 0.13, "sine", 0.075, 0, 112);
+            game.dirty = true;
+          }
+        }
+
+        // Clearing the final chocolate tile frees the board and awards a one-time bonus.
+        const remainingChocolate = game.board.flat().filter((cell) => cell?.obstacle?.type === "crown_choco_box").length;
+        if (game.stageNumber >= 51 && game.chocolateSeenThisStage &&
+            remainingChocolate === 0 && !game.chocolateClearBonusAwarded) {
+          game.chocolateClearBonusAwarded = true;
+          addScore(1500);
+          triggerCallout("sweet", "Chocolate Cleared!");
+          Sound.coinsGemsCollect();
+        }
+        game.chocolateBrokenThisTurn = false;
         return { bombExploded: false };
       }
 
@@ -14042,6 +14112,7 @@
         scheduleTurnWatchdog(runId, token);
         game.selected = null;
         game.royalSpreadBrokenThisTurn = false;
+        game.chocolateBrokenThisTurn = false;
         Sound.swap();
 
         try {
@@ -14887,7 +14958,7 @@
         }
 
         const sig = `${boardCanvas.width}x${boardCanvas.height}:${game.stageRunId}:${game.state}:${game.turnCounter}:${game.movesLeft}:${game.score}:${game.selected ? game.selected.r + "," + game.selected.c : "-"}:${assetImgs.size}`;
-        const hasFx = game.beams.length > 0 || game.shockwaves.length > 0 || game.lightnings.length > 0 || game.fishes.length > 0 || game.splashes.length > 0 || game.particles.length > 0 || (game.shatters && game.shatters.length > 0) || Boolean(game.giantCombo) || Boolean(game.orbFocus) || Boolean(game.smartHintMove);
+        const hasFx = game.beams.length > 0 || game.shockwaves.length > 0 || game.lightnings.length > 0 || game.fishes.length > 0 || game.splashes.length > 0 || game.particles.length > 0 || (game.shatters && game.shatters.length > 0) || (game.chocolateOozes && game.chocolateOozes.length > 0) || Boolean(game.giantCombo) || Boolean(game.orbFocus) || Boolean(game.smartHintMove);
         const idleHintDue = game.state === "playing" && !game.armedBooster && !game.tutorialActive && !game.selected && !game.smartHintMove && ts - (game.idleSince || ts) >= 4500;
         if (!game.dirty && !hasFx && !idleHintDue && sig === game._lastSig && (game._settledCount || 0) >= 3) {
           return;
@@ -15092,6 +15163,42 @@
           }
         }
         if (hasIdleObstacles) anyActive = true;
+
+        // Viscous chocolate stretch between the source and the newly covered candy (220ms).
+        if (game.chocolateOozes?.length) {
+          for (let i = game.chocolateOozes.length - 1; i >= 0; i--) {
+            const fx = game.chocolateOozes[i];
+            const u = Math.min(1, Math.max(0, (ts - fx.startTs) / fx.durationMs));
+            if (u >= 1) { game.chocolateOozes.splice(i, 1); continue; }
+            const ease = 1 - Math.pow(1 - u, 3);
+            const x = fx.fromX + (fx.toX - fx.fromX) * ease;
+            const y = fx.fromY + (fx.toY - fx.fromY) * ease;
+            const dx = fx.toX - fx.fromX, dy = fx.toY - fx.fromY;
+            const len = Math.max(1, Math.hypot(dx, dy));
+            const wobble = Math.sin(u * Math.PI * 4) * (1 - u) * fx.cellPx * 0.08;
+            ctx.save();
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.globalAlpha = 0.9 * (1 - u * 0.12);
+            ctx.strokeStyle = "#4b2415";
+            ctx.lineWidth = fx.cellPx * (0.12 + 0.13 * Math.sin(Math.PI * u));
+            ctx.beginPath();
+            ctx.moveTo(fx.fromX, fx.fromY);
+            ctx.quadraticCurveTo((fx.fromX + x) * 0.5 - (dy / len) * wobble, (fx.fromY + y) * 0.5 + (dx / len) * wobble, x, y);
+            ctx.stroke();
+            ctx.fillStyle = "#6f351b";
+            ctx.beginPath();
+            ctx.ellipse(x, y, fx.cellPx * (0.12 + 0.09 * u), fx.cellPx * (0.10 + 0.07 * u), 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(226,150,83,0.72)";
+            ctx.lineWidth = Math.max(1, fx.cellPx * 0.025);
+            ctx.beginPath();
+            ctx.ellipse(x - fx.cellPx * 0.025, y - fx.cellPx * 0.035, fx.cellPx * (0.07 + 0.06 * u), fx.cellPx * (0.035 + 0.035 * u), 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+            anyActive = true;
+          }
+        }
 
         // 4. Impressive Dual-Head Striped Rocket Beams (Candy Crush Energy Ribbon + Warheads)
         for (let i = game.beams.length - 1; i >= 0; i--) {
