@@ -12637,6 +12637,16 @@
             }
             spawnObstacleShatter(r, c, obs);
             cell.obstacle = null;
+            if (oType === "crown_choco_box" && game.stageNumber >= 51 &&
+                game.chocolateSeenThisStage && !game.chocolateClearBonusAwarded) {
+              const remainingChocolate = game.board.flat().filter((entry) => entry?.obstacle?.type === "crown_choco_box").length;
+              if (remainingChocolate === 0) {
+                game.chocolateClearBonusAwarded = true;
+                addScore(1500);
+                triggerCallout("sweet", "Chocolate Cleared!");
+                Sound.coinsGemsCollect();
+              }
+            }
             decrementGoal("clear_obstacle", oType, { r, c });
             if (oType === "royal_elixir_bottle" && depth < 1) {
               triggerBoardShake();
