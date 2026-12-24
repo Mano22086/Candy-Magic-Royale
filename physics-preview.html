@@ -13323,11 +13323,12 @@
             }
             addScore(basePts * cascadeMult);
 
-            let anchor = g.cells[Math.floor(g.cells.length / 2)];
-            if (swapOrigin) {
-              const hit = g.cells.find((pt) => pt.r === swapOrigin.r && pt.c === swapOrigin.c);
-              if (hit) anchor = hit;
-            }
+            // The candy the player dragged is now at (r2,c2): keep the new special there
+            // whenever that cell belongs to this match; only cascades use the group center.
+            const movedCandyCell = swapOrigin
+              ? g.cells.find((pt) => pt.r === swapOrigin.r && pt.c === swapOrigin.c)
+              : null;
+            const anchor = movedCandyCell || g.cells[Math.floor(g.cells.length / 2)];
 
             if (combo >= 2 || spawnSpec) {
               const cx = game.offsetX + (anchor.c + 0.5) * game.cellPx;
@@ -13345,17 +13346,27 @@
           }
 
           damageAdjacentObstacles(toDetonate);
+
+          // Existing special candies in the match must resolve before the newly earned candy is placed.
+          // Prioritize their detonation so their full effect (including chained blasts) completes first.
+          toDetonate.sort((a, b) => {
+            const aSpecial = Boolean(game.board[a.r]?.[a.c]?.piece?.special);
+            const bSpecial = Boolean(game.board[b.r]?.[b.c]?.piece?.special);
+            return Number(bSpecial) - Number(aSpecial);
+          });
           await processDetonationQueue(toDetonate);
 
-          // Spawn earned special candies
+          // Spawn earned special candies only after all matched specials have detonated.
+          // For a player-made match, the swap destination is the preferred spawn cell.
           for (const sp of specialsToCreate) {
-            const cell = game.board[sp.r][sp.c];
-            if (cell && !cell.obstacle) {
-              cell.piece = makePiece(sp.color, sp.special);
-              cell.piece.tx = game.offsetX + sp.c * game.cellPx;
-              cell.piece.ty = game.offsetY + sp.r * game.cellPx;
-              cell.piece.x = cell.piece.tx;
-              cell.piece.y = cell.piece.ty;
+            const cell = game.board[sp.r]?.[sp.c];
+            if (cell && !cell.obstacle && !cell.overlay && !cell.floorBlocker) {
+              const earnedPiece = makePiece(sp.color, sp.special);
+              earnedPiece.tx = game.offsetX + sp.c * game.cellPx;
+              earnedPiece.ty = game.offsetY + sp.r * game.cellPx;
+              earnedPiece.x = earnedPiece.tx;
+              earnedPiece.y = earnedPiece.ty;
+              cell.piece = earnedPiece;
               player.colorRushScore = (player.colorRushScore || 0) + 2;
               spawnParticles(sp.r, sp.c, "#FFFFFF", 12, "sparkle");
             }
