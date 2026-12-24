@@ -6409,7 +6409,7 @@
         if (assetImgs.has(path)) return assetImgs.get(path);
         const norm = normalizeAssetPath(path);
         if (assetImgs.has(norm)) return assetImgs.get(norm);
-        if (norm.startsWith("./assets/")) {
+        if (norm.startsWith("./assets/") || norm.startsWith("./public/assets/")) {
           const img = new Image();
           img.onload = () => {
             img.dataset.broken = "0";
@@ -11521,7 +11521,21 @@
           winStreakBonus: rawCfg.winStreakBonus
             ? { ...rawCfg.winStreakBonus, startingBoosters: [...(rawCfg.winStreakBonus.startingBoosters || [])] }
             : null,
+          // Optional linked magic portals: [{ id, exit:{r,c}, entry:{r,c}, color }]
+          portalPairs: Array.isArray(rawCfg.portalPairs)
+            ? rawCfg.portalPairs.map((pair) => ({ ...pair }))
+            : Array.isArray(rawCfg.magicPortals)
+            ? rawCfg.magicPortals.map((pair) => ({ ...pair }))
+            : [],
         };
+        if (new URLSearchParams(window.location.search).get("testPortals") === "1") {
+          cfg.portalPairs = [{
+            id: "A",
+            exit: { r: 2, c: 1 },
+            entry: { r: 7, c: 6 },
+            color: "#a78bfa",
+          }];
+        }
 
         // Build deterministic 8x10 playable cells first (zero legacy obstacles anywhere)
         const rng = makeSeededRng(sNum * 7919 + 1337);
@@ -11529,7 +11543,7 @@
         const board = Array.from({ length: ROWS }, (_, r) =>
           Array.from({ length: COLS }, (_, c) =>
             cfg.boardMask[r][c] === 1
-              ? { piece: null, obstacle: null, overlay: null, floorBlocker: null, exitPortal: false }
+              ? { piece: null, obstacle: null, overlay: null, floorBlocker: null, exitPortal: false, magicPortal: null, portalFlashUntil: 0 }
               : null
           )
         );
@@ -11653,6 +11667,24 @@
               }
             }
           }
+        }
+
+        // Configure linked magic portals on playable cells only. Portals are overlays,
+        // never obstacles, and therefore do not change matching adjacency.
+        for (let i = 0; i < (cfg.portalPairs || []).length; i++) {
+          const pair = cfg.portalPairs[i];
+          const exit = pair?.exit;
+          const entry = pair?.entry;
+          if (!exit || !entry || (exit.r === entry.r && exit.c === entry.c)) continue;
+          if (![exit.r, exit.c, entry.r, entry.c].every(Number.isInteger)) continue;
+          const exitCell = board[exit.r]?.[exit.c];
+          const entryCell = board[entry.r]?.[entry.c];
+          if (!exitCell || !entryCell || exitCell.obstacle || entryCell.obstacle ||
+              exitCell.floorBlocker || entryCell.floorBlocker) continue;
+          const id = String(pair.id || String.fromCharCode(65 + i));
+          const color = String(pair.color || "#38bdf8");
+          exitCell.magicPortal = { id, role: "exit", color, target: { r: entry.r, c: entry.c } };
+          entryCell.magicPortal = { id, role: "entry", color, target: { r: exit.r, c: exit.c } };
         }
 
         // Fill non-solid open tiles deterministically avoiding initial 3-in-a-row matches
@@ -12967,33 +12999,61 @@
 
               if (srcR !== -1) {
                 const srcCell = game.board[srcR][c];
-                const tx = ox + c * cs;
-                const ty = oy + r * cs;
+                let targetR = r;
+                let targetC = c;
+                let targetCell = cell;
+                let usedPortal = false;
+                const exitPortal = cell.magicPortal?.role === "exit" ? cell.magicPortal : null;
+                if (exitPortal && srcCell.piece) {
+                  const entryPos = exitPortal.target;
+                  const entryCell = game.board[entryPos?.r]?.[entryPos?.c];
+                  if (entryCell && !entryCell.piece && !entryCell.obstacle && !entryCell.floorBlocker) {
+                    targetR = entryPos.r;
+                    targetC = entryPos.c;
+                    targetCell = entryCell;
+                    usedPortal = true;
+                  }
+                }
+                const tx = ox + targetC * cs;
+                const ty = oy + targetR * cs;
                 if (srcCell.obstacle && srcCell.obstacle.movable) {
                   const obs = srcCell.obstacle;
-                  cell.obstacle = obs;
+                  targetCell.obstacle = obs;
                   srcCell.obstacle = null;
                   obs.tx = tx;
                   obs.ty = ty;
                   obs.moving = true;
-                } else {
-                  cell.piece = srcCell.piece;
+                } else if (srcCell.piece) {
+                  targetCell.piece = srcCell.piece;
                   srcCell.piece = null;
-                  cell.piece.tx = tx;
-                  cell.piece.ty = ty;
-                  cell.piece.vy = 0;
-                  cell.piece.gravityPhysics = true;
-                  cell.piece.gravityLandSpring = false;
-                  cell.piece.moving = true;
-                  if (srcCell.overlay) {
-                    cell.overlay = srcCell.overlay;
+                  const piece = targetCell.piece;
+                  piece.tx = tx;
+                  piece.ty = ty;
+                  if (usedPortal) {
+                    // Keep the current fall velocity across the warp.
+                    piece.vy = Math.max(0, Number(piece.vy) || 0);
+                    piece.portalWarp = {
+                      elapsed: 0, duration: 110, entered: false,
+                      fromX: piece.x, fromY: piece.y, toX: tx, toY: ty, cellPx: cs,
+                    };
+                    cell.portalFlashUntil = performance.now() + 110;
+                    targetCell.portalFlashUntil = performance.now() + 110;
+                  } else {
+                    piece.vy = 0;
+                    piece.portalWarp = null;
+                  }
+                  piece.gravityPhysics = true;
+                  piece.gravityLandSpring = false;
+                  piece.moving = true;
+                  if (srcCell.overlay && !targetCell.overlay) {
+                    targetCell.overlay = srcCell.overlay;
                     srcCell.overlay = null;
-                    cell.overlay.tx = tx;
-                    cell.overlay.ty = ty;
-                    cell.overlay.moving = true;
+                    targetCell.overlay.tx = tx;
+                    targetCell.overlay.ty = ty;
+                    targetCell.overlay.moving = true;
                   }
                 }
-                maxDropCells = Math.max(maxDropCells, r - srcR);
+                maxDropCells = Math.max(maxDropCells, Math.abs(targetR - srcR), Math.abs(targetC - c));
                 movedThisPass = true;
                 anyMovement = true;
               }
@@ -14225,9 +14285,40 @@
         const dist = Math.hypot(dx, dy);
         let active = false;
 
+        // Linked portal transfer: pinch at the exit, jump to the paired entry,
+        // then expand while continuing the same kinematic fall velocity.
+        let portalHold = false;
+        if (ent.portalWarp) {
+          const warp = ent.portalWarp;
+          warp.elapsed += dt * 1000;
+          const half = warp.duration / 2;
+          if (warp.elapsed < half) {
+            const t = Math.max(0, Math.min(1, warp.elapsed / half));
+            ent.scaleX = 1 - 0.45 * t;
+            ent.scaleY = 1 - 0.45 * t;
+            ent.x = warp.fromX;
+            ent.y = warp.fromY;
+            portalHold = true;
+          } else {
+            if (!warp.entered) {
+              ent.x = warp.toX;
+              ent.y = warp.toY - warp.cellPx * 0.42;
+              warp.entered = true;
+            }
+            const t = Math.max(0, Math.min(1, (warp.elapsed - half) / half));
+            ent.scaleX = 0.55 + 0.45 * t;
+            ent.scaleY = 0.55 + 0.45 * t;
+          }
+          if (warp.elapsed >= warp.duration) {
+            ent.scaleX = 1;
+            ent.scaleY = 1;
+            ent.portalWarp = null;
+          }
+        }
+
         // True kinematic fall for candies only. Obstacles and non-gravity movement
         // keep the existing eased interpolation path below.
-        if (ent.gravityPhysics) {
+        if (ent.gravityPhysics && !portalHold) {
           const physics = window.CMRMasterCore?.PHYSICS || { GRAVITY: 3800, MAX_FALL_VEL: 1400 };
           ent.vy = Math.min(physics.MAX_FALL_VEL, Math.max(0, Number(ent.vy) || 0) + physics.GRAVITY * dt);
           const nextY = ent.y + ent.vy * dt;
@@ -14246,6 +14337,8 @@
             ent.y = nextY;
             ent.moving = true;
           }
+          active = true;
+        } else if (portalHold) {
           active = true;
         } else if (ent.gravityLandSpring) {
           ent.scaleX += (1 - ent.scaleX) * springEase;
@@ -14444,6 +14537,38 @@
 
             if (game.board[r][c]?.exitPortal && game.goals?.some((g) => g.kind === "collect_item")) {
               drawRoyalObstacleSprite({ row: 4, hp: 1, maxHp: 1 }, x + cs * 0.16, y + cs * 0.56, cs * 0.68, cs * 0.5);
+            }
+
+            const portal = game.board[r][c]?.magicPortal;
+            if (portal) {
+              const isExit = portal.role === "exit";
+              const edgeY = isExit ? y + cs - 5 : y + 5;
+              const flashing = (game.board[r][c].portalFlashUntil || 0) > ts;
+              const portalArt = getImg("./public/assets/obs_47_mirror_portal.png");
+              if (isImgUsable(portalArt)) {
+                ctx.globalAlpha = 0.72;
+                ctx.drawImage(portalArt, x + cs * 0.27, edgeY - cs * 0.22, cs * 0.46, cs * 0.34);
+                ctx.globalAlpha = 1;
+              }
+              ctx.save();
+              ctx.strokeStyle = portal.color || "#38bdf8";
+              ctx.shadowColor = portal.color || "#38bdf8";
+              ctx.shadowBlur = flashing ? 22 : 9;
+              ctx.lineWidth = flashing ? 4 : 2.5;
+              ctx.beginPath();
+              ctx.ellipse(x + cs / 2, edgeY, cs * 0.34, cs * 0.095, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.shadowBlur = 0;
+              ctx.beginPath();
+              const arrowY = edgeY + (isExit ? -cs * 0.13 : cs * 0.13);
+              const arrowDir = isExit ? 1 : -1;
+              ctx.moveTo(x + cs / 2 - cs * 0.09, arrowY - arrowDir * cs * 0.04);
+              ctx.lineTo(x + cs / 2, arrowY + arrowDir * cs * 0.04);
+              ctx.lineTo(x + cs / 2 + cs * 0.09, arrowY - arrowDir * cs * 0.04);
+              ctx.strokeStyle = portal.color || "#38bdf8";
+              ctx.lineWidth = 2.5;
+              ctx.stroke();
+              ctx.restore();
             }
           }
         }
