@@ -188,3 +188,33 @@ test("9. Candy Crush 10x8 layouts: Level 40 has 2 bottom rows + 3 rows above & s
   assert.ok(s10kA.playableCells >= 24);
 });
 
+test("10. chocolate_fountain & dark_chocolate excluded from goals; overlay breaks keep candy underneath", () => {
+  const excluded = new Set([
+    "chocolate_fountain",
+    "fudge_fountain",
+    "dark_chocolate",
+    "crown_choco_box",
+    "molten_fudge",
+  ]);
+  for (let lvl = 1; lvl <= 500; lvl++) {
+    const d = G.generateLevel(lvl);
+    assert.ok(d.goals.length >= 1, `Level ${lvl} must retain at least 1 goal`);
+    for (const g of d.goals) {
+      assert.equal(
+        excluded.has(g.blockerId),
+        false,
+        `Level ${lvl} must not include ${g.blockerId} as a goal`
+      );
+    }
+  }
+  const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  assert.equal(
+    html.includes("if (cell.overlay) {\n          damageObstacleAt(r, c, true);\n          if (cell.overlay) return;"),
+    false,
+    "detonateCell must not fall through and destroy candy when an overlay breaks"
+  );
+  assert.ok(
+    html.includes("isChocoFountainObs"),
+    "postTurnObstacleTick must handle chocolate_fountain spawning dark_chocolate"
+  );
+});

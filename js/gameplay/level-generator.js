@@ -1119,9 +1119,16 @@
         remaining: dg.target,
       });
     }
+    const NON_GOAL_BLOCKERS = new Set([
+      "chocolate_fountain",
+      "fudge_fountain",
+      "dark_chocolate",
+      "crown_choco_box",
+      "molten_fudge",
+    ]);
     const grouped = new Map();
     for (const item of [...layers.overlay, ...layers.content]) {
-      if (item.id === "chocolate_fountain") continue;
+      if (NON_GOAL_BLOCKERS.has(item.id)) continue;
       grouped.set(item.id, (grouped.get(item.id) || 0) + 1);
     }
     for (const [id, cnt] of grouped.entries()) {

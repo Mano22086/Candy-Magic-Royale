@@ -11562,8 +11562,13 @@
         const tx = game.offsetX + c * game.cellPx;
         const ty = game.offsetY + r * game.cellPx;
         const safeHp = Number.isFinite(hp) ? Math.max(1, Number(hp)) : (uDef.defaultHp || 1);
-        if (type === "crown_choco_box" || type === "molten_fudge") {
-          if (game.stageNumber >= 51) game.chocolateSeenThisStage = true;
+        const isDarkChocoType = type === "dark_chocolate" || type === "crown_choco_box" || type === "molten_fudge" ||
+          uDef.blockerV4Id === "dark_chocolate" || uDef.id === "dark_chocolate";
+        const isFountainType = type === "chocolate_fountain" || type === "fudge_fountain" ||
+          uDef.blockerV4Id === "chocolate_fountain" || uDef.id === "chocolate_fountain";
+        const isIndestructible = Boolean(uDef.indestructible || isFountainType);
+        if (isDarkChocoType && game.stageNumber >= 51) {
+          game.chocolateSeenThisStage = true;
         }
         return {
           uid: nextUid(),
@@ -11572,14 +11577,14 @@
           row: uDef.row ?? 0,
           frames: Number(uDef.frames || 1),
           color: uDef.color || "#fde68a",
-          hp: uDef.indestructible ? Infinity : safeHp,
-          maxHp: uDef.indestructible ? 999 : Math.max(safeHp, Number(uDef.maxHp || safeHp)),
+          hp: isIndestructible ? Infinity : safeHp,
+          maxHp: isIndestructible ? 999 : Math.max(safeHp, Number(uDef.maxHp || safeHp)),
           movable: Boolean(uDef.movable),
-          blocksGravity: Boolean(uDef.blocksGravity),
-          spreads: Boolean(uDef.spreads),
+          blocksGravity: Boolean(uDef.blocksGravity || isFountainType),
+          spreads: Boolean(uDef.spreads || isDarkChocoType),
           specialOnly: Boolean(uDef.specialOnly),
-          indestructible: Boolean(uDef.indestructible),
-          blocksLinearBlast: Boolean(uDef.blocksLinearBlast),
+          indestructible: isIndestructible,
+          blocksLinearBlast: Boolean(uDef.blocksLinearBlast || isFountainType),
           isHazardBomb: Boolean(uDef.isHazardBomb),
           countdown: uDef.isHazardBomb ? Number(extra.countdown ?? uDef.defaultCountdown ?? 12) : undefined,
           clearsBoardOnBreak: Boolean(uDef.clearsBoardOnBreak),
@@ -11672,13 +11677,17 @@
       }
 
       function getObstacleSpritePath(obs) {
-        if (!obs) return "./assets/blockers_v4/09_sugar_frost_glass_3f.webp";
-        if (obs.type === "crown_choco_box" || obs.type === "molten_fudge") {
-          return "./assets/blockers_v4/11_molten_fudge_3f.webp";
+        if (!obs) return "./assets/blockers_v5/01_ice_layer_2f.webp";
+        if (obs.type === "dark_chocolate" || obs.blockerV4Id === "dark_chocolate" ||
+            obs.type === "crown_choco_box" || obs.type === "molten_fudge") {
+          return "./assets/blockers_v5/19_dark_chocolate_1f.webp";
+        }
+        if (obs.type === "chocolate_fountain" || obs.blockerV4Id === "chocolate_fountain" || obs.type === "fudge_fountain") {
+          return "./assets/blockers_v5/21_chocolate_fountain_1f.webp";
         }
         const uDef = getUnifiedObstacleDef(obs.blockerV4Id || obs.type);
         if (uDef && (uDef.sheetUrl || uDef.sprite)) return uDef.sheetUrl || uDef.sprite;
-        return "./assets/blockers_v4/09_sugar_frost_glass_3f.webp";
+        return "./assets/blockers_v5/01_ice_layer_2f.webp";
       }
 
       function getBlockerSheetMeta(urlOrId) {
@@ -12238,22 +12247,49 @@
           }
         }
 
-        // Count EXACT placed Royal Obstacles across the 8x10 board
+        // Count EXACT placed destructible Royal Objectives across the 8x10 board.
+        // Indestructible spawners (chocolate_fountain) and spreading dark_chocolate are never HUD goals.
+        const NON_GOAL_OBSTACLE_IDS = new Set([
+          "chocolate_fountain",
+          "fudge_fountain",
+          "dark_chocolate",
+          "crown_choco_box",
+          "molten_fudge",
+        ]);
+        const isGoalEligibleObstacle = (obsOrType) => {
+          if (!obsOrType) return false;
+          if (typeof obsOrType === "object") {
+            if (obsOrType.indestructible) return false;
+            if (NON_GOAL_OBSTACLE_IDS.has(obsOrType.type) || NON_GOAL_OBSTACLE_IDS.has(obsOrType.blockerV4Id)) return false;
+            const d = getUnifiedObstacleDef(obsOrType.blockerV4Id || obsOrType.type);
+            return !d?.indestructible;
+          }
+          if (NON_GOAL_OBSTACLE_IDS.has(obsOrType)) return false;
+          const d = getUnifiedObstacleDef(obsOrType);
+          return !d?.indestructible;
+        };
+
         const placedCounts = {};
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
             const cell = board[r][c];
             if (!cell) continue;
-            if (cell.overlay) placedCounts[cell.overlay.type] = (placedCounts[cell.overlay.type] || 0) + 1;
-            if (cell.obstacle) placedCounts[cell.obstacle.type] = (placedCounts[cell.obstacle.type] || 0) + 1;
-            if (cell.floorBlocker) placedCounts[cell.floorBlocker.type] = (placedCounts[cell.floorBlocker.type] || 0) + 1;
+            if (cell.overlay && isGoalEligibleObstacle(cell.overlay)) {
+              placedCounts[cell.overlay.type] = (placedCounts[cell.overlay.type] || 0) + 1;
+            }
+            if (cell.obstacle && isGoalEligibleObstacle(cell.obstacle)) {
+              placedCounts[cell.obstacle.type] = (placedCounts[cell.obstacle.type] || 0) + 1;
+            }
+            if (cell.floorBlocker && isGoalEligibleObstacle(cell.floorBlocker)) {
+              placedCounts[cell.floorBlocker.type] = (placedCounts[cell.floorBlocker.type] || 0) + 1;
+            }
           }
         }
 
         if (sNum >= 1) {
           const syncedGoals = [];
           for (const [oType, count] of Object.entries(placedCounts)) {
-            if (count > 0 && syncedGoals.length < 3) {
+            if (count > 0 && syncedGoals.length < 3 && isGoalEligibleObstacle(oType)) {
               const uDef = getUnifiedObstacleDef(oType);
               if (uDef?.sprite) {
                 syncedGoals.push({ kind: "clear_obstacle", id: oType, target: count, sprite: uDef.sprite });
@@ -13221,7 +13257,9 @@
             if (oType === "amber_honey_vault" || oType === "enchanted_rose") {
               game.royalSpreadBrokenThisTurn = true;
             }
-            if (oType === "crown_choco_box" && game.stageNumber >= 51) {
+            const isDarkChoco = oType === "dark_chocolate" || obs.blockerV4Id === "dark_chocolate" ||
+              oType === "crown_choco_box" || oType === "molten_fudge";
+            if (isDarkChoco && game.stageNumber >= 51) {
               game.chocolateBrokenThisTurn = true;
             }
             if (oType === "velvet_sugar_box") {
@@ -13231,9 +13269,12 @@
             }
             spawnObstacleShatter(r, c, obs);
             cell.obstacle = null;
-            if (oType === "crown_choco_box" && game.stageNumber >= 51 &&
+            if (isDarkChoco && game.stageNumber >= 51 &&
                 game.chocolateSeenThisStage && !game.chocolateClearBonusAwarded) {
-              const remainingChocolate = game.board.flat().filter((entry) => entry?.obstacle?.type === "crown_choco_box").length;
+              const remainingChocolate = game.board.flat().filter((entry) => {
+                const o = entry?.obstacle;
+                return o && (o.type === "dark_chocolate" || o.blockerV4Id === "dark_chocolate" || o.type === "crown_choco_box" || o.type === "molten_fudge");
+              }).length;
               if (remainingChocolate === 0) {
                 game.chocolateClearBonusAwarded = true;
                 addScore(1500);
@@ -13495,8 +13536,10 @@
         if (!cell) return;
 
         if (cell.overlay) {
+          // Breaking or damaging a lock/cage overlay (e.g. licorice_lock) MUST always
+          // preserve the candy piece underneath so it never disappears or leaves a hole.
           damageObstacleAt(r, c, true);
-          if (cell.overlay) return;
+          return;
         }
         if (cell.obstacle) {
           damageObstacleAt(r, c, true);
@@ -14556,53 +14599,142 @@
           }
         }
 
-        // Section 16 — Classic chocolate creep, enabled from stage 51.
-        // Choose one source first, then one eligible orthogonal normal candy.
-        if (game.stageNumber >= 51 && !game.chocolateBrokenThisTurn) {
-          const sources = [];
-          
-          for (let r = 0; r < R; r++) {
-            for (let c = 0; c < C; c++) {
-              const source = game.board[r]?.[c];
-              if (source?.obstacle?.type !== "crown_choco_box") continue;
-              const targets = [];
-              for (let nr = 0; nr < R; nr++) for (let nc = 0; nc < C; nc++) {
-                const target = game.board[nr]?.[nc];
-                if (target && !target.obstacle && !target.overlay && !target.floorBlocker &&
-                    target.piece && !target.piece.special && !target.piece.kind) targets.push({r:nr,c:nc});
-              }
-              if (targets.length) sources.push({ r, c, targets });
+        // Section 16 — Chocolate Fountain spawner & Dark Chocolate creep (NOT counted as HUD goals).
+        const isDarkChocoObs = (o) => Boolean(o && (o.type === "dark_chocolate" || o.blockerV4Id === "dark_chocolate" || o.type === "crown_choco_box" || o.type === "molten_fudge"));
+        const isChocoFountainObs = (o) => Boolean(o && (o.type === "chocolate_fountain" || o.blockerV4Id === "chocolate_fountain" || o.type === "fudge_fountain"));
+        const orthoDirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        const diagDirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+        const isEligibleDarkChocoTarget = (cell, allowFloorBlocker = false) => Boolean(
+          cell &&
+          !cell.obstacle &&
+          !cell.overlay &&
+          (allowFloorBlocker || !cell.floorBlocker) &&
+          cell.piece &&
+          !cell.piece.special &&
+          !cell.piece.kind
+        );
+
+        let darkChocoCount = 0;
+        let playableCount = 0;
+        const fountains = [];
+        const darkChocoSources = [];
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const cell = game.board[r]?.[c];
+            if (!cell) continue;
+            playableCount++;
+            if (isDarkChocoObs(cell.obstacle)) {
+              darkChocoCount++;
+              darkChocoSources.push({ r, c });
+            } else if (isChocoFountainObs(cell.obstacle)) {
+              fountains.push({ r, c, obs: cell.obstacle });
             }
           }
-          if (sources.length) {
-            const source = sources[Math.floor(Math.random() * sources.length)];
-            const target = source.targets[Math.floor(Math.random() * source.targets.length)];
-            const sourceX = game.offsetX + (source.c + 0.5) * game.cellPx;
-            const sourceY = game.offsetY + (source.r + 0.5) * game.cellPx;
-            const targetX = game.offsetX + (target.c + 0.5) * game.cellPx;
-            const targetY = game.offsetY + (target.r + 0.5) * game.cellPx;
+        }
+        const darkChocoCap = Math.max(12, Math.floor(playableCount * 0.25));
+        let fountainSpawnedThisTurn = false;
+
+        // 1. Indestructible Chocolate Fountain spawns a Dark Chocolate tile every 2 turns.
+        if (fountains.length > 0 && darkChocoCount < darkChocoCap) {
+          for (const f of fountains) {
+            f.obs.spawnCharge = (f.obs.spawnCharge || 0) + 1;
+            if (f.obs.spawnCharge < 2) continue;
+
+            // Priority: orthogonal normal candy -> orthogonal over floor -> diagonal -> nearby radius 3.
+            let candidates = [];
+            for (const [dr, dc] of orthoDirs) {
+              const nr = f.r + dr, nc = f.c + dc;
+              if (isEligibleDarkChocoTarget(game.board[nr]?.[nc], false)) candidates.push({ r: nr, c: nc });
+            }
+            if (!candidates.length) {
+              for (const [dr, dc] of orthoDirs) {
+                const nr = f.r + dr, nc = f.c + dc;
+                if (isEligibleDarkChocoTarget(game.board[nr]?.[nc], true)) candidates.push({ r: nr, c: nc });
+              }
+            }
+            if (!candidates.length) {
+              for (const [dr, dc] of diagDirs) {
+                const nr = f.r + dr, nc = f.c + dc;
+                if (isEligibleDarkChocoTarget(game.board[nr]?.[nc], false)) candidates.push({ r: nr, c: nc });
+              }
+            }
+            if (!candidates.length) {
+              for (let rad = 2; rad <= 3 && !candidates.length; rad++) {
+                for (let nr = Math.max(0, f.r - rad); nr <= Math.min(R - 1, f.r + rad); nr++) {
+                  for (let nc = Math.max(0, f.c - rad); nc <= Math.min(C - 1, f.c + rad); nc++) {
+                    if (Math.abs(nr - f.r) + Math.abs(nc - f.c) !== rad) continue;
+                    if (isEligibleDarkChocoTarget(game.board[nr]?.[nc], false)) candidates.push({ r: nr, c: nc });
+                  }
+                }
+              }
+            }
+            if (!candidates.length) continue;
+
+            const target = candidates[Math.floor(Math.random() * candidates.length)];
             const targetCell = game.board[target.r][target.c];
+            f.obs.spawnCharge = 0;
+            f.obs.scaleX = 1.2;
+            f.obs.scaleY = 0.84;
+            f.obs.hitFlash = 0.7;
             targetCell.piece = null;
-            targetCell.obstacle = makeObstacle("crown_choco_box", 1, target.r, target.c);
+            targetCell.obstacle = makeObstacle("dark_chocolate", 1, target.r, target.c);
+            darkChocoCount++;
+            fountainSpawnedThisTurn = true;
             game.chocolateSeenThisStage = true;
             game.chocolateOozes.push({
-              fromX: sourceX, fromY: sourceY, toX: targetX, toY: targetY,
-              startTs: performance.now(), durationMs: 220, cellPx: game.cellPx,
+              fromX: game.offsetX + (f.c + 0.5) * game.cellPx,
+              fromY: game.offsetY + (f.r + 0.5) * game.cellPx,
+              toX: game.offsetX + (target.c + 0.5) * game.cellPx,
+              toY: game.offsetY + (target.r + 0.5) * game.cellPx,
+              startTs: performance.now(),
+              durationMs: 360,
+              cellPx: game.cellPx,
             });
-            const goal = game.goals.find((g) => g.kind === "clear_obstacle" && g.id === "crown_choco_box");
-            if (goal) {
-              goal.remaining = (goal.remaining || 0) + 1;
-              goal.target = (goal.target || 0) + 1;
+            spawnParticles(target.r, target.c, "#6d3b1e", 10, "shard");
+            Sound.chocolatePlop();
+            game.dirty = true;
+            if (darkChocoCount >= darkChocoCap) break;
+          }
+        }
+
+        // 2. Classic spreading Dark Chocolate creep onto an adjacent normal candy (when none broken & no fountain fired).
+        if (game.stageNumber >= 51 && !game.chocolateBrokenThisTurn && !fountainSpawnedThisTurn &&
+            darkChocoSources.length > 0 && darkChocoCount < darkChocoCap) {
+          const validSources = [];
+          for (const src of darkChocoSources) {
+            const targets = [];
+            for (const [dr, dc] of orthoDirs) {
+              const nr = src.r + dr, nc = src.c + dc;
+              if (isEligibleDarkChocoTarget(game.board[nr]?.[nc], false)) targets.push({ r: nr, c: nc });
             }
+            if (targets.length) validSources.push({ r: src.r, c: src.c, targets });
+          }
+          if (validSources.length) {
+            const source = validSources[Math.floor(Math.random() * validSources.length)];
+            const target = source.targets[Math.floor(Math.random() * source.targets.length)];
+            const targetCell = game.board[target.r][target.c];
+            targetCell.piece = null;
+            targetCell.obstacle = makeObstacle("dark_chocolate", 1, target.r, target.c);
+            darkChocoCount++;
+            game.chocolateSeenThisStage = true;
+            game.chocolateOozes.push({
+              fromX: game.offsetX + (source.c + 0.5) * game.cellPx,
+              fromY: game.offsetY + (source.r + 0.5) * game.cellPx,
+              toX: game.offsetX + (target.c + 0.5) * game.cellPx,
+              toY: game.offsetY + (target.r + 0.5) * game.cellPx,
+              startTs: performance.now(),
+              durationMs: 260,
+              cellPx: game.cellPx,
+            });
+            spawnParticles(target.r, target.c, "#6d3b1e", 7, "shard");
             Sound.chocolatePlop();
             game.dirty = true;
           }
         }
 
-        // Clearing the final chocolate tile frees the board and awards a one-time bonus.
-        const remainingChocolate = game.board.flat().filter((cell) => cell?.obstacle?.type === "crown_choco_box").length;
+        // Clearing the final dark chocolate tile frees the board and awards a one-time bonus.
         if (game.stageNumber >= 51 && game.chocolateSeenThisStage &&
-            remainingChocolate === 0 && !game.chocolateClearBonusAwarded) {
+            darkChocoCount === 0 && !game.chocolateClearBonusAwarded) {
           game.chocolateClearBonusAwarded = true;
           addScore(1500);
           triggerCallout("sweet", "Chocolate Cleared!");
