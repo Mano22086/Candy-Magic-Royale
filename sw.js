@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'cmr-v5.6-fountain112';
+const CACHE_VERSION = 'cmr-v5.7-physics-ice-tease';
 const CORE_SHELL = [
   './',
   './index.html',

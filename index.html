@@ -11470,36 +11470,107 @@
         return false;
       }
 
+      function isCellNearObjective(r, c) {
+        const dirs = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (const [dr, dc] of dirs) {
+          const cell = game.board?.[r + dr]?.[c + dc];
+          if (!cell) continue;
+          if (cell.floorBlocker || cell.overlay) return true;
+          if (cell.obstacle && !cell.obstacle.indestructible) return true;
+        }
+        return false;
+      }
+
+      // Evaluates the real match shape a spawned piece of `color` would form at (r, c).
+      // Returns 0 (none), 1 (3-match), 2 (2x2 fish), 3 (4-in-a-row striped), 4 (L/T wrapped), 5 (5-in-a-row color bomb).
+      function evaluateSpawnMatchPotential(r, c, color) {
+        if (!color) return 0;
+        const same = (rr, cc) => {
+          const p = game.board?.[rr]?.[cc]?.piece;
+          return Boolean(p && !p.kind && p.color === color);
+        };
+        let left = 0, right = 0, up = 0, down = 0;
+        while (same(r, c - 1 - left)) left++;
+        while (same(r, c + 1 + right)) right++;
+        while (same(r - 1 - up, c)) up++;
+        while (same(r + 1 + down, c)) down++;
+        const hLen = 1 + left + right;
+        const vLen = 1 + up + down;
+        if (hLen >= 5 || vLen >= 5) return 5;
+        if (hLen >= 3 && vLen >= 3) return 4;
+        if (hLen === 4 || vLen === 4) return 3;
+        // 2x2 square check for homing fish
+        for (const [dr, dc] of [[-1, -1], [-1, 0], [0, -1], [0, 0]]) {
+          let matches = 0;
+          for (let rr = r + dr; rr <= r + dr + 1; rr++) {
+            for (let cc = c + dc; cc <= c + dc + 1; cc++) {
+              if ((rr === r && cc === c) || same(rr, cc)) matches++;
+            }
+          }
+          if (matches === 4) return 2;
+        }
+        if (hLen >= 3 || vLen >= 3) return 1;
+        return 0;
+      }
+
       function pickSmartSpawnColor(r, c) {
         const arr = game.activeColors;
         if (!Array.isArray(arr) || arr.length <= 1) return randomColor();
+
+        // Last-move near-miss hook (Candy Crush style): when the player makes their final move,
+        // align falling candies with existing board pieces so real cascades forge shiny special candies!
+        if (game.lastMoveTeaseActive && (game.lastMoveTeaseSpecials || 0) < 3) {
+          let bestColor = null;
+          let bestScore = 0;
+          for (const color of arr) {
+            const score = evaluateSpawnMatchPotential(r, c, color);
+            if (score > bestScore) {
+              bestScore = score;
+              bestColor = color;
+            }
+          }
+          if (bestScore >= 2 && bestColor) return bestColor;
+          if (bestScore === 1 && bestColor && Math.random() < 0.72) return bestColor;
+        }
+
         const blocked = new Set(arr.filter(color => wouldCreateSpawnStreak(r, c, color)));
-        const adjacentColors = [
-          game.board?.[r - 1]?.[c]?.piece?.color,
-          game.board?.[r + 1]?.[c]?.piece?.color,
-          game.board?.[r]?.[c - 1]?.piece?.color,
-          game.board?.[r]?.[c + 1]?.piece?.color
-        ].filter(color => color && arr.includes(color) && !blocked.has(color));
+        const adjacentColors = [];
+        const objectiveNeighborColors = [];
+        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+          const nr = r + dr, nc = c + dc;
+          const color = game.board?.[nr]?.[nc]?.piece?.color;
+          if (!color || !arr.includes(color) || blocked.has(color)) continue;
+          adjacentColors.push(color);
+          if (isCellNearObjective(nr, nc) || isCellNearObjective(r, c)) {
+            objectiveNeighborColors.push(color);
+          }
+        }
 
         const failCount = Number(player.failCount?.[String(game.stageNumber)] || 0);
         const assist = window.CMRMasterCore?.computeRubberBandAssist
           ? window.CMRMasterCore.computeRubberBandAssist(failCount)
           : { active: false, goalColorBoost: 0, extraSpecialChance: 0 };
 
-        // Objective assist during the final 3–5 moves: +7% target-color weighting.
+        // Objective assist: boost target colors & colors sitting right next to active blockers/ice/locks
+        // so players get rewarding, fair match opportunities without wasting 12 moves far from goals.
         const objColors = (game.goals || [])
-          .filter((g) => g.kind === "color" && g.remaining > 0 && arr.includes(g.id) && !blocked.has(g.id))
+          .filter((g) => (g.kind === "color" || g.kind === "collect_color") && g.remaining > 0 && arr.includes(g.id) && !blocked.has(g.id))
           .map((g) => g.id);
-        const movesLowBias = (game.movesLeft || 0) <= 5 ? 0.07 : 0;
+        const movesLowBias = (game.movesLeft || 0) <= 5 ? 0.16 : 0.08;
         const rbBias = assist.active ? Number(assist.goalColorBoost || 0) : 0;
-        if (objColors.length > 0 && Math.random() < Math.min(0.15, movesLowBias + rbBias)) {
+        if (objColors.length > 0 && Math.random() < Math.min(0.32, movesLowBias + rbBias)) {
           return objColors[Math.floor(Math.random() * objColors.length)];
         }
 
-        // Quiet loss-streak assist: bias toward a safe neighboring color that can
-        // help form a match without ever forcing an immediate three-in-a-row.
-        if (assist.active && adjacentColors.length > 0 &&
-            Math.random() < Math.min(0.35, Number(assist.extraSpecialChance || 0) * 2)) {
+        // Strong Candy Crush opportunity flow right beside blockers/objectives
+        const nearGoalChance = Math.min(0.46, 0.34 + ((game.movesLeft || 0) <= 6 ? 0.08 : 0) + (assist.active ? 0.06 : 0));
+        if (objectiveNeighborColors.length > 0 && Math.random() < nearGoalChance) {
+          return objectiveNeighborColors[Math.floor(Math.random() * objectiveNeighborColors.length)];
+        }
+
+        // General smart clustering so fresh falling candies create juicy swaps across the whole board
+        const neighborChance = Math.min(0.42, 0.24 + (assist.active ? Number(assist.extraSpecialChance || 0) * 2 : 0));
+        if (adjacentColors.length > 0 && Math.random() < neighborChance) {
           return adjacentColors[Math.floor(Math.random() * adjacentColors.length)];
         }
 
@@ -12269,19 +12340,29 @@
           return !d?.indestructible;
         };
 
+        const ICE_GOAL_ALIAS_IDS = new Set([
+          "ice_layer_2_dark",
+          "ice_layer_1_clear",
+          "sugar_frost_glass",
+        ]);
+        const normalizeGoalObstacleId = (id) => (ICE_GOAL_ALIAS_IDS.has(id) ? "ice_layer_2_dark" : id);
+
         const placedCounts = {};
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
             const cell = board[r][c];
             if (!cell) continue;
             if (cell.overlay && isGoalEligibleObstacle(cell.overlay)) {
-              placedCounts[cell.overlay.type] = (placedCounts[cell.overlay.type] || 0) + 1;
+              const gKey = normalizeGoalObstacleId(cell.overlay.type);
+              placedCounts[gKey] = (placedCounts[gKey] || 0) + 1;
             }
             if (cell.obstacle && isGoalEligibleObstacle(cell.obstacle)) {
-              placedCounts[cell.obstacle.type] = (placedCounts[cell.obstacle.type] || 0) + 1;
+              const gKey = normalizeGoalObstacleId(cell.obstacle.type);
+              placedCounts[gKey] = (placedCounts[gKey] || 0) + 1;
             }
             if (cell.floorBlocker && isGoalEligibleObstacle(cell.floorBlocker)) {
-              placedCounts[cell.floorBlocker.type] = (placedCounts[cell.floorBlocker.type] || 0) + 1;
+              const gKey = normalizeGoalObstacleId(cell.floorBlocker.type);
+              placedCounts[gKey] = (placedCounts[gKey] || 0) + 1;
             }
           }
         }
@@ -12559,6 +12640,8 @@
         game.chocolateSeenThisStage = false;
         game.chocolateClearBonusAwarded = false;
         game.chocolateOozes = [];
+        game.lastMoveTeaseActive = false;
+        game.lastMoveTeaseSpecials = 0;
         game.config = cfg;
         game.cols = C;
         game.rows = R;
@@ -13320,9 +13403,11 @@
           if (fb.hp <= 0) {
             if (fb.type === "frost_macaron_safe") addScore(SCORE_RULES.creamClear);
             const fType = fb.type;
+            const iceGoalAliases = fType === "ice_layer_1_clear" || fType === "ice_layer_2_dark" || fType === "sugar_frost_glass";
+            const goalKey = iceGoalAliases ? "ice_layer_2_dark" : fType;
             spawnObstacleShatter(r, c, fb);
             cell.floorBlocker = null;
-            decrementGoal("clear_obstacle", fType, { r, c });
+            decrementGoal("clear_obstacle", goalKey, { r, c });
           }
           return true;
         }
@@ -13782,6 +13867,7 @@
           const up = game.board[rr][c];
           if (!up) return true; // 0 void directly breaks column stream
           if (up.obstacle && !up.obstacle.movable) return true;
+          if (up.overlay?.blocksGravity) return true;
         }
         return false;
       }
@@ -14008,9 +14094,15 @@
                 } else if (blockedAbove && diag.piece) {
                   cell.piece = diag.piece;
                   diag.piece = null;
-                  cell.piece.tx = ox + c * cs;
-                  cell.piece.ty = oy + r * cs;
-                  cell.piece.moving = true;
+                  const dp = cell.piece;
+                  dp.tx = ox + c * cs;
+                  dp.ty = oy + r * cs;
+                  // Clear vertical-only gravity mode so diagonal roll smoothly interpolates BOTH X and Y!
+                  dp.gravityPhysics = false;
+                  dp.gravityLandSpring = false;
+                  dp.vy = 0;
+                  dp.diagRoll = true;
+                  dp.moving = true;
                   if (diag.overlay) {
                     cell.overlay = diag.overlay;
                     diag.overlay = null;
@@ -14020,7 +14112,7 @@
                   }
                   // Diagonal cascades can also land on a portal exit.
                   tryPortalLandingAtCell(r, c);
-                  maxDropCells = Math.max(maxDropCells, 1.4);
+                  maxDropCells = Math.max(maxDropCells, 1.45);
                   movedThisPass = true;
                   anyMovement = true;
                   break;
@@ -14206,6 +14298,12 @@
             earnedPiece.x = earnedPiece.tx;
             earnedPiece.y = earnedPiece.ty;
             cell.piece = earnedPiece;
+            if (game.lastMoveTeaseActive) {
+              game.lastMoveTeaseSpecials = (game.lastMoveTeaseSpecials || 0) + 1;
+              earnedPiece.scaleX = 1.28;
+              earnedPiece.scaleY = 1.28;
+              earnedPiece.hitFlash = 0.85;
+            }
             protectedSpawnCells.add(`${sp.r},${sp.c}`);
             player.colorRushScore = (player.colorRushScore || 0) + 2;
             spawnParticles(sp.r, sp.c, "#FFFFFF", 12, "sparkle");
@@ -14963,6 +15061,8 @@
         game.selected = null;
         game.royalSpreadBrokenThisTurn = false;
         game.chocolateBrokenThisTurn = false;
+        game.lastMoveTeaseActive = false;
+        game.lastMoveTeaseSpecials = 0;
         Sound.swap();
 
         try {
@@ -15008,6 +15108,11 @@
             savePlayer();
             updateBoosterDockUI();
           } else {
+            if (game.movesLeft === 1 && !allGoalsComplete()) {
+              // Last-move Candy Crush near-miss cascade: falling pieces bias to form real special candies!
+              game.lastMoveTeaseActive = true;
+              game.lastMoveTeaseSpecials = 0;
+            }
             game.movesLeft = Math.max(0, game.movesLeft - 1);
             game.movesUsed = (game.movesUsed || 0) + 1;
           }
@@ -15055,9 +15160,16 @@
           }
 
           if (game.movesLeft <= 0) {
+            if (game.lastMoveTeaseActive && (game.lastMoveTeaseSpecials || 0) > 0) {
+              // Briefly showcase the newly forged sparkling specials before offering +5 Moves!
+              game.dirty = true;
+              await sleep(650);
+            }
+            game.lastMoveTeaseActive = false;
             finishStageDefeat(true);
             return true;
           }
+          game.lastMoveTeaseActive = false;
 
           ensurePlayableBoard(true);
           return true;
@@ -15675,12 +15787,19 @@
         if (ent.gravityPhysics && !portalHold) {
           const physics = window.CMRMasterCore?.PHYSICS || { GRAVITY: 3800, MAX_FALL_VEL: 1400 };
           ent.vy = Math.min(physics.MAX_FALL_VEL, Math.max(0, Number(ent.vy) || 0) + physics.GRAVITY * dt);
+          if (Math.abs(dx) > 0.65) {
+            ent.x += dx * moveEase;
+          } else {
+            ent.x = ent.tx;
+          }
           const nextY = ent.y + ent.vy * dt;
           if (nextY >= ent.ty) {
             const impactVelocity = ent.vy;
             ent.y = ent.ty;
+            ent.x = ent.tx;
             ent.vy = 0;
             ent.gravityPhysics = false;
+            ent.diagRoll = false;
             ent.gravityLandSpring = true;
             ent.moving = false;
             const squash = window.CMRMasterCore?.computeLandingSquash?.(impactVelocity) || { sx: 1.12, sy: 0.89 };
@@ -15704,18 +15823,20 @@
           }
           active = true;
         } else if (dist > 0.65) {
-          ent.x += dx * moveEase;
-          ent.y += dy * moveEase;
+          const rollEase = ent.diagRoll ? (1 - Math.exp(-13.5 * dt)) : moveEase;
+          ent.x += dx * rollEase;
+          ent.y += dy * rollEase;
           ent.moving = true;
           const speedRatio = Math.min(1, dist / Math.max(12, game.cellPx * 1.4));
-          ent.scaleX = ent.scaleX + (1 - speedRatio * 0.055 - ent.scaleX) * springEase;
-          ent.scaleY = ent.scaleY + (1 + speedRatio * 0.065 - ent.scaleY) * springEase;
+          ent.scaleX = ent.scaleX + (1 - speedRatio * (ent.diagRoll ? 0.04 : 0.055) - ent.scaleX) * springEase;
+          ent.scaleY = ent.scaleY + (1 + speedRatio * (ent.diagRoll ? 0.05 : 0.065) - ent.scaleY) * springEase;
           active = true;
         } else {
           ent.x = ent.tx;
           ent.y = ent.ty;
           if (ent.moving) {
             ent.moving = false;
+            ent.diagRoll = false;
             ent.scaleX = 1.12;
             ent.scaleY = 0.89;
             if (playThump) Sound.slideLand();
@@ -15776,6 +15897,12 @@
         // Compensate baked transparent margins so every blocker matches the exact board square edge-to-edge
         const bId = bMeta?.id || ent.blockerV4Id || ent.type || "";
         const fillMap = {
+          // Calibrated against actual sprite alpha bounding boxes so Ice matches Chocolate 1:1 (0.953 / 0.770 = 1.24)!
+          ice_layer_2_dark: 1.24,
+          ice_layer_1_clear: 1.24,
+          sugar_frost_glass: 1.24,
+          white_chocolate: 1.02,
+          dark_chocolate: 1.02,
           royal_jelly_tile: 1.07,
           whipped_cream_block: 1.06,
           biscuit_fortress: 1.15,
@@ -15784,9 +15911,8 @@
           gilded_cage: 1.05,
           berry_glaze_shell: 1.04,
           silk_ribbon_seal: 1.04,
-          sugar_frost_glass: 1.04,
           locked_velvet_box: 1.07,
-          molten_fudge: 1.07,
+          molten_fudge: 1.02,
           royal_honey_spread: 1.06,
           licorice_pinwheel: 1.04,
           crowned_bomb: 1.06,
@@ -15794,14 +15920,18 @@
           grand_cake_2x2: 1.08,
           starlight_chest: 1.06,
           fudge_fountain: 1.06,
+          chocolate_fountain: 1.06,
           arcane_mixer: 1.07,
         };
         const tileFill = fillMap[bId] || 1.06;
         const cx = x + drawW * 0.5 + shakeX;
         const cy = y + drawH * 0.5;
         ctx.save();
-        // Section 24: Royal Jelly overlay semi-transparent pass-through above moving gems
-        if (bMeta?.passThrough && bMeta.layer === "overlay") {
+        const isIceTile = bId === "ice_layer_2_dark" || bId === "ice_layer_1_clear" || bId === "sugar_frost_glass";
+        if (isIceTile) {
+          // Thick 2-layer ice stays crisp; cracked 1-layer final ice drops to 0.38 so it looks clearly close to breaking!
+          ctx.globalAlpha = hp <= 1 ? 0.38 : 0.92;
+        } else if (bMeta?.passThrough && bMeta.layer === "overlay") {
           ctx.globalAlpha = Number(bMeta.overlayOpacity || 0.72);
         }
         ctx.translate(cx, cy);
