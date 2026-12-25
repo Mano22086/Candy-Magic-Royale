@@ -6425,8 +6425,8 @@
       let pendingStageWalk = null;
       let activeBookSpread = 0;
       let storybookFlipTimer = null;
-      const CMR_DEV = true;
-      const SAVE_KEY = "cmr_dev_test_save_v1";
+      const CMR_DEV = new URLSearchParams(location.search).get("cmr_test") === "1";
+      const SAVE_KEY = CMR_DEV ? "cmr_dev_test_save_v1" : "cmr_aaa_complete_pack_save_v1";
       const MAX_HEARTS = 5;
       const HEART_REGEN_MS = 30 * 60 * 1000;
       const INACTIVE_REMINDER_MS = 5 * 60 * 60 * 1000;
@@ -6835,9 +6835,9 @@
       let syncInFlightUid = null;
       let syncInFlightPromise = null;
 
-      const PROGRESS_STORAGE_KEY = "cmr_player_progress_v1";
-      const TIMERS_STORAGE_KEY = "cmr_timers_v1";
-      const SEEN_OBS_STORAGE_KEY = "cmr_seen_obstacles_v1";
+      const PROGRESS_STORAGE_KEY = CMR_DEV ? "cmr_dev_progress_v1" : "cmr_player_progress_v1";
+      const TIMERS_STORAGE_KEY = CMR_DEV ? "cmr_dev_timers_v1" : "cmr_timers_v1";
+      const SEEN_OBS_STORAGE_KEY = CMR_DEV ? "cmr_dev_seen_obstacles_v1" : "cmr_seen_obstacles_v1";
 
       function loadUnifiedTimers() {
         try {
