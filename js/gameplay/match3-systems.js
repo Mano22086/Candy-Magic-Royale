@@ -416,7 +416,7 @@
     chocolate_fountain: {
       id: "chocolate_fountain",
       nameAr: "نافورة الشوكولاتة",
-      imgSrc: "./mega_pack/10_obstacles_all/smart_obs_07_chocolate_fountain.png",
+      imgSrc: "./public/assets/blockers_v5/21_chocolate_fountain_1f.webp",
       hp: 2,
       adj: true,
       self: false,
