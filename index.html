@@ -11575,6 +11575,7 @@
           hp: uDef.indestructible ? Infinity : safeHp,
           maxHp: uDef.indestructible ? 999 : Math.max(safeHp, Number(uDef.maxHp || safeHp)),
           movable: Boolean(uDef.movable),
+          blocksGravity: Boolean(uDef.blocksGravity),
           spreads: Boolean(uDef.spreads),
           specialOnly: Boolean(uDef.specialOnly),
           indestructible: Boolean(uDef.indestructible),
@@ -12275,7 +12276,8 @@
           };
           const requestedExits = [...new Set((cfg.exitCols || []).filter(isSafeExitColumn))];
           const fallbackExits = Array.from({ length: COLS }, (_, c) => c).filter(isSafeExitColumn);
-          cfg.exitCols = (requestedExits.length ? requestedExits : fallbackExits).slice(0, 3);
+          const sorted = [...(requestedExits.length ? requestedExits : fallbackExits)].sort((a,b)=>a-b);
+          cfg.exitCols = sorted.length <= 3 ? sorted : [sorted[0], sorted[Math.floor((sorted.length-1)/2)], sorted[sorted.length-1]];
           for (const ec of cfg.exitCols) {
             for (let r = ROWS - 1; r >= 0; r--) {
               if (board[r][ec]) {
@@ -13838,7 +13840,8 @@
               let srcR = -1;
               for (let rr = r - 1; rr >= 0; rr--) {
                 const up = game.board[rr][c];
-                if (!up) continue;
+                if (!up) break;
+                if (up.overlay?.blocksGravity) break;
                 if (up.obstacle) {
                   if (up.obstacle.movable) {
                     srcR = rr;
@@ -13927,6 +13930,7 @@
                 const diag = game.board[r - 1]?.[sc];
                 if (!diag) continue;
 
+                if (diag.overlay?.blocksGravity) continue;
                 if (diag.obstacle && diag.obstacle.movable) {
                   const belowDiag = game.board[r]?.[sc];
                   const diagSupported = !belowDiag || Boolean(belowDiag.piece || belowDiag.obstacle);
@@ -13975,8 +13979,9 @@
               const cell = game.board[r][c];
               if (!cell) continue;
               if (cell.obstacle) break;
+              if (cell.overlay?.blocksGravity && cell.piece) break;
               if (!cell.piece) {
-                const isCollectorLane = Array.isArray(game.config?.exitCols) && game.config.exitCols.includes(c);
+                const isCollectorLane = Boolean(game.board.some(row => row[c]?.exitPortal));
                 const shouldSpawnDrop = Boolean(colGoal && !spawnedDropThisColumn && isCollectorLane &&
                   (colGoal.spawnedCount || 0) < colGoal.target);
                 let p;
@@ -14431,7 +14436,7 @@
         return false;
       }
 
-      function postTurnObstacleTick() {
+      function postTurnObstacleTick(playerMatched = false) {
         const R = game.rows || 10;
         const C = game.cols || 8;
         game.turnCounter++;
@@ -14446,12 +14451,16 @@
         }
 
         // Bubblegum launcher: one random eligible cell every four resolved player turns.
-        if (game.turnCounter % 4 === 0) {
+        if (playerMatched) {
           const sources = [];
           const targets = [];
           for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
             const cell = game.board[r]?.[c];
-            if (cell?.obstacle?.type === "bubblegum_gem") sources.push({r,c});
+            if (cell?.obstacle?.type === "bubblegum_gem") {
+              const gum = cell.obstacle;
+              gum.matchCharge = (gum.matchCharge || 0) + 1;
+              if (gum.matchCharge >= 4) sources.push({r,c});
+            }
             if (cell && !cell.obstacle && !cell.overlay && !cell.floorBlocker &&
                 cell.piece && !cell.piece.special && !cell.piece.kind) targets.push({r,c});
           }
@@ -14459,6 +14468,7 @@
             const s = sources[Math.floor(Math.random()*sources.length)];
             const t = targets[Math.floor(Math.random()*targets.length)];
             const cell = game.board[t.r][t.c];
+            game.board[s.r][s.c].obstacle.matchCharge = 0;
             cell.piece = null;
             cell.obstacle = makeObstacle("bubblegum_gem", 1, t.r, t.c);
             game.chocolateOozes.push({
@@ -14468,6 +14478,34 @@
             });
             const goal = game.goals.find(g => g.kind === "clear_obstacle" && g.id === "bubblegum_gem");
             if (goal) { goal.remaining++; goal.target++; }
+            game.dirty = true;
+          }
+        }
+
+        // Each mixer charges once per successful player match, never per cascade.
+        if (playerMatched) {
+          for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+            const mixer = game.board[r]?.[c]?.obstacle;
+            if (mixer?.type !== "arcane_mixer") continue;
+            mixer.matchCharge = (mixer.matchCharge || 0) + 1;
+            if (mixer.matchCharge < 4) continue;
+            const candidates = [];
+            for (let nr = Math.max(0,r-2); nr <= Math.min(R-1,r+2); nr++)
+              for (let nc = Math.max(0,c-2); nc <= Math.min(C-1,c+2); nc++) {
+                const t = game.board[nr]?.[nc];
+                if (t && !t.obstacle && !t.overlay && !t.floorBlocker && t.piece &&
+                    !t.piece.special && !t.piece.kind) candidates.push({r:nr,c:nc});
+              }
+            if (!candidates.length) continue;
+            const t = candidates[Math.floor(Math.random()*candidates.length)];
+            const cell = game.board[t.r][t.c];
+            const special = ["striped_h","striped_v","wrapped","fish"][Math.floor(Math.random()*4)];
+            const p = makePiece(cell.piece.color, special);
+            p.x = p.tx = game.offsetX + t.c*game.cellPx;
+            p.y = p.ty = game.offsetY + t.r*game.cellPx;
+            cell.piece = p;
+            mixer.matchCharge = 0;
+            spawnParticles(t.r,t.c,"#facc15",12,"sparkle");
             game.dirty = true;
           }
         }
@@ -14860,7 +14898,7 @@
             return true;
           }
 
-          const tick = postTurnObstacleTick();
+          const tick = postTurnObstacleTick(!isFreeGlove && matches.length > 0);
           updateGameHud();
 
           if (tick.bombExploded) {
@@ -15620,6 +15658,12 @@
         }
         ctx.translate(cx, cy);
         ctx.scale(scaleX * tileFill, scaleY * tileFill);
+        if (["gilded_cage","berry_glaze_shell","silk_ribbon_seal"].includes(bId)) {
+          ctx.beginPath();
+          ctx.rect(-drawW*.5,-drawH*.5,drawW,drawH);
+          ctx.ellipse(0,0,drawW*.29,drawH*.29,0,0,Math.PI*2);
+          ctx.clip("evenodd");
+        }
         ctx.drawImage(sheet, frame * fw, 0, fw, fh, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
         if (hitFlash > 0.02) {
           ctx.globalCompositeOperation = "lighter";
