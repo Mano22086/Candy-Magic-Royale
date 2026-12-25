@@ -1480,7 +1480,7 @@
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const it = state.grid[r]?.[c];
-        if (it && (it.obs === "roots" || it.obs === "quicksand" || it.obs === "dark_chocolate")) {
+        if (it && (it.obs === "roots" || it.obs === "quicksand")) {
           const spreadType = it.obs;
           for (const [dr, dc] of [
             [-1, 0],
