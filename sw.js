@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'cmr-v5.4-preserve-underlay';
+const CACHE_VERSION = 'cmr-v5.5-solid-match-fix';
 const CORE_SHELL = [
   './',
   './index.html',
