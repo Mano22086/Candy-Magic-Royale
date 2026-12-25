@@ -12222,6 +12222,22 @@
           }
         }
 
+        // Place a mixer at an upper edge on selected stages, preserving existing layouts.
+        if (sNum >= 51 && sNum % 10 === 1) {
+          const existing = board.flat().some(cell => cell?.obstacle?.type === "arcane_mixer");
+          if (!existing) {
+            const slots = [];
+            for (let rr=0; rr<Math.min(2,ROWS); rr++) for (const cc of [0,COLS-1]) {
+              const cell=board[rr]?.[cc];
+              if (cell && !cell.obstacle && !cell.overlay && !cell.floorBlocker) slots.push({r:rr,c:cc});
+            }
+            if (slots.length) {
+              const pos=slots[(Math.floor(sNum/10))%slots.length];
+              board[pos.r][pos.c].obstacle=makeObstacle("arcane_mixer",5,pos.r,pos.c);
+            }
+          }
+        }
+
         // Count EXACT placed Royal Obstacles across the 8x10 board
         const placedCounts = {};
         for (let r = 0; r < ROWS; r++) {
@@ -14472,7 +14488,7 @@
             cell.piece = null;
             cell.obstacle = makeObstacle("bubblegum_gem", 1, t.r, t.c);
             game.chocolateOozes.push({
-              fromX: game.offsetX+(s.c+0.5)*game.cellPx, fromY: game.offsetY+(s.r+0.5)*game.cellPx,
+              gum: true, fromX: game.offsetX+(s.c+0.5)*game.cellPx, fromY: game.offsetY+(s.r+0.5)*game.cellPx,
               toX: game.offsetX+(t.c+0.5)*game.cellPx, toY: game.offsetY+(t.r+0.5)*game.cellPx,
               startTs: performance.now(), durationMs: 320, cellPx: game.cellPx
             });
@@ -16015,7 +16031,7 @@
             if (u >= 1) { game.chocolateOozes.splice(i, 1); continue; }
             const ease = 1 - Math.pow(1 - u, 3);
             const x = fx.fromX + (fx.toX - fx.fromX) * ease;
-            const y = fx.fromY + (fx.toY - fx.fromY) * ease;
+            const y = fx.fromY + (fx.toY - fx.fromY) * ease - Math.sin(Math.PI*u)*fx.cellPx*0.65;
             const dx = fx.toX - fx.fromX, dy = fx.toY - fx.fromY;
             const len = Math.max(1, Math.hypot(dx, dy));
             const wobble = Math.sin(u * Math.PI * 4) * (1 - u) * fx.cellPx * 0.08;
@@ -16023,13 +16039,13 @@
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
             ctx.globalAlpha = 0.9 * (1 - u * 0.12);
-            ctx.strokeStyle = "#4b2415";
+            ctx.strokeStyle = fx.gum ? "#ec4899" : "#4b2415";
             ctx.lineWidth = fx.cellPx * (0.12 + 0.13 * Math.sin(Math.PI * u));
             ctx.beginPath();
             ctx.moveTo(fx.fromX, fx.fromY);
             ctx.quadraticCurveTo((fx.fromX + x) * 0.5 - (dy / len) * wobble, (fx.fromY + y) * 0.5 + (dx / len) * wobble, x, y);
             ctx.stroke();
-            ctx.fillStyle = "#6f351b";
+            ctx.fillStyle = fx.gum ? "#f9a8d4" : "#6f351b";
             ctx.beginPath();
             ctx.ellipse(x, y, fx.cellPx * (0.12 + 0.09 * u), fx.cellPx * (0.10 + 0.07 * u), 0, 0, Math.PI * 2);
             ctx.fill();
