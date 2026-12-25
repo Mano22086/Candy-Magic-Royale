@@ -10259,25 +10259,50 @@
       let profileAvOffset = 0;
       let profileFrOffset = 0;
       // Development branch only. Never merge with this flag enabled.
+      let devPickCleanup = null;
       function openDevPanel() {
         if (!CMR_DEV) return;
+        if (devPickCleanup) devPickCleanup();
+        const playing = activeScreen === "playing" && game.state === "playing";
+        if (playing) game.state = "paused";
         const overlay = document.createElement("div");
-        overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#140a26cc;display:flex;align-items:center;justify-content:center;padding:16px;";
-        const panel = document.createElement("div");
-        panel.dir = "rtl";
-        panel.style.cssText = "background:#30104e;color:#fff;border:2px solid #e8b94c;border-radius:18px;padding:16px;width:min(100%,360px);max-height:85dvh;overflow:auto;display:grid;gap:10px;font: bold 16px sans-serif;";
-        const title = document.createElement("strong"); title.textContent = "أدوات المطوّر — اختبار"; panel.append(title);
-        const add = (label, fn) => { const b = document.createElement("button"); b.type="button"; b.textContent=label; b.style.cssText="padding:10px;border-radius:9px;border:1px solid #e8b94c;background:#61229a;color:white;font-weight:bold;"; b.onclick=fn; panel.append(b); };
-        const num = (value, min, max) => { const n=document.createElement("input"); n.type="number"; n.min=min; n.max=max; n.value=value; n.style.cssText="padding:8px;background:white;color:#211032;border-radius:6px;"; panel.append(n); return n; };
-        const stage = num(game.stageNumber || 1,1,10000);
-        add("ابدأ المرحلة", () => { const n=Number(stage.value); if(!Number.isInteger(n)||n<1||n>10000)return; overlay.remove(); closeModal(); startStage(n); });
-        if (activeScreen === "playing" && game.state === "playing") {
-          const moves=num(game.movesLeft,1,999);
-          add("تعديل الحركات",()=>{const n=Number(moves.value);if(!Number.isInteger(n)||n<1||n>999||game.state!=="playing")return;game.movesLeft=n;game.lowMovesWarned=false;updateGameHud();overlay.remove();});
-          add("إعادة المرحلة",()=>{overlay.remove();startStage(game.stageNumber);});
+        overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#140a26cc;display:flex;align-items:center;justify-content:center;padding:12px;";
+        const panel = document.createElement("div"); panel.dir="rtl";
+        panel.style.cssText="background:#30104e;color:white;border:2px solid #e8b94c;border-radius:18px;padding:14px;width:min(100%,380px);max-height:85dvh;overflow:auto;display:grid;gap:8px;font: bold 15px sans-serif;";
+        const label = (t) => { const e=document.createElement("strong");e.textContent=t;panel.append(e); };
+        const add = (t,fn) => {const e=document.createElement("button");e.type="button";e.textContent=t;e.style.cssText="padding:10px;background:#61229a;color:white;border:1px solid #e8b94c;border-radius:8px;";e.onclick=fn;panel.append(e);};
+        const num=(t,v,min,max)=>{label(t);const e=document.createElement("input");e.type="number";e.min=min;e.max=max;e.value=v;e.style.cssText="padding:8px;background:white;color:#211032;";panel.append(e);return ()=>{const n=Number(e.value);return Number.isInteger(n)&&n>=min&&n<=max?n:null;};};
+        const close=()=>{overlay.remove();if(playing&&game.state==="paused")game.state="playing";};
+        label("أدوات المطوّر — نسخة اختبار");
+        const stage=num("رقم المرحلة",game.stageNumber||1,1,10000);
+        add("ابدأ المرحلة",()=>{const n=stage();if(n===null)return;close();startStage(n);});
+        label("موارد اللاعب (اختبار مؤقت)");
+        const coins=num("العملات",player.coins||0,0,999999);
+        const gems=num("الجواهر",player.gems||0,0,999999);
+        const hearts=num("القلوب",player.hearts||0,0,MAX_HEARTS);
+        const boosters={}; for(const k of ["hammer","swap","rocket","wrapped","wand"]) boosters[k]=num(k,player.boosters?.[k]||0,0,9999);
+        add("تطبيق الموارد",()=>{if([coins(),gems(),hearts(),...Object.values(boosters).map(f=>f())].some(v=>v===null))return;player.coins=coins();player.gems=gems();player.hearts=hearts();player.boosters={...player.boosters};for(const k in boosters)player.boosters[k]=boosters[k]();renderLobbyBars();if(playing)updateBoosterDockUI();close();});
+        if(playing){
+          const moves=num("الحركات",game.movesLeft,1,999);
+          add("تطبيق الحركات",()=>{const n=moves();if(n===null)return;game.movesLeft=n;game.lowMovesWarned=false;updateGameHud();close();});
+          const score=num("النقاط",game.score||0,0,99999999);
+          add("تطبيق النقاط",()=>{const n=score();if(n===null)return;game.score=n;updateGameHud();close();});
+          const pick=(name,edit)=>{close();const tip=document.createElement("button");tip.textContent="اختار خلية: "+name+" — إلغاء";tip.style.cssText="position:fixed;top:8px;left:10%;width:80%;z-index:99999;padding:10px;background:#50128c;color:#ffe58b;border:2px solid #e8b94c;border-radius:10px;";document.body.append(tip);
+            const cleanup=()=>{boardCanvas.removeEventListener("pointerdown",handler,true);tip.remove();devPickCleanup=null;};
+            const handler=(ev)=>{ev.preventDefault();ev.stopImmediatePropagation();if(game.state!=="playing")return;const p=pointerToCell(ev);if(!p)return;const cell=game.board?.[p.r]?.[p.c];if(!cell)return;edit(cell,p.r,p.c);game.dirty=true;updateGameHud();cleanup();};
+            devPickCleanup=cleanup;tip.onclick=cleanup;boardCanvas.addEventListener("pointerdown",handler,true);
+          };
+          add("حذف قطعة الحلوى",()=>pick("حذف قطعة",(c)=>{c.piece=null;}));
+          add("حذف العائق والطبقات",()=>pick("حذف عائق",(c,r,col)=>{let o=c.obstacle;if(o?.isCakeProxy)o=game.board[o.anchorR]?.[o.anchorC]?.obstacle;if(o?.uid){for(const row of game.board)for(const x of row)if(x?.obstacle?.uid===o.uid)x.obstacle=null;}c.overlay=null;c.floorBlocker=null;}));
+          const color=document.createElement("select");color.style.cssText="padding:8px;color:#211032;background:white;";for(const c of game.activeColors){const o=document.createElement("option");o.value=c;o.textContent=c;color.append(o);}panel.append(color);
+          const special=document.createElement("select");special.style.cssText=color.style.cssText;for(const [v,t] of [["","عادية"],["striped_h","مخططة أفقي"],["striped_v","مخططة رأسي"],["wrapped","قنبلة"],["fish","سمكة"],["color_bomb","كرة ألوان"]]){const o=document.createElement("option");o.value=v;o.textContent=t;special.append(o);}panel.append(special);
+          add("وضع حلوى في خلية",()=>{const c=color.value,sp=special.value||null;pick("وضع حلوى",(cell,r,col)=>{if(cell.obstacle||cell.overlay||cell.floorBlocker)return;const p=makePiece(c,sp);p.x=p.tx=game.offsetX+col*game.cellPx;p.y=p.ty=game.offsetY+r*game.cellPx;cell.piece=p;});});
+          add("تصفير الأهداف",()=>{for(const g of game.goals){g.remaining=0;g._hudRemaining=0;}updateGameHud();close();});
+          add("اختبار الفوز",()=>{close();finishStageVictory();});
+          add("اختبار الخسارة",()=>{close();finishStageDefeat(true);});
+          add("إعادة المرحلة",()=>{close();startStage(game.stageNumber);});
         }
-        add("إغلاق",()=>overlay.remove());
-        overlay.append(panel); document.body.append(overlay);
+        add("إغلاق",close);overlay.append(panel);document.body.append(overlay);
       }
       if (CMR_DEV) {
         const launch = document.createElement("button");
