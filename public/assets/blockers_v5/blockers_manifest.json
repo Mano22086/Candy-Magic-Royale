@@ -1,0 +1,332 @@
+{
+  "version": "5.0.0",
+  "pack": "blockers_v5",
+  "tileCount": 32,
+  "spriteFiles": 31,
+  "description": "Candy Magic Royale 32-Tile Blocker Pack (v5) with 18x3 Damage States + Chocolate/Ice Progression + Exit Gates + Ultra-Slim Cannon",
+  "sprites": {
+    "01_ice_layer_2f": {
+      "file": "01_ice_layer_2f.webp",
+      "frames": 2,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 512,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 0
+    },
+    "02_frosting_block_3f": {
+      "file": "02_frosting_block_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 1
+    },
+    "03_toffee_swirl_3f": {
+      "file": "03_toffee_swirl_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 2
+    },
+    "04_magic_mixer_3f": {
+      "file": "04_magic_mixer_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 3
+    },
+    "05_marmalade_bubble_3f": {
+      "file": "05_marmalade_bubble_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 4
+    },
+    "06_licorice_swirl_3f": {
+      "file": "06_licorice_swirl_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 5
+    },
+    "07_licorice_lock_3f": {
+      "file": "07_licorice_lock_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 6
+    },
+    "08_cupcake_block_3f": {
+      "file": "08_cupcake_block_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 7
+    },
+    "09_wafer_block_3f": {
+      "file": "09_wafer_block_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 8
+    },
+    "10_honeycomb_overlay_3f": {
+      "file": "10_honeycomb_overlay_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 9
+    },
+    "11_bubblegum_pop_3f": {
+      "file": "11_bubblegum_pop_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 10
+    },
+    "12_sugar_crate_3f": {
+      "file": "12_sugar_crate_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 11
+    },
+    "13_mystery_egg_3f": {
+      "file": "13_mystery_egg_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 12
+    },
+    "14_time_bomb_3f": {
+      "file": "14_time_bomb_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 13
+    },
+    "15_candy_roll_3f": {
+      "file": "15_candy_roll_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 14
+    },
+    "16_marshmallow_block_3f": {
+      "file": "16_marshmallow_block_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 15
+    },
+    "17_caramel_cup_3f": {
+      "file": "17_caramel_cup_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 16
+    },
+    "18_color_locked_crystal_3f": {
+      "file": "18_color_locked_crystal_3f.webp",
+      "frames": 3,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 768,
+      "height": 256,
+      "source": "damage_sheet",
+      "row": 17
+    },
+    "19_dark_chocolate_1f": {
+      "file": "19_dark_chocolate_1f.webp",
+      "frames": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 256,
+      "height": 256,
+      "source": "main_sheet",
+      "row": 2,
+      "col": 0
+    },
+    "20_white_chocolate_1f": {
+      "file": "20_white_chocolate_1f.webp",
+      "frames": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 256,
+      "height": 256,
+      "source": "main_sheet",
+      "row": 2,
+      "col": 1
+    },
+    "21_chocolate_fountain_1f": {
+      "file": "21_chocolate_fountain_1f.webp",
+      "frames": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 256,
+      "height": 256,
+      "source": "main_sheet",
+      "row": 2,
+      "col": 2
+    },
+    "22_candy_cane_fence_1f": {
+      "file": "22_candy_cane_fence_1f.webp",
+      "frames": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 256,
+      "height": 256,
+      "source": "main_sheet",
+      "row": 3,
+      "col": 3
+    },
+    "23_conveyor_belt_1f": {
+      "file": "23_conveyor_belt_1f.webp",
+      "frames": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 256,
+      "height": 256,
+      "source": "main_sheet",
+      "row": 5,
+      "col": 2
+    },
+    "24_candy_dispenser_1f": {
+      "file": "24_candy_dispenser_1f.webp",
+      "frames": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 256,
+      "height": 256,
+      "source": "main_sheet",
+      "row": 5,
+      "col": 3
+    },
+    "25_goal_cherry_1f": {
+      "file": "25_goal_cherry_1f.webp",
+      "frames": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 256,
+      "height": 256,
+      "source": "main_sheet",
+      "row": 6,
+      "col": 1
+    },
+    "26_goal_hazelnut_1f": {
+      "file": "26_goal_hazelnut_1f.webp",
+      "frames": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 256,
+      "height": 256,
+      "source": "main_sheet",
+      "row": 6,
+      "col": 2
+    },
+    "27_goal_strawberry_1f": {
+      "file": "27_goal_strawberry_1f.webp",
+      "frames": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 256,
+      "height": 256,
+      "source": "main_sheet",
+      "row": 6,
+      "col": 3
+    },
+    "28_exit_gate_cherry_1f": {
+      "file": "28_exit_gate_cherry_1f.webp",
+      "frames": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 256,
+      "height": 256,
+      "source": "main_sheet",
+      "row": 7,
+      "col": 0
+    },
+    "29_exit_gate_hazelnut_1f": {
+      "file": "29_exit_gate_hazelnut_1f.webp",
+      "frames": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 256,
+      "height": 256,
+      "source": "main_sheet",
+      "row": 7,
+      "col": 1
+    },
+    "30_exit_gate_strawberry_1f": {
+      "file": "30_exit_gate_strawberry_1f.webp",
+      "frames": 1,
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "width": 256,
+      "height": 256,
+      "source": "main_sheet",
+      "row": 7,
+      "col": 2
+    },
+    "31_cannon_muzzle_bar_1f": {
+      "file": "31_cannon_muzzle_bar_1f.webp",
+      "frames": 1,
+      "frameWidth": 256,
+      "frameHeight": 128,
+      "width": 256,
+      "height": 128,
+      "source": "main_sheet",
+      "row": 7,
+      "col": 3
+    }
+  }
+}

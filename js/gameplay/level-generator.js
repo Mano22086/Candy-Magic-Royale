@@ -1,6 +1,19 @@
 /* ============================================================================
- * Candy Magic Royale — Deterministic Anti-Repetition Infinite Level Generator
- * Covers Sections 25, 53, 68, 71 of the Addendum Specification.
+ * Candy Magic Royale — Candy Crush Style Deterministic Level Generator (v5.1)
+ * 1:1 10x8 Board Architecture supporting Stages 1 → 10,000+ (and ∞):
+ *   - Stage 1      : 0 blockers (pure joy intro)
+ *   - Stage 2-4    : 4-6 light Ice tiles
+ *   - Stage 5-39   : Heavy Ice + Chocolate + crisp Candy Crush starter layouts
+ *                    (bottom rows, staircases, twin wings, vertical curtains, checkerboards)
+ *   - Stage 40+    : Iconic Candy Crush 12-Archetype Rotation (featuring the
+ *                    signature `layered_strata_2_3`: 2 bottom full rows of Blocker A
+ *                    + 3 full rows directly above of Blocker B, plus Side Fortress,
+ *                    Split Chamber, Perimeter Ring, Center Cross, Checkerboard Mosaic,
+ *                    Double Horizontal Bands, Twin Wings, Vertical Curtains, Center Island!)
+ *   - Stage 51+    : Drop Goals (cherry/hazelnut/strawberry) + transparent Exit Gates
+ *   - Stage 150+   : Ultra-slim top-edge Royal Candy Cannon (every 4 moves) + Fences
+ *   - Heavy Ice + Chocolate priority maintained across Levels 5–250 & all 32 tiles to 10,000+
+ *   - Zero repetition between adjacent levels (shape & pattern & blocker subset)
  * Pure UMD module usable in browser (window.CMRLevelGenerator) & Node tests.
  * ========================================================================== */
 (function (root, factory) {
@@ -18,10 +31,9 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function (blockersCfg) {
   "use strict";
 
-  const ROWS = 9;
+  const ROWS = 10;
   const COLS = 8;
 
-  // Deterministic PRNG: mulberry32(levelNumber * 2654435761)
   function mulberry32(seed) {
     let a = seed >>> 0;
     return function () {
@@ -47,236 +59,259 @@
     "zigzag",
   ]);
 
+  // 12 authentic Candy Crush Saga structural blocker archetypes
   const PLACEMENT_PATTERNS = Object.freeze([
-    "corner_cluster",
-    "bottom_wall",
-    "top_wall",
-    "center_island",
-    "outer_ring",
-    "diagonal_band",
-    "checkerboard",
-    "twin_columns",
-    "horizontal_bands",
-    "vertical_split",
-    "concentric_fortress",
-    "scattered_symmetric",
+    "layered_strata_2_3",       // Bottom 2 full rows Blocker A + 3 full rows directly above Blocker B (Lv 40+!)
+    "side_fortress_frame",      // Outer L/R alternating walls + 2 bottom horizontal rows
+    "split_chamber_half",       // Playfield left/right + solid grid chamber other half w/ candy pockets
+    "corner_staircase",         // Bottom-left/right stepped frosting/choco staircase + ice row
+    "perimeter_ring_frame",     // Full border frame alternating 2 blockers + inner locked accent
+    "center_cross_vault",       // Symmetrical center cross (+) + optional 4 corner anchors
+    "checkerboard_mosaic",      // Bottom 3-4 rows rich alternating 2-3 blocker mosaic w/ candy windows
+    "twin_side_wings",          // Symmetrical mid-board wing bastions + corner anchors
+    "double_horizontal_bands",  // Bottom 2 rows + mid 1-2 rows separated by candy runway
+    "twin_vertical_curtains",   // Full-height L/R vertical blocker bars + center candy highway
+    "bottom_strata_classic",    // Classic Lv 5-39 bottom 2-3 row dual-blocker deck
+    "royal_center_island",      // Centered 3x4 fortress core surrounded by ice/overlay halo
   ]);
 
   const SYMMETRY_TRANSFORMS = Object.freeze(["none", "flipH", "flipV", "flipBoth"]);
 
   const OBJECTIVE_MODES = Object.freeze([
     "clear_ice",
-    "clear_jelly",
     "break_blockers",
     "collect_drops",
     "mixed_mode",
   ]);
 
+  const DROP_GOAL_TYPES = Object.freeze(["cherry", "hazelnut", "strawberry"]);
+
+  // Archetypes that read best on crisp wall-to-wall rectangular boards
+  const RECT_PREFERRED_PATTERNS = new Set([
+    "layered_strata_2_3",
+    "side_fortress_frame",
+    "split_chamber_half",
+    "perimeter_ring_frame",
+    "checkerboard_mosaic",
+    "double_horizontal_bands",
+  ]);
+
   function getBracketForLevel(levelNumber) {
     const lvl = Math.max(1, Math.floor(Number(levelNumber) || 1));
-    if (lvl <= 10) {
+    if (lvl === 1) {
       return {
-        id: "1-10",
-        pool: ["sugar_frost_glass"],
-        minTypes: 1,
-        maxTypes: 1,
+        id: "1",
+        pool: [],
+        minTypes: 0,
+        maxTypes: 0,
         maxHp: 1,
-        densityMin: 0.15,
-        densityMax: 0.20,
-        allowDoubleStack: false,
-        allowTripleStack: false,
+        densityMin: 0,
+        densityMax: 0,
+        allowDropGoals: false,
+        allowCannon: false,
         allowFences: false,
-        mixedChance: 0,
         colorsCount: 4,
       };
     }
-    if (lvl <= 100) {
-      const pool = ["sugar_frost_glass", "royal_jelly_tile", "whipped_cream_block"];
-      if (lvl >= 24) pool.push("biscuit_fortress");
-      if (lvl >= 42) pool.push("velvet_caramel_cube");
-      if (lvl >= 65) pool.push("berry_glaze_shell");
+    if (lvl <= 4) {
       return {
-        id: "11-100",
-        pool,
+        id: "2-4",
+        pool: ["ice_layer_2_dark"],
         minTypes: 1,
-        maxTypes: 2,
+        maxTypes: 1,
         maxHp: 2,
-        densityMin: 0.15,
-        densityMax: 0.25,
-        allowDoubleStack: false,
-        allowTripleStack: false,
+        densityMin: 1.0,
+        densityMax: 1.0,
+        allowDropGoals: false,
+        allowCannon: false,
         allowFences: false,
-        mixedChance: 0.15,
-        colorsCount: 5,
+        colorsCount: 4,
       };
     }
-    if (lvl <= 300) {
-      const pool = [
-        "sugar_frost_glass",
-        "royal_jelly_tile",
-        "whipped_cream_block",
-        "biscuit_fortress",
-        "velvet_caramel_cube",
-        "gilded_cage",
-        "molten_fudge",
-        "royal_honey_spread",
-        "sapphire_crystal",
-        "silk_ribbon_seal",
-        "crowned_bomb",
-        "licorice_pinwheel",
-        "locked_velvet_box",
-        "bubblegum_gem",
-      ];
+    if (lvl <= 15) {
+      const pool = ["ice_layer_2_dark", "dark_chocolate", "white_chocolate"];
+      if (lvl >= 6) pool.push("frosting_block");
+      if (lvl >= 8) pool.push("sugar_crate");
+      if (lvl >= 10) pool.push("wafer_block");
+      if (lvl >= 14) pool.push("marshmallow_block");
       return {
-        id: "101-300",
+        id: "5-15",
         pool,
         minTypes: 2,
         maxTypes: 3,
-        maxHp: 3,
-        densityMin: 0.25,
-        densityMax: 0.35,
-        allowDoubleStack: false,
-        allowTripleStack: false,
+        maxHp: 2,
+        densityMin: 0.18,
+        densityMax: 0.28,
+        allowDropGoals: false,
+        allowCannon: false,
         allowFences: false,
-        mixedChance: 0.25,
-        colorsCount: 5,
+        // Lv 5-10 stay 4 colors; Lv 11-15 mostly 4 with occasional 5 colors (never 6!)
+        colorsCount: lvl <= 10 ? 4 : (lvl % 3 === 0 ? 5 : 4),
       };
     }
-    if (lvl <= 500) {
+    if (lvl <= 39) {
       return {
-        id: "301-500",
+        id: "16-39",
         pool: [
-          "sugar_frost_glass",
-          "royal_jelly_tile",
-          "whipped_cream_block",
-          "biscuit_fortress",
-          "velvet_caramel_cube",
-          "sapphire_crystal",
-          "gilded_cage",
-          "berry_glaze_shell",
-          "silk_ribbon_seal",
-          "locked_velvet_box",
-          "molten_fudge",
-          "royal_honey_spread",
-          "licorice_pinwheel",
-          "crowned_bomb",
-          "bubblegum_gem",
+          "ice_layer_2_dark",
+          "dark_chocolate",
+          "white_chocolate",
+          "frosting_block",
+          "toffee_swirl",
+          "cupcake_block",
+          "wafer_block",
+          "sugar_crate",
+          "marshmallow_block",
+          "marmalade_bubble",
+          "licorice_swirl",
+          "licorice_lock",
+          "honeycomb_overlay",
         ],
         minTypes: 2,
         maxTypes: 3,
-        maxHp: 4,
-        densityMin: 0.30,
-        densityMax: 0.40,
-        allowDoubleStack: true,
-        allowTripleStack: false,
+        maxHp: 2,
+        densityMin: 0.22,
+        densityMax: 0.34,
+        allowDropGoals: false,
+        allowCannon: false,
         allowFences: false,
-        mixedChance: 0.30,
-        colorsCount: 6,
+        // Breather levels (x1, x2) drop back to 4 colors for juicy cascades!
+        colorsCount: lvl <= 20 ? (lvl % 10 === 1 || lvl % 10 === 2 ? 4 : 5) : (lvl % 10 === 1 || lvl % 10 === 2 ? 4 : 5),
       };
     }
-    if (lvl <= 1000) {
+    if (lvl <= 50) {
       return {
-        id: "501-1000",
+        id: "40-50",
         pool: [
-          "sugar_frost_glass",
-          "royal_jelly_tile",
-          "whipped_cream_block",
-          "biscuit_fortress",
-          "velvet_caramel_cube",
-          "sapphire_crystal",
-          "gilded_cage",
-          "berry_glaze_shell",
-          "silk_ribbon_seal",
-          "locked_velvet_box",
-          "molten_fudge",
-          "royal_honey_spread",
-          "licorice_pinwheel",
-          "crowned_bomb",
-          "bubblegum_gem",
-          "grand_cake_2x2",
-          "starlight_chest",
+          "ice_layer_2_dark",
+          "dark_chocolate",
+          "white_chocolate",
+          "frosting_block",
+          "toffee_swirl",
+          "cupcake_block",
+          "wafer_block",
+          "sugar_crate",
+          "marshmallow_block",
+          "marmalade_bubble",
+          "licorice_swirl",
+          "licorice_lock",
+          "honeycomb_overlay",
+        ],
+        minTypes: 2,
+        maxTypes: 3,
+        maxHp: 2,
+        densityMin: 0.26,
+        densityMax: 0.42,
+        allowDropGoals: false,
+        allowCannon: false,
+        allowFences: false,
+        colorsCount: lvl % 10 === 1 || lvl % 10 === 2 ? 4 : 5,
+      };
+    }
+    if (lvl <= 149) {
+      return {
+        id: "51-149",
+        pool: [
+          "ice_layer_2_dark",
+          "dark_chocolate",
+          "white_chocolate",
+          "chocolate_fountain",
+          "frosting_block",
+          "toffee_swirl",
+          "cupcake_block",
+          "wafer_block",
+          "sugar_crate",
+          "marshmallow_block",
+          "marmalade_bubble",
+          "licorice_swirl",
+          "licorice_lock",
+          "honeycomb_overlay",
+          "bubblegum_pop",
+          "mystery_egg",
         ],
         minTypes: 3,
         maxTypes: 4,
-        maxHp: 4,
-        densityMin: 0.35,
+        maxHp: 3,
+        densityMin: 0.32,
         densityMax: 0.50,
-        allowDoubleStack: true,
-        allowTripleStack: false,
+        allowDropGoals: true,
+        allowCannon: false,
         allowFences: false,
-        mixedChance: 0.35,
-        colorsCount: 6,
+        colorsCount: lvl <= 60 && (lvl % 10 === 1 || lvl % 10 === 2) ? 4 : 5,
       };
     }
-    if (lvl <= 1500) {
+    if (lvl <= 250) {
       return {
-        id: "1001-1500",
+        id: "150-250",
         pool: [
-          "sugar_frost_glass",
-          "royal_jelly_tile",
-          "whipped_cream_block",
-          "biscuit_fortress",
-          "velvet_caramel_cube",
-          "sapphire_crystal",
-          "gilded_cage",
-          "berry_glaze_shell",
-          "silk_ribbon_seal",
-          "locked_velvet_box",
-          "molten_fudge",
-          "royal_honey_spread",
-          "licorice_pinwheel",
-          "crowned_bomb",
-          "bubblegum_gem",
-          "grand_cake_2x2",
-          "starlight_chest",
-          "fudge_fountain",
-          "arcane_mixer",
+          "ice_layer_2_dark",
+          "dark_chocolate",
+          "white_chocolate",
+          "chocolate_fountain",
+          "frosting_block",
+          "toffee_swirl",
+          "cupcake_block",
+          "wafer_block",
+          "sugar_crate",
+          "marshmallow_block",
+          "marmalade_bubble",
+          "licorice_swirl",
+          "licorice_lock",
+          "honeycomb_overlay",
+          "bubblegum_pop",
+          "mystery_egg",
+          "time_bomb",
+          "magic_mixer",
+          "color_locked_crystal",
+          "caramel_cup",
+          "candy_roll",
+          "conveyor_belt",
         ],
         minTypes: 3,
         maxTypes: 4,
-        maxHp: 5,
-        densityMin: 0.40,
-        densityMax: 0.55,
-        allowDoubleStack: true,
-        allowTripleStack: true,
-        allowFences: false,
-        mixedChance: 0.38,
-        colorsCount: 6,
+        maxHp: 3,
+        densityMin: 0.34,
+        densityMax: 0.52,
+        allowDropGoals: true,
+        allowCannon: true,
+        allowFences: true,
+        colorsCount: 5,
       };
     }
     return {
-      id: "1501+",
+      id: "251+",
       pool: [
-        "sugar_frost_glass",
-        "royal_jelly_tile",
-        "whipped_cream_block",
-        "biscuit_fortress",
-        "velvet_caramel_cube",
-        "sapphire_crystal",
-        "gilded_cage",
-        "berry_glaze_shell",
-        "silk_ribbon_seal",
-        "locked_velvet_box",
-        "molten_fudge",
-        "royal_honey_spread",
-        "licorice_pinwheel",
-        "crowned_bomb",
-        "bubblegum_gem",
-        "grand_cake_2x2",
-        "starlight_chest",
-        "fudge_fountain",
-        "arcane_mixer",
-        "candy_cane_fence",
+        "ice_layer_2_dark",
+        "dark_chocolate",
+        "white_chocolate",
+        "chocolate_fountain",
+        "frosting_block",
+        "toffee_swirl",
+        "cupcake_block",
+        "wafer_block",
+        "sugar_crate",
+        "marshmallow_block",
+        "marmalade_bubble",
+        "licorice_swirl",
+        "licorice_lock",
+        "honeycomb_overlay",
+        "bubblegum_pop",
+        "mystery_egg",
+        "time_bomb",
+        "magic_mixer",
+        "color_locked_crystal",
+        "caramel_cup",
+        "candy_roll",
+        "conveyor_belt",
       ],
       minTypes: 3,
       maxTypes: 4,
-      maxHp: 5,
-      densityMin: 0.45,
-      densityMax: 0.60,
-      allowDoubleStack: true,
-      allowTripleStack: true,
+      maxHp: 4,
+      densityMin: 0.36,
+      densityMax: 0.54,
+      allowDropGoals: true,
+      allowCannon: true,
       allowFences: true,
-      mixedChance: 0.40,
       colorsCount: 6,
     };
   }
@@ -301,7 +336,7 @@
     } else if (shape === "u_shape") {
       for (let r = 0; r <= 2; r++) for (let c = 2; c <= cols - 3; c++) mask[r][c] = 0;
     } else if (shape === "hourglass") {
-      for (let c of [0, cols - 1]) {
+      for (const c of [0, cols - 1]) {
         mask[Math.floor(mr)][c] = 0;
         mask[Math.floor(mr) - 1][c] = 0;
         mask[Math.floor(mr) + 1][c] = 0;
@@ -310,7 +345,6 @@
       for (let r = 2; r <= rows - 3; r++) mask[r][Math.floor(cols / 2)] = 0;
     } else if (shape === "split_horizontal") {
       for (let c = 1; c <= cols - 2; c++) mask[Math.floor(rows / 2)][c] = 0;
-      // Keep central drop columns open so gravity always works
       mask[Math.floor(rows / 2)][0] = 1;
       mask[Math.floor(rows / 2)][cols - 1] = 1;
       mask[Math.floor(rows / 2)][3] = 1;
@@ -346,66 +380,6 @@
     return out;
   }
 
-  function pickPatternCandidates(pattern, mask, rows = ROWS, cols = COLS) {
-    const mr = (rows - 1) / 2;
-    const mc = (cols - 1) / 2;
-    const cells = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        if (mask[r][c] !== 1) continue;
-        let match = false;
-        switch (pattern) {
-          case "corner_cluster":
-            match = (r <= 2 || r >= rows - 3) && (c <= 2 || c >= cols - 3);
-            break;
-          case "bottom_wall":
-            match = r >= rows - 3;
-            break;
-          case "top_wall":
-            match = r <= 2;
-            break;
-          case "center_island":
-            match = Math.abs(r - mr) <= 1.8 && Math.abs(c - mc) <= 1.8;
-            break;
-          case "outer_ring":
-            match = r === 1 || r === rows - 2 || c === 1 || c === cols - 2;
-            break;
-          case "diagonal_band":
-            match = Math.abs(r - c) <= 1 || Math.abs(r + c - (cols - 1)) <= 1;
-            break;
-          case "checkerboard":
-            match = (r + c) % 2 === 0 && r >= 1 && r <= rows - 2;
-            break;
-          case "twin_columns":
-            match = c === 1 || c === 2 || c === cols - 2 || c === cols - 3;
-            break;
-          case "horizontal_bands":
-            match = r === 2 || r === 4 || r === rows - 3;
-            break;
-          case "vertical_split":
-            match = c === 3 || c === 4;
-            break;
-          case "concentric_fortress":
-            match = (r >= 2 && r <= rows - 3 && (c === 1 || c === cols - 2)) || (c >= 1 && c <= cols - 2 && (r === 2 || r === rows - 3));
-            break;
-          case "scattered_symmetric":
-          default:
-            match = r >= 1 && r <= rows - 2;
-            break;
-        }
-        if (match) cells.push({ r, c });
-      }
-    }
-    if (cells.length < 4) {
-      for (let r = 1; r < rows - 1; r++) {
-        for (let c = 1; c < cols - 1; c++) {
-          if (mask[r][c] === 1) cells.push({ r, c });
-        }
-      }
-    }
-    return cells;
-  }
-
   function countPlayableCells(mask) {
     let n = 0;
     for (let r = 0; r < mask.length; r++) {
@@ -416,6 +390,46 @@
     return n;
   }
 
+  // Authentic Candy Crush 10-level sawtooth difficulty curve:
+  // relief breathers right after peaks -> satisfying normal flow -> hard peaks -> relief!
+  function getDifficultyTier(levelNumber) {
+    const lvl = Math.max(1, Math.floor(Number(levelNumber) || 1));
+    if (lvl <= 10) return "relief";
+    const mod = lvl % 10;
+    if (lvl >= 100 && lvl % 50 === 0) return "super_hard";
+    if (mod === 1 || mod === 2) return "relief";
+    if (mod === 5 || mod === 0) return "hard";
+    return "normal";
+  }
+
+  function getPatternPoolForLevel(lvl) {
+    if (lvl <= 15) {
+      return [
+        "bottom_strata_classic",
+        "corner_staircase",
+        "twin_vertical_curtains",
+        "center_cross_vault",
+        "double_horizontal_bands",
+        "royal_center_island",
+      ];
+    }
+    if (lvl < 40) {
+      return [
+        "bottom_strata_classic",
+        "corner_staircase",
+        "twin_vertical_curtains",
+        "twin_side_wings",
+        "checkerboard_mosaic",
+        "center_cross_vault",
+        "double_horizontal_bands",
+        "royal_center_island",
+        "side_fortress_frame",
+      ];
+    }
+    // Level 40 → 10,000+: Full 12 Candy Crush Saga archetypes!
+    return PLACEMENT_PATTERNS;
+  }
+
   function generateCoreMeta(levelNumber, rng, recentHistory = []) {
     const lvl = Math.max(1, Math.floor(Number(levelNumber) || 1));
     const bracket = getBracketForLevel(lvl);
@@ -424,37 +438,107 @@
     const prevPatterns = recentHistory.slice(-3).map((x) => x.pattern);
     const prevSubsetKeys = recentHistory.slice(-2).map((x) => x.blockerSubsetKey);
 
-    // Levels 1-10: open board shapes (mostly full_rect or notched_corners, no duplicate adjacent)
-    const shapePool =
-      lvl <= 10
-        ? ["full_rect", "notched_corners", "islands", "staircase"]
-        : BOARD_SHAPES;
+    let pattern;
+    if (lvl === 1) {
+      pattern = "bottom_strata_classic";
+    } else if (lvl === 40) {
+      // Showcase the user's signature Candy Crush 2-bottom + 3-above stratified board!
+      pattern = "layered_strata_2_3";
+    } else {
+      const pPool = getPatternPoolForLevel(lvl);
+      const patternChoices = pPool.filter((p) => !prevPatterns.includes(p));
+      // From Lv 40..10,000 gently boost the signature 2+3 layered strata appearance (~1 in 5 levels when allowed)
+      if (
+        lvl > 40 &&
+        patternChoices.includes("layered_strata_2_3") &&
+        (lvl % 7 === 0 || rng() < 0.19)
+      ) {
+        pattern = "layered_strata_2_3";
+      } else {
+        pattern =
+          patternChoices[Math.floor(rng() * patternChoices.length)] ||
+          pPool[lvl % pPool.length];
+      }
+    }
+
+    // Choose board silhouette that showcases the selected Candy Crush pattern beautifully
+    let shapePool;
+    if (lvl <= 4 || lvl === 40) {
+      shapePool = ["full_rect"];
+    } else if (RECT_PREFERRED_PATTERNS.has(pattern)) {
+      shapePool = ["full_rect", "notched_corners", "frame_hole", "islands", "staircase"];
+    } else if (lvl <= 10) {
+      shapePool = ["full_rect", "notched_corners", "islands", "staircase"];
+    } else {
+      shapePool = BOARD_SHAPES;
+    }
     const shapeChoices = shapePool.filter((s) => !prevShapes.includes(s));
-    const shape = shapeChoices[Math.floor(rng() * shapeChoices.length)] || shapePool[0];
+    const shape =
+      lvl <= 4
+        ? (prevShapes.includes("full_rect") ? "notched_corners" : "full_rect")
+        : lvl === 40
+          ? (prevShapes.includes("full_rect") ? "notched_corners" : "full_rect")
+          : shapeChoices[Math.floor(rng() * shapeChoices.length)] || shapePool[0];
 
-    const patternChoices = PLACEMENT_PATTERNS.filter((p) => !prevPatterns.includes(p));
-    const pattern = patternChoices[Math.floor(rng() * patternChoices.length)] || PLACEMENT_PATTERNS[lvl % PLACEMENT_PATTERNS.length];
+    // Keep stratified bottom-heavy boards oriented upright (flipH ok, never flipV upside-down!)
+    const uprightOnly =
+      pattern === "layered_strata_2_3" ||
+      pattern === "bottom_strata_classic" ||
+      pattern === "side_fortress_frame" ||
+      pattern === "checkerboard_mosaic";
+    const symPool = lvl <= 10 ? ["none"] : uprightOnly ? ["none", "flipH"] : SYMMETRY_TRANSFORMS;
+    const symmetry = symPool[Math.floor(rng() * symPool.length)];
 
-    const symmetry = lvl <= 10 ? "none" : SYMMETRY_TRANSFORMS[Math.floor(rng() * SYMMETRY_TRANSFORMS.length)];
-
-    // Select active blocker subset strictly honoring anti-repetition window
     let chosenBlockers = [];
-    if (lvl <= 10) {
-      chosenBlockers = ["sugar_frost_glass"];
+    if (lvl === 1) {
+      chosenBlockers = [];
+    } else if (lvl <= 4) {
+      chosenBlockers = ["ice_layer_2_dark"];
     } else {
       const targetTypes =
         bracket.minTypes + Math.floor(rng() * (bracket.maxTypes - bracket.minTypes + 1));
-      const pool = bracket.pool.filter((id) => id !== "candy_cane_fence");
+      const pool = bracket.pool;
       let attempt = 0;
       do {
         const picked = [];
-        // Keep foundation backbone rotating frequently across levels 1-1000
-        if (lvl <= 1000 && rng() < 0.65) {
-          const foundation = ["sugar_frost_glass", "royal_jelly_tile", "whipped_cream_block"];
-          picked.push(foundation[(lvl + attempt) % foundation.length]);
+        // Strong Chocolate + Ice identity across Lv 5..250!
+        if (lvl >= 5 && lvl <= 250) {
+          const wantIce = lvl <= 15 ? true : rng() < 0.85;
+          const wantChoco = lvl <= 15 ? true : rng() < 0.90;
+          if (wantIce && pool.includes("ice_layer_2_dark")) {
+            picked.push("ice_layer_2_dark");
+          }
+          if (wantChoco) {
+            const chocoPick =
+              lvl >= 55 && rng() < 0.25 && pool.includes("chocolate_fountain")
+                ? "chocolate_fountain"
+                : rng() < 0.55
+                  ? "dark_chocolate"
+                  : "white_chocolate";
+            if (!picked.includes(chocoPick)) picked.push(chocoPick);
+          }
+        }
+        // Guarantee at least 2 distinct non-underlay blockers on Level 40+ stratified & dual-layer patterns
+        if (lvl >= 40 && (pattern === "layered_strata_2_3" || pattern === "side_fortress_frame" || pattern === "perimeter_ring_frame")) {
+          const nonUnderlay = pool.filter((id) => {
+            const d = blockersCfg?.resolveBlockerDef(id);
+            return d && d.layer !== "underlay" && d.layer !== "floor" && id !== "chocolate_fountain" && id !== "magic_mixer" && id !== "time_bomb";
+          });
+          let guard2 = 0;
+          while (
+            picked.filter((id) => {
+              const d = blockersCfg?.resolveBlockerDef(id);
+              return d && d.layer !== "underlay" && d.layer !== "floor";
+            }).length < 2 &&
+            guard2 < 30
+          ) {
+            guard2++;
+            const cand = nonUnderlay[Math.floor(rng() * nonUnderlay.length)];
+            if (cand && !picked.includes(cand)) picked.push(cand);
+          }
         }
         let guard = 0;
-        while (picked.length < Math.min(targetTypes, pool.length) && guard < 40) {
+        while (picked.length < Math.min(targetTypes, pool.length) && guard < 50) {
           guard++;
           const cand = pool[Math.floor(rng() * pool.length)];
           if (!picked.includes(cand)) picked.push(cand);
@@ -492,19 +576,9 @@
     const shapeRatio = playableCells / (ROWS * COLS);
 
     const density = bracket.densityMin + rng() * (bracket.densityMax - bracket.densityMin);
-    const targetPlacements = Math.max(
-      lvl <= 10 ? 8 : 10,
-      Math.round(playableCells * density)
-    );
+    const mirrorH = (c) => (symmetry === "flipH" || symmetry === "flipBoth" ? COLS - 1 - c : c);
+    const isOpen = (r, c) => r >= 0 && r < ROWS && c >= 0 && c < COLS && mask[r]?.[c] === 1;
 
-    // User layout rule: arrange blockers cleanly either in BOTTOM horizontal rows
-    // OR in VERTICAL columns, with randomized deterministic order per level (rng).
-    const isVerticalLayout =
-      pattern === "twin_columns" ||
-      pattern === "vertical_split" ||
-      (pattern !== "bottom_wall" && rng() < 0.45);
-
-    // Deterministic helper to shuffle a small array of lines/types cleanly
     function shuffleDeterministic(arr) {
       const out = arr.slice();
       for (let i = out.length - 1; i > 0; i--) {
@@ -516,204 +590,497 @@
       return out;
     }
 
-    // Build ordered lines (full bottom rows OR symmetric vertical columns) from playable mask
-    function buildStructuredLines(verticalMode) {
-      const lines = [];
-      if (verticalMode) {
-        // Order columns symmetrically from sides/inner/center depending on pattern & rng
-        const colBuckets = [];
-        for (let c = 0; c < COLS; c++) {
-          const pts = [];
-          for (let r = 0; r < ROWS; r++) {
-            if (mask[r][c] === 1) pts.push({ r, c });
-          }
-          if (pts.length > 0) colBuckets.push(pts);
-        }
-        if (pattern === "vertical_split") {
-          colBuckets.sort((a, b) => Math.abs(a[0].c - 3.5) - Math.abs(b[0].c - 3.5));
-        } else if (pattern === "twin_columns") {
-          colBuckets.sort((a, b) => {
-            const pa = a[0].c === 1 || a[0].c === COLS - 2 || a[0].c === 2 || a[0].c === COLS - 3 ? 0 : 1;
-            const pb = b[0].c === 1 || b[0].c === COLS - 2 || b[0].c === 2 || b[0].c === COLS - 3 ? 0 : 1;
-            return pa !== pb ? pa - pb : a[0].c - b[0].c;
-          });
-        } else {
-          // Randomize which vertical columns are selected cleanly (full crisp columns!)
-          return shuffleDeterministic(colBuckets);
-        }
-        return colBuckets;
-      } else {
-        // Bottom horizontal rows strictly from the bottom of the board upward (r = ROWS-1 .. 1)
-        for (let r = ROWS - 1; r >= 1; r--) {
-          const pts = [];
-          for (let c = 0; c < COLS; c++) {
-            if (mask[r][c] === 1) pts.push({ r, c });
-          }
-          if (pts.length >= 2) lines.push(pts);
-        }
-        return lines;
-      }
-    }
-
-    const structuredLines = buildStructuredLines(isVerticalLayout);
-
-    // 5-Layer cell blueprint
     const layers = {
-      underlay: [], // { r, c, id: 'sugar_frost_glass', hp }
-      overlay: [],  // { r, c, id, hp }
-      content: [],  // { r, c, id, hp } — now includes standalone solid royal_jelly_tile!
-      edges: [],    // { r, c, side: 'top'|'bottom'|'left'|'right', id: 'candy_cane_fence' }
-      spawners: [], // { c, kind }
+      underlay: [],   // { r, c, id: 'ice_layer_2_dark'|'ice_layer_1_clear', hp }
+      floor: [],      // { r, c, id: 'conveyor_belt', dir }
+      overlay: [],    // { r, c, id, hp }
+      content: [],    // { r, c, id, hp, ... }
+      edges: [],      // { r, c, side, id: 'candy_cane_fence' }
+      spawners: [],   // { r, c, kind }
+      cannons: [],    // { col, row: 0, intervalMoves: 4, mount: 'top_edge_ultra_slim' }
+      exitGates: [],  // { col, accepts: 'cherry'|'hazelnut'|'strawberry' }
+      dropGoals: [],  // { type, target }
     };
 
     const usedContent = new Set();
     const usedOverlay = new Set();
     const usedUnderlay = new Set();
 
-    // Place 2x2 Grand Cake first if included
-    if (blockers.includes("grand_cake_2x2")) {
-      const cr = 3;
-      const cc = 3;
-      if (
-        mask[cr]?.[cc] === 1 &&
-        mask[cr]?.[cc + 1] === 1 &&
-        mask[cr + 1]?.[cc] === 1 &&
-        mask[cr + 1]?.[cc + 1] === 1
-      ) {
-        layers.content.push({ r: cr, c: cc, id: "grand_cake_2x2", hp: 4, spanRows: 2, spanCols: 2 });
-        usedContent.add(`${cr},${cc}`);
-        usedContent.add(`${cr},${cc + 1}`);
-        usedContent.add(`${cr + 1},${cc}`);
-        usedContent.add(`${cr + 1},${cc + 1}`);
+    function resolveBlockerHp(id) {
+      const def = blockersCfg?.resolveBlockerDef(id);
+      if (id === "frosting_block") {
+        return lvl < 50 ? 2 : lvl < 110 ? 3 : Math.min(4, 3 + (lvl % 2));
       }
+      if (id === "cupcake_block") {
+        return lvl < 55 ? 1 : 2;
+      }
+      if (id === "sugar_crate") {
+        return lvl < 30 ? 1 : lvl < 90 ? 2 : 3;
+      }
+      if (id === "chocolate_fountain") return 999;
+      if (id === "magic_mixer") return 5;
+      if (id === "time_bomb") return 1;
+      return Math.max(1, Math.min(bracket.maxHp, def?.defaultHp || 1));
     }
 
-    // Collect crisp contiguous cells along bottom rows or vertical columns
-    const activeCells = [];
-    for (const line of structuredLines) {
-      if (activeCells.length >= targetPlacements) break;
-      for (const pt of line) activeCells.push(pt);
+    function placeAt(r, c, id) {
+      if (!isOpen(r, c) || !id) return false;
+      const key = `${r},${c}`;
+      const def = blockersCfg?.resolveBlockerDef(id);
+      const layerType = def?.layer || "solid";
+
+      if (layerType === "underlay") {
+        if (usedUnderlay.has(key)) return false;
+        const twoLayerChance = lvl < 50 ? 0.45 : lvl < 120 ? 0.60 : 0.72;
+        const hp = lvl <= 2 ? 1 : lvl <= 4 ? 2 : (lvl >= 8 && rng() < twoLayerChance ? 2 : 1);
+        layers.underlay.push({
+          r,
+          c,
+          id: hp >= 2 ? "ice_layer_2_dark" : "ice_layer_1_clear",
+          hp,
+        });
+        usedUnderlay.add(key);
+        return true;
+      }
+      if (layerType === "floor") {
+        const dir = r % 2 === 0 ? "right" : "left";
+        layers.floor.push({ r, c, id: "conveyor_belt", dir });
+        return true;
+      }
+      if (layerType === "overlay") {
+        if (usedOverlay.has(key) || usedContent.has(key)) return false;
+        const hp = id === "honeycomb_overlay" && lvl >= 75 ? 2 : (def?.defaultHp || 1);
+        layers.overlay.push({ r, c, id, hp });
+        usedOverlay.add(key);
+        return true;
+      }
+      // Solid / content blocker
+      if (usedContent.has(key) || usedOverlay.has(key)) return false;
+      const extra = {};
+      if (id === "time_bomb") {
+        extra.countdown = Math.max(5, Math.min(10, 10 - Math.floor((lvl - 150) / 80)));
+      } else if (id === "color_locked_crystal") {
+        extra.lockedColorIdx = Math.floor(rng() * Math.min(4, bracket.colorsCount));
+      }
+      layers.content.push(Object.assign({ r, c, id, hp: resolveBlockerHp(id) }, extra));
+      usedContent.add(key);
+      return true;
     }
 
-    // Partition blockers by layer — royal_jelly_tile is now strictly STANDALONE SOLID!
-    const nonCake = shuffleDeterministic(blockers.filter((id) => id !== "grand_cake_2x2"));
-    if (nonCake.length > 0) {
+    function pickFallbackSolid(exclude = []) {
+      const defaults = ["frosting_block", "dark_chocolate", "white_chocolate", "marshmallow_block", "sugar_crate", "wafer_block", "toffee_swirl"];
+      for (const id of defaults) {
+        if (!exclude.includes(id) && bracket.pool.includes(id)) return id;
+      }
+      return bracket.pool.find((id) => {
+        const d = blockersCfg?.resolveBlockerDef(id);
+        return d && d.layer !== "underlay" && d.layer !== "floor" && !exclude.includes(id);
+      }) || "dark_chocolate";
+    }
+
+    // ------------------------------------------------------------------------
+    // Populate authentic Candy Crush board layouts
+    // ------------------------------------------------------------------------
+    if (lvl >= 2 && lvl <= 4) {
+      // First 3 Ice stages (2, 3, 4): Ice fills EVERY playable cell across the entire board!
+      // Stage 2: thin 1-layer translucent Ice everywhere (instant fun intro)
+      // Stage 3: outer 1-layer translucent Ice + center 2-layer thick Ice core
+      // Stage 4: full 2-layer thick Ice across the whole board
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const isCore = r >= 2 && r <= ROWS - 3 && c >= 1 && c <= COLS - 2;
+          const hp = lvl === 2 ? 1 : lvl === 3 ? (isCore ? 2 : 1) : 2;
+          const id = hp >= 2 ? "ice_layer_2_dark" : "ice_layer_1_clear";
+          layers.underlay.push({ r, c, id, hp });
+          usedUnderlay.add(`${r},${c}`);
+        }
+      }
+    } else if (lvl >= 5 && blockers.length > 0) {
       const underlayIds = [];
-      const overlayIds = [];
-      const solidIds = [];
-      for (const id of nonCake) {
-        if (id === "royal_jelly_tile") {
-          solidIds.push(id);
-          continue;
-        }
+      const floorIds = [];
+      const solidAndOverlay = [];
+      const specialCaps = [];
+
+      for (const id of shuffleDeterministic(blockers)) {
         const def = blockersCfg?.resolveBlockerDef(id);
-        const layerType = def?.layer || (id === "sugar_frost_glass" ? "underlay" : "solid");
-        if (lvl <= 10 || layerType === "underlay") underlayIds.push(id);
-        else if (layerType === "overlay") overlayIds.push(id);
-        else solidIds.push(id);
+        const lt = def?.layer || "solid";
+        if (lt === "underlay") underlayIds.push(id);
+        else if (lt === "floor") floorIds.push(id);
+        else if (id === "chocolate_fountain" || id === "magic_mixer" || id === "time_bomb") {
+          specialCaps.push(id);
+        } else {
+          solidAndOverlay.push(id);
+        }
       }
 
-      // Build clean bottom/vertical lines excluding cells occupied by Grand Cake
-      const cleanLines = structuredLines
-        .map((line) => line.filter((pt) => !usedContent.has(`${pt.r},${pt.c}`)))
-        .filter((line) => line.length >= 2);
+      // Ensure crisp Primary (A) and Secondary (B) wall blockers for Candy Crush architecture
+      const primaryA = solidAndOverlay[0] || pickFallbackSolid([]);
+      const secondaryB = solidAndOverlay[1] || pickFallbackSolid([primaryA]);
+      const accentC = solidAndOverlay[2] || null;
+      const hasIce = underlayIds.length > 0;
+      const hasConveyor = floorIds.length > 0;
 
-      // Assign distinct bottom rows or vertical columns (randomized order!) to each blocker layer
-      const orderedGroups = shuffleDeterministic([
-        ...underlayIds.map((id) => ({ kind: "underlay", id })),
-        ...overlayIds.map((id) => ({ kind: "overlay", id })),
-        ...solidIds.map((id) => ({ kind: "solid", id })),
-      ]);
-
-      // Helper to pick candidate cells sequentially from cleanLines while respecting caps
-      const usedLineCells = new Set();
-      let lineCursor = 0;
-
-      // Levels 1-10: clean centered bottom/vertical Ice block ONLY
-      if (lvl <= 10) {
-        const hp = 1;
-        let cnt = 0;
-        for (const pt of activeCells) {
-          if (cnt >= targetPlacements) break;
-          layers.underlay.push({ r: pt.r, c: pt.c, id: "sugar_frost_glass", hp });
-          usedUnderlay.add(`${pt.r},${pt.c}`);
-          cnt++;
-        }
-      } else if (orderedGroups.length > 0) {
-        // Assign clean full rows/columns to each blocker type (max 1-2 lines per type)
-        const linesPerGroup = Math.max(1, Math.min(2, Math.floor(Math.max(1, cleanLines.length) / orderedGroups.length)));
-        const maxCellsPerType = Math.max(4, Math.min(12, Math.round(targetPlacements / orderedGroups.length)));
-
-        // Shuffle the chosen line order slightly when bottom-horizontal (within bottom 4 rows) so order feels fresh
-        const chosenLineOrder = isVerticalLayout
-          ? cleanLines
-          : shuffleDeterministic(cleanLines.slice(0, Math.min(cleanLines.length, Math.max(orderedGroups.length, 4)))).concat(
-              cleanLines.slice(Math.min(cleanLines.length, Math.max(orderedGroups.length, 4)))
-            );
-
-        for (const grp of orderedGroups) {
-          const { kind, id } = grp;
-          const def = blockersCfg?.resolveBlockerDef(id);
-          let assignedLines = [];
-          for (let k = 0; k < linesPerGroup && lineCursor < chosenLineOrder.length; k++) {
-            assignedLines.push(chosenLineOrder[lineCursor++]);
-          }
-          if (assignedLines.length === 0 && cleanLines.length > 0) {
-            assignedLines = [cleanLines[lineCursor % cleanLines.length]];
-          }
-          // Option to randomize cell order *within* the row/col type mix while staying in the same row/col
-          const lineCells = assignedLines.flat();
-          let placed = 0;
-          for (const pt of lineCells) {
-            if (placed >= maxCellsPerType) break;
-            const key = `${pt.r},${pt.c}`;
-            if (kind === "underlay") {
-              if (usedUnderlay.has(key)) continue;
-              layers.underlay.push({ r: pt.r, c: pt.c, id: "sugar_frost_glass", hp: Math.min(2, bracket.maxHp) });
-              usedUnderlay.add(key);
-              usedLineCells.add(key);
-              placed++;
-            } else if (kind === "overlay") {
-              if (usedOverlay.has(key) || usedContent.has(key)) continue;
-              const hp = Math.max(1, Math.min(bracket.maxHp, def?.defaultHp || 1));
-              layers.overlay.push({ r: pt.r, c: pt.c, id, hp });
-              usedOverlay.add(key);
-              usedLineCells.add(key);
-              placed++;
-            } else {
-              if (usedContent.has(key) || usedOverlay.has(key)) continue;
-              let hp = Math.max(1, Math.min(bracket.maxHp, def?.defaultHp || 1));
-              if (id === "royal_jelly_tile") {
-                hp = lvl >= 45 ? 2 : 1;
-              } else if (id === "whipped_cream_block") {
-                hp = lvl < 100 ? 1 : Math.min(bracket.maxHp, 1 + ((pt.r + lvl) % Math.min(3, bracket.maxHp)));
-              }
-              const extra = id === "crowned_bomb" ? { countdown: Math.max(9, 15 - Math.floor(lvl / 300)) } : {};
-              layers.content.push(Object.assign({ r: pt.r, c: pt.c, id, hp }, extra));
-              usedContent.add(key);
-              usedLineCells.add(key);
-              placed++;
+      // Helper to add a clean strip of Ice under open/accent tiles so Ice stays prominent
+      const sprinkleIceRows = (rowList, maxTiles = 12) => {
+        if (!hasIce) return;
+        let placed = 0;
+        for (const r of rowList) {
+          for (let c = 0; c < COLS && placed < maxTiles; c++) {
+            if (isOpen(r, c) && !usedUnderlay.has(`${r},${c}`)) {
+              if (placeAt(r, c, "ice_layer_2_dark")) placed++;
             }
           }
         }
+      };
+
+      // Helper to place 1-2 capped special blockers (chocolate_fountain / magic_mixer / time_bomb) symmetrically
+      const placeSpecialCaps = (candidates) => {
+        for (const spId of specialCaps) {
+          const cap = Math.min(2, Math.max(1, Math.floor(lvl / 140) + 1));
+          let placed = 0;
+          for (const [r, c] of candidates) {
+            if (placed >= cap) break;
+            if (placeAt(r, c, spId)) placed++;
+          }
+        }
+      };
+
+      // ----------------------------------------------------------------------
+      // ARCHETYPE 1: layered_strata_2_3 (USER SIGNATURE REQUEST — Level 40+!)
+      //   Bottom 2 full rows (r=8,9) = Blocker A
+      //   Directly above 3 full rows (r=5,6,7) = Blocker B (or B + C band)
+      //   Top 5 rows (r=0..4) = Wide-open candy playfield!
+      // ----------------------------------------------------------------------
+      if (pattern === "layered_strata_2_3") {
+        // Bottom 2 horizontal rows: Blocker A
+        for (const r of [ROWS - 2, ROWS - 1]) {
+          for (let c = 0; c < COLS; c++) {
+            placeAt(r, c, primaryA);
+          }
+        }
+        // Directly above: 3 horizontal rows of Blocker B (optional row 5 accent C for 3-tier cake!)
+        for (const r of [ROWS - 5, ROWS - 4, ROWS - 3]) {
+          const rowBlocker = r === ROWS - 5 && accentC && rng() < 0.45 ? accentC : secondaryB;
+          for (let c = 0; c < COLS; c++) {
+            placeAt(r, c, rowBlocker);
+          }
+        }
+        // Subtle crisp Ice row running along r=4 right above the cake (or under the upper rows)
+        sprinkleIceRows([ROWS - 6, ROWS - 5], 10);
+        // Optional special anchor on row 4 outer columns (never blocking top entry)
+        placeSpecialCaps([[ROWS - 6, 1], [ROWS - 6, COLS - 2], [ROWS - 6, 3], [ROWS - 6, 4]]);
       }
-    }
 
-    // Use activeCells as candidates reference for Candy Cane Fences below
-    const candidates = activeCells;
+      // ----------------------------------------------------------------------
+      // ARCHETYPE 2: side_fortress_frame (Candy Crush 619 style)
+      //   Full left & right side walls alternating A / B + 2 bottom horizontal rows!
+      // ----------------------------------------------------------------------
+      else if (pattern === "side_fortress_frame") {
+        for (let r = 0; r < ROWS - 2; r++) {
+          const id = r % 2 === 0 ? primaryA : secondaryB;
+          placeAt(r, 0, id);
+          placeAt(r, COLS - 1, id);
+        }
+        // Bottom row -2: solid band of secondaryB (or licorice_lock)
+        for (let c = 0; c < COLS; c++) {
+          placeAt(ROWS - 2, c, secondaryB);
+        }
+        // Bottom row -1: alternating A, B across full width
+        for (let c = 0; c < COLS; c++) {
+          placeAt(ROWS - 1, c, c % 2 === 0 ? primaryA : (accentC || secondaryB));
+        }
+        sprinkleIceRows([ROWS - 3, ROWS - 4, ROWS - 5], 12);
+        placeSpecialCaps([[ROWS - 3, 2], [ROWS - 3, 5]]);
+      }
 
-    // Add Candy Cane Fence edges in 1501+ bracket
-    if (bracket.allowFences) {
-      const fenceCount = 2 + Math.floor(rng() * 3);
-      for (let i = 0; i < fenceCount && i < candidates.length; i++) {
-        const pt = candidates[i];
-        if (pt.c + 1 < COLS && mask[pt.r][pt.c + 1] === 1) {
-          layers.edges.push({ r: pt.r, c: pt.c, side: "right", id: "candy_cane_fence" });
+      // ----------------------------------------------------------------------
+      // ARCHETYPE 3: split_chamber_half (Candy Crush 616 style)
+      //   Half board = open candy playfield; other half (4 cols) = solid blocker wall w/ pockets!
+      // ----------------------------------------------------------------------
+      else if (pattern === "split_chamber_half") {
+        const wallRight = rng() < 0.5;
+        const startC = wallRight ? 4 : 0;
+        const endC = wallRight ? COLS - 1 : 3;
+        const pocketSet = new Set(["1,2", "4,2", "7,2", "3,1", "6,3"]);
+        for (let r = 1; r < ROWS; r++) {
+          for (let c = startC; c <= endC; c++) {
+            const localC = wallRight ? c - startC : endC - c;
+            if (pocketSet.has(`${r},${localC}`)) continue; // teasing candy pockets inside!
+            const useB = accentC ? r >= ROWS - 2 : (r + c) % 4 === 0 && secondaryB !== primaryA;
+            placeAt(r, c, r >= ROWS - 2 ? secondaryB : useB ? (accentC || secondaryB) : primaryA);
+          }
+        }
+        sprinkleIceRows([ROWS - 1, ROWS - 2, ROWS - 3], 10);
+        placeSpecialCaps([[2, wallRight ? 2 : 5], [5, wallRight ? 2 : 5]]);
+      }
+
+      // ----------------------------------------------------------------------
+      // ARCHETYPE 4: corner_staircase (Candy Crush Screenshot 1 style)
+      //   Bottom-left/right stepped staircase block + horizontal Ice bar beside it
+      // ----------------------------------------------------------------------
+      else if (pattern === "corner_staircase") {
+        const flip = mirrorH(0) !== 0;
+        const colOf = (k) => (flip ? COLS - 1 - k : k);
+        // Tall 3-row x 2-col block + 1 step outward on row 9
+        for (const r of [ROWS - 3, ROWS - 2, ROWS - 1]) {
+          placeAt(r, colOf(0), primaryA);
+          placeAt(r, colOf(1), primaryA);
+        }
+        placeAt(ROWS - 1, colOf(2), primaryA);
+        // Complementary horizontal shelf beside staircase on higher levels
+        if (lvl >= 12) {
+          for (let k = 3; k < COLS; k++) {
+            placeAt(ROWS - 1, colOf(k), secondaryB);
+          }
+          if (lvl >= 25) {
+            for (let k = 2; k < COLS - 1; k++) {
+              placeAt(ROWS - 2, colOf(k), secondaryB);
+            }
+          }
+        }
+        sprinkleIceRows([ROWS - 1, ROWS - 2, ROWS - 3], 10);
+        placeSpecialCaps([[ROWS - 4, colOf(1)], [ROWS - 3, colOf(COLS - 2)]]);
+      }
+
+      // ----------------------------------------------------------------------
+      // ARCHETYPE 5: perimeter_ring_frame (Candy Crush 7888 style)
+      //   Full side/bottom border alternating 2 blockers + inner center cross
+      // ----------------------------------------------------------------------
+      else if (pattern === "perimeter_ring_frame") {
+        // Leave top row center open so candies always pour freely!
+        for (const c of [0, 1, COLS - 2, COLS - 1]) {
+          placeAt(0, c, c % 2 === 0 ? primaryA : secondaryB);
+        }
+        for (let r = 1; r < ROWS - 1; r++) {
+          placeAt(r, 0, r % 2 === 0 ? primaryA : secondaryB);
+          placeAt(r, COLS - 1, r % 2 === 0 ? primaryA : secondaryB);
+        }
+        for (let c = 0; c < COLS; c++) {
+          placeAt(ROWS - 1, c, c % 2 === 0 ? secondaryB : primaryA);
+        }
+        // Central diamond accent
+        const midR = Math.floor(ROWS / 2);
+        const midC = Math.floor(COLS / 2);
+        placeAt(midR, midC, accentC || secondaryB);
+        placeAt(midR, midC - 1, accentC || secondaryB);
+        placeAt(midR - 1, midC, primaryA);
+        placeAt(midR + 1, midC - 1, primaryA);
+        sprinkleIceRows([midR, midR - 1, midR + 1], 12);
+        placeSpecialCaps([[midR - 1, midC - 1], [midR + 1, midC]]);
+      }
+
+      // ----------------------------------------------------------------------
+      // ARCHETYPE 6: center_cross_vault (Candy Crush 7888 & 618 style)
+      //   Symmetrical central cross (+) + 4 corner anchors
+      // ----------------------------------------------------------------------
+      else if (pattern === "center_cross_vault") {
+        const mr = Math.floor(ROWS / 2);
+        for (let c = 2; c <= 5; c++) placeAt(mr, c, primaryA);
+        for (let r = mr - 2; r <= mr + 2; r++) {
+          placeAt(r, 3, secondaryB);
+          placeAt(r, 4, secondaryB);
+        }
+        // Four corner anchors
+        for (const [rr, cc] of [[1, 1], [1, COLS - 2], [ROWS - 2, 1], [ROWS - 2, COLS - 2]]) {
+          placeAt(rr, cc, accentC || primaryA);
+        }
+        sprinkleIceRows([mr - 1, mr, mr + 1], 12);
+        placeSpecialCaps([[mr, 1], [mr, COLS - 2]]);
+      }
+
+      // ----------------------------------------------------------------------
+      // ARCHETYPE 7: checkerboard_mosaic (Candy Crush Screenshot 4 style)
+      //   Bottom 3 rows (Lv < 56) or 4 rows (Lv 56+) alternating 2-3 blockers w/ teasing candy windows
+      // ----------------------------------------------------------------------
+      else if (pattern === "checkerboard_mosaic") {
+        const rowCount = lvl >= 56 ? 4 : 3;
+        const startR = ROWS - rowCount;
+        for (let r = startR; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            // Carve strategic candy windows in upper-mosaic rows for explosive combo play
+            if (r === startR && (c === 3 || c === 4)) continue;
+            if (r === startR + 1 && (c === 1 || c === 6)) continue;
+            const mod = accentC ? (r + c) % 3 : (r + c) % 2;
+            const id = mod === 0 ? primaryA : mod === 1 ? secondaryB : accentC;
+            placeAt(r, c, id);
+          }
+        }
+        sprinkleIceRows([startR - 1, startR], 10);
+        placeSpecialCaps([[startR - 1, 3], [startR - 1, 4]]);
+      }
+
+      // ----------------------------------------------------------------------
+      // ARCHETYPE 8: twin_side_wings (Candy Crush Screenshot 2 & 618 style)
+      //   Symmetrical left/right bastion wings + bottom corner brackets
+      // ----------------------------------------------------------------------
+      else if (pattern === "twin_side_wings") {
+        for (const r of [3, 4, 5]) {
+          placeAt(r, 0, primaryA);
+          placeAt(r, 1, secondaryB);
+          placeAt(r, COLS - 2, secondaryB);
+          placeAt(r, COLS - 1, primaryA);
+        }
+        for (const c of [0, 1, COLS - 2, COLS - 1]) {
+          placeAt(ROWS - 2, c, primaryA);
+          placeAt(ROWS - 1, c, secondaryB);
+        }
+        sprinkleIceRows([ROWS - 3, ROWS - 4, 4], 12);
+        placeSpecialCaps([[2, 1], [2, COLS - 2]]);
+      }
+
+      // ----------------------------------------------------------------------
+      // ARCHETYPE 9: double_horizontal_bands
+      //   Bottom 2 full rows (A) + mid-board 1-2 full rows (B) w/ candy runway between!
+      // ----------------------------------------------------------------------
+      else if (pattern === "double_horizontal_bands") {
+        // Bottom 2 rows: Blocker A
+        for (const r of [ROWS - 2, ROWS - 1]) {
+          for (let c = 0; c < COLS; c++) placeAt(r, c, primaryA);
+        }
+        // Candy runway: rows 6 & 7 open!
+        // Mid band: row 5 (and row 4 on Lv 40+): Blocker B
+        const midRows = lvl >= 40 ? [4, 5] : [5];
+        for (const r of midRows) {
+          for (let c = 0; c < COLS; c++) placeAt(r, c, secondaryB);
+        }
+        sprinkleIceRows([6, 7], 12);
+        placeSpecialCaps([[3, 2], [3, 5]]);
+      }
+
+      // ----------------------------------------------------------------------
+      // ARCHETYPE 10: twin_vertical_curtains
+      //   Full vertical blocker columns framing a lush central candy highway
+      // ----------------------------------------------------------------------
+      else if (pattern === "twin_vertical_curtains") {
+        for (let r = 1; r < ROWS; r++) {
+          placeAt(r, 0, primaryA);
+          placeAt(r, COLS - 1, primaryA);
+        }
+        if (lvl >= 18) {
+          for (let r = 4; r < ROWS; r++) {
+            placeAt(r, 1, secondaryB);
+            placeAt(r, COLS - 2, secondaryB);
+          }
+        }
+        sprinkleIceRows([ROWS - 1, ROWS - 2, ROWS - 3], 10);
+        placeSpecialCaps([[3, 2], [3, COLS - 3]]);
+      }
+
+      // ----------------------------------------------------------------------
+      // ARCHETYPE 11: royal_center_island
+      //   Centered 3x4 fortress core surrounded by ice/overlay collar
+      // ----------------------------------------------------------------------
+      else if (pattern === "royal_center_island") {
+        for (let r = 4; r <= 6; r++) {
+          for (let c = 2; c <= 5; c++) {
+            const isBorder = r === 4 || r === 6 || c === 2 || c === 5;
+            placeAt(r, c, isBorder ? primaryA : secondaryB);
+          }
+        }
+        if (accentC) {
+          placeAt(7, 3, accentC);
+          placeAt(7, 4, accentC);
+        }
+        sprinkleIceRows([3, 7], 10);
+        placeSpecialCaps([[3, 2], [3, 5]]);
+      }
+
+      // ----------------------------------------------------------------------
+      // ARCHETYPE 12: bottom_strata_classic (Classic Lv 5-39 ramp!)
+      //   Lv 5-14: crisp bottom 2 rows (A + B)
+      //   Lv 15+: bottom 2 rows (A) + 1-2 rows above (B)
+      // ----------------------------------------------------------------------
+      else {
+        const topRowCount = lvl >= 15 ? 2 : 1;
+        for (let c = 0; c < COLS; c++) {
+          placeAt(ROWS - 1, c, primaryA);
+          if (lvl >= 7) placeAt(ROWS - 2, c, lvl >= 15 ? primaryA : secondaryB);
+        }
+        if (lvl >= 15) {
+          for (let k = 0; k < topRowCount; k++) {
+            const r = ROWS - 3 - k;
+            for (let c = 0; c < COLS; c++) {
+              placeAt(r, c, secondaryB);
+            }
+          }
+        }
+        sprinkleIceRows([ROWS - 3 - (lvl >= 15 ? 2 : 0), ROWS - 2], 10);
+        placeSpecialCaps([[ROWS - 5, 2], [ROWS - 5, 5]]);
+      }
+
+      // Add optional conveyor belt lane right across a crisp mid-board open row
+      if (hasConveyor) {
+        const convRow = pattern === "layered_strata_2_3" ? 3 : 2;
+        for (let c = 1; c < COLS - 1; c++) {
+          if (isOpen(convRow, c) && !usedContent.has(`${convRow},${c}`)) {
+            placeAt(convRow, c, "conveyor_belt");
+          }
+        }
+      }
+
+      // Guarantee Ice presence on Lv 5–250 whenever Ice was rolled into `blockers`
+      if (hasIce && layers.underlay.length === 0) {
+        sprinkleIceRows([2, 3, 4, 5, 6], 6);
+      }
+
+      // Guarantee at least 16 open candy cells on row 0..ROWS-1 so player ALWAYS has healthy board flow
+      const openCandyCells = playableCells - usedContent.size;
+      if (openCandyCells < 18) {
+        // Trim excess solid blockers from the topmost occupied rows until 18 open cells exist
+        layers.content.sort((a, b) => b.r - a.r); // keep bottom rows intact!
+        while (layers.content.length > 0 && playableCells - layers.content.length < 18) {
+          const removed = layers.content.pop();
+          usedContent.delete(`${removed.r},${removed.c}`);
         }
       }
     }
 
-    // Column spawners (top row playable cells)
+    // Add Candy Cane Fence edges on Stage 155+ (curated every 3 levels)
+    if (bracket.allowFences && lvl % 3 === 0) {
+      const midR = Math.floor(ROWS / 2);
+      for (const c of [2, 5]) {
+        if (c + 1 < COLS && mask[midR][c] === 1 && mask[midR][c + 1] === 1) {
+          layers.edges.push({ r: midR, c, side: "right", id: "candy_cane_fence" });
+        }
+      }
+    }
+
+    // Stage 51+: Drop Goals (cherry / hazelnut / strawberry) + matching transparent bottom Exit Gates!
+    if (bracket.allowDropGoals && (lvl === 51 || lvl === 60 || lvl % 4 === 0 || lvl === 150)) {
+      const typesCount = lvl >= 120 ? (lvl === 150 ? 3 : 2) : 1;
+      const chosenTypes =
+        lvl === 150
+          ? ["cherry", "hazelnut", "strawberry"]
+          : shuffleDeterministic(DROP_GOAL_TYPES).slice(0, typesCount);
+      const validCols = [];
+      for (let c = 1; c < COLS - 1; c++) {
+        // Find lowest open row in this column
+        let bottomR = ROWS - 1;
+        while (bottomR >= 0 && mask[bottomR][c] !== 1) bottomR--;
+        if (bottomR >= 0) validCols.push(c);
+      }
+      const centerOffset = Math.max(0, Math.floor((validCols.length - chosenTypes.length) / 2));
+      chosenTypes.forEach((gType, idx) => {
+        const col = validCols[centerOffset + idx] ?? validCols[idx] ?? 2 + idx;
+        layers.exitGates.push({ col, accepts: gType });
+        layers.dropGoals.push({ type: gType, target: lvl >= 150 ? 2 : 1 });
+      });
+    }
+
+    // Stage 150+: Ultra-slim top-edge Royal Candy Cannon (every 4 moves)
+    if (bracket.allowCannon) {
+      const cannonCols = lvl >= 220 && lvl % 5 === 0 ? [2, 5] : [Math.floor(COLS / 2) - 1 + (lvl % 2)];
+      for (const col of cannonCols) {
+        layers.cannons.push({
+          col,
+          row: 0,
+          intervalMoves: 4,
+          mount: "top_edge_ultra_slim",
+        });
+      }
+    }
+
+    // Column spawners (topmost playable row per column)
     for (let c = 0; c < COLS; c++) {
       const topRow = mask.findIndex((row) => row[c] === 1);
       if (topRow >= 0) {
@@ -723,31 +1090,38 @@
 
     // Objective mode selection
     let objectiveMode = "clear_ice";
-    if (lvl <= 10) {
-      objectiveMode = "clear_ice";
-    } else if (rng() < bracket.mixedChance) {
-      objectiveMode = "mixed_mode";
-    } else if (layers.overlay.some((x) => x.id === "royal_jelly_tile")) {
-      objectiveMode = "clear_jelly";
-    } else if (layers.content.length > 0) {
-      objectiveMode = "break_blockers";
-    } else {
-      objectiveMode = OBJECTIVE_MODES[lvl % OBJECTIVE_MODES.length];
-    }
+    if (lvl === 1) objectiveMode = "collect_colors";
+    else if (lvl <= 4) objectiveMode = "clear_ice";
+    else if (layers.dropGoals.length > 0 && layers.underlay.length > 0) objectiveMode = "mixed_mode";
+    else if (layers.dropGoals.length > 0) objectiveMode = "collect_drops";
+    else if (layers.content.length > 0 && layers.underlay.length > 0) objectiveMode = "mixed_mode";
+    else if (layers.content.length > 0) objectiveMode = "break_blockers";
+    else objectiveMode = OBJECTIVE_MODES[lvl % OBJECTIVE_MODES.length];
 
-    // Build shape-aware goals (Section 71)
+    // Goals (capped cleanly at 3 HUD slots)
     const goals = [];
     if (layers.underlay.length > 0) {
+      const iceTotal = layers.underlay.reduce((acc, x) => acc + x.hp, 0);
       goals.push({
         kind: "blocker",
-        blockerId: "sugar_frost_glass",
-        target: layers.underlay.reduce((acc, x) => acc + x.hp, 0),
-        remaining: layers.underlay.reduce((acc, x) => acc + x.hp, 0),
+        blockerId: "ice_layer_2_dark",
+        target: iceTotal,
+        remaining: iceTotal,
+      });
+    }
+    for (const dg of layers.dropGoals) {
+      if (goals.length >= 3) break;
+      goals.push({
+        kind: "drop_goal",
+        blockerId: `goal_${dg.type}`,
+        dropType: dg.type,
+        target: dg.target,
+        remaining: dg.target,
       });
     }
     const grouped = new Map();
     for (const item of [...layers.overlay, ...layers.content]) {
-      if (item.id === "fudge_fountain") continue;
+      if (item.id === "chocolate_fountain") continue;
       grouped.set(item.id, (grouped.get(item.id) || 0) + 1);
     }
     for (const [id, cnt] of grouped.entries()) {
@@ -755,17 +1129,68 @@
       goals.push({ kind: "blocker", blockerId: id, target: cnt, remaining: cnt });
     }
     if (goals.length === 0) {
-      const colorTarget = Math.max(10, Math.round(18 * shapeRatio));
+      const colorTarget = Math.max(12, Math.round(18 * shapeRatio));
       goals.push({ kind: "color", color: lvl % bracket.colorsCount, target: colorTarget, remaining: colorTarget });
     }
 
-    // Shape-aware move budget scaling (Section 71)
-    const baseMoves = lvl <= 10 ? 22 : lvl <= 100 ? 24 : lvl <= 500 ? 26 : 28;
-    const moves = Math.max(16, Math.min(36, Math.round(baseMoves * (0.72 + 0.28 * shapeRatio)) + (goals.length > 1 ? 2 : 0)));
+    // Authentic Candy Crush Saga sawtooth move-budgeting (zero ceiling pileup!):
+    //   relief (x1,x2)  -> ~29-36 moves (avg ~32, breezy & joyful)
+    //   normal          -> ~23-31 moves (avg ~27, crisp rewarding flow)
+    //   hard (x5,x0)    -> ~19-26 moves (avg ~23, exciting peak)
+    //   super_hard (50n)-> ~20-26 moves (avg ~22, epic milestone boss)
+    const difficultyTier = getDifficultyTier(lvl);
+    const effectiveHp =
+      layers.content.reduce((acc, x) => acc + (x.id === "chocolate_fountain" ? 0 : Math.min(5, x.hp || 1)), 0) +
+      layers.overlay.reduce((acc, x) => acc + Math.min(4, x.hp || 1), 0) +
+      layers.underlay.reduce((acc, x) => acc + Math.min(2, x.hp || 1), 0);
+
+    let moves;
+    if (lvl === 1) {
+      moves = 20;
+    } else if (lvl === 2) {
+      moves = 28;
+    } else if (lvl === 3) {
+      moves = 32;
+    } else if (lvl === 4) {
+      moves = 36;
+    } else if (lvl <= 10) {
+      // Friendly Candy Crush onboarding: 24-30 moves proportional to light blockers
+      const hpScale = Math.min(1, effectiveHp / 50);
+      moves = Math.round(24 + hpScale * 6);
+    } else {
+      const hasSpreadingChoco = layers.content.some((x) => x.id === "dark_chocolate" || x.id === "chocolate_fountain");
+      // Normalize board weight cleanly into 0..1 across typical 15..85 effective HP boards
+      const hpNorm = Math.max(0, Math.min(1, (effectiveHp - 18) / 62));
+      const bonus =
+        (hasSpreadingChoco ? 1 : 0) +
+        (layers.dropGoals.length > 0 ? 1 : 0) +
+        (lvl >= 150 ? 1 : 0);
+
+      let minM, maxM;
+      if (difficultyTier === "relief") {
+        minM = 29; maxM = 35;
+      } else if (difficultyTier === "normal") {
+        minM = 23; maxM = 30;
+      } else if (difficultyTier === "hard") {
+        minM = 19; maxM = 25;
+      } else {
+        // super_hard (every 50th starting Lv 100)
+        minM = 20; maxM = 25;
+      }
+      // Subtle deterministic ±1 micro-variation so adjacent levels never feel robotic
+      const jitter = Math.floor(rng() * 3) - 1;
+      moves = Math.round(minM + hpNorm * (maxM - minM)) + bonus + jitter;
+      // Keep strict tier ceiling so relief > normal > hard rhythm always stays crisp!
+      if (difficultyTier === "relief") moves = Math.max(29, Math.min(37, moves));
+      else if (difficultyTier === "normal") moves = Math.max(23, Math.min(31, moves));
+      else if (difficultyTier === "hard") moves = Math.max(19, Math.min(26, moves));
+      else moves = Math.max(20, Math.min(26, moves));
+    }
 
     return {
       levelNumber: lvl,
       bracketId: bracket.id,
+      difficultyTier,
       rows: ROWS,
       cols: COLS,
       shape,
@@ -774,7 +1199,7 @@
       objectiveMode,
       colorsCount: bracket.colorsCount,
       playableCells,
-      density: Number(density.toFixed(3)),
+      density: Number(Math.min(1, (layers.content.length + layers.overlay.length) / Math.max(1, playableCells)).toFixed(3)),
       moves,
       mask,
       blockers,
@@ -784,8 +1209,6 @@
     };
   }
 
-  // Cached sequential core metadata so anti-repetition is 100% order-independent
-  // and consistent across every level 1..∞ (1,000 metas compute in < 3ms).
   const _metaCache = new Map();
   let _metaCacheMax = 0;
 
@@ -809,14 +1232,12 @@
     return out;
   }
 
-  // Generate level deterministically respecting anti-repetition window [level-3 .. level-1]
   function generateLevel(levelNumber) {
     const lvl = Math.max(1, Math.floor(Number(levelNumber) || 1));
     const history = _getRecentMetas(lvl);
     return _generateSingle(lvl, history);
   }
 
-  // Section 53: Headless level validator helper
   function validateLevel(level, recentLevels = []) {
     const errors = [];
     if (!level || !level.mask) {
@@ -828,26 +1249,35 @@
     if (level.moves < 10) {
       errors.push(`moves_too_low:${level.moves}`);
     }
-    // Check levels 1-10 strictly use Ice underlay ONLY
-    if (level.levelNumber <= 10) {
-      if (level.layers.overlay.length > 0) errors.push("lv1_10_has_overlay");
-      if (level.layers.content.length > 0) errors.push("lv1_10_has_content_blocker");
-      if (!level.layers.underlay.every((x) => x.id === "sugar_frost_glass")) {
-        errors.push("lv1_10_non_ice_underlay");
+    if (level.levelNumber === 1) {
+      if (level.layers.underlay.length > 0 || level.layers.overlay.length > 0 || level.layers.content.length > 0) {
+        errors.push("lv1_must_have_zero_blockers");
       }
     }
-    // Every color goal must exist inside colorsCount
+    if (level.levelNumber >= 2 && level.levelNumber <= 4) {
+      if (level.layers.overlay.length > 0 || level.layers.content.length > 0) {
+        errors.push("lv2_4_ice_only");
+      }
+      if (!level.layers.underlay.every((x) => x.id === "ice_layer_2_dark" || x.id === "ice_layer_1_clear")) {
+        errors.push("lv2_4_non_ice_underlay");
+      }
+    }
+    if (level.levelNumber >= 150 && (!level.layers.cannons || level.layers.cannons.length === 0)) {
+      errors.push("lv150_plus_missing_cannon");
+    }
+    // Check healthy open candy playfield (at least 16 cells free of solid blockers)
+    if (level.levelNumber >= 2 && level.playableCells - level.layers.content.length < 16) {
+      errors.push(`open_cells_too_low:${level.playableCells - level.layers.content.length}`);
+    }
     for (const g of level.goals || []) {
       if (g.kind === "color" && (g.color < 0 || g.color >= level.colorsCount)) {
         errors.push(`goal_color_out_of_range:${g.color}`);
       }
       if (g.target <= 0) errors.push(`goal_target_invalid:${g.target}`);
     }
-    // Check column drop paths have at least one playable cell
     if (!level.layers.spawners || level.layers.spawners.length < 4) {
       errors.push("insufficient_spawners");
     }
-    // Check anti-repetition window
     if (recentLevels.length >= 1) {
       const prev1 = recentLevels[recentLevels.length - 1];
       if (prev1 && prev1.shape === level.shape) {
@@ -869,7 +1299,9 @@
     PLACEMENT_PATTERNS,
     SYMMETRY_TRANSFORMS,
     OBJECTIVE_MODES,
+    DROP_GOAL_TYPES,
     mulberry32,
+    getDifficultyTier,
     getBracketForLevel,
     buildBoardMask,
     applySymmetry,

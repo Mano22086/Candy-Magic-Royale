@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'cmr-v4-blockers-20';
+const CACHE_VERSION = 'cmr-v5.2-ice-colors';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const CORE_SHELL = [
   './js/candy/royal-ui-logic.js',
   './js/candy/world-map-4k-engine.js',
   './js/candy/unified-build-engine.js',
+  './mega_pack/05_special_color_ball/special_color_ball.png',
   './assets/map/endless_map.webp',
   './assets/royal_pack/01_lobby_royal_cutouts/logo_candy_magic_royale.png',
   './assets/royal_pack/01_lobby_royal_cutouts/pin_player_map_hollow.png',
@@ -42,27 +43,38 @@ const CORE_SHELL = [
   './assets/royal_v3/icon_missions_scroll.png',
   './assets/royal_v3/icon_ranks_trophy.png',
   './assets/royal_v3/icon_spin_wheel.png',
-  './assets/blockers_v4/01_royal_jelly_tile_2f.webp',
-  './assets/blockers_v4/02_whipped_cream_block_5f.webp',
-  './assets/blockers_v4/03_biscuit_fortress_3f.webp',
-  './assets/blockers_v4/04_velvet_caramel_cube_3f.webp',
-  './assets/blockers_v4/05_sapphire_crystal_4f.webp',
-  './assets/blockers_v4/06_gilded_cage_1f.webp',
-  './assets/blockers_v4/07_berry_glaze_shell_2f.webp',
-  './assets/blockers_v4/08_silk_ribbon_seal_2f.webp',
-  './assets/blockers_v4/09_sugar_frost_glass_3f.webp',
-  './assets/blockers_v4/10_locked_velvet_box_5f.webp',
-  './assets/blockers_v4/11_molten_fudge_3f.webp',
-  './assets/blockers_v4/12_royal_honey_spread_2f.webp',
-  './assets/blockers_v4/13_licorice_pinwheel_1f.webp',
-  './assets/blockers_v4/14_crowned_bomb_1f.webp',
-  './assets/blockers_v4/15_bubblegum_gem_2f.webp',
-  './assets/blockers_v4/16_grand_cake_2x2_4f.webp',
-  './assets/blockers_v4/17_starlight_chest_3f.webp',
-  './assets/blockers_v4/18_fudge_fountain_1f.webp',
-  './assets/blockers_v4/19_arcane_mixer_5f.webp',
-  './assets/blockers_v4/20_candy_cane_fence_1f.webp',
-  './assets/blockers_v4/blockers_manifest.json',
+  './assets/blockers_v5/01_ice_layer_2f.webp',
+  './assets/blockers_v5/02_frosting_block_3f.webp',
+  './assets/blockers_v5/03_toffee_swirl_3f.webp',
+  './assets/blockers_v5/04_magic_mixer_3f.webp',
+  './assets/blockers_v5/05_marmalade_bubble_3f.webp',
+  './assets/blockers_v5/06_licorice_swirl_3f.webp',
+  './assets/blockers_v5/07_licorice_lock_3f.webp',
+  './assets/blockers_v5/08_cupcake_block_3f.webp',
+  './assets/blockers_v5/09_wafer_block_3f.webp',
+  './assets/blockers_v5/10_honeycomb_overlay_3f.webp',
+  './assets/blockers_v5/11_bubblegum_pop_3f.webp',
+  './assets/blockers_v5/12_sugar_crate_3f.webp',
+  './assets/blockers_v5/13_mystery_egg_3f.webp',
+  './assets/blockers_v5/14_time_bomb_3f.webp',
+  './assets/blockers_v5/15_candy_roll_3f.webp',
+  './assets/blockers_v5/16_marshmallow_block_3f.webp',
+  './assets/blockers_v5/17_caramel_cup_3f.webp',
+  './assets/blockers_v5/18_color_locked_crystal_3f.webp',
+  './assets/blockers_v5/19_dark_chocolate_1f.webp',
+  './assets/blockers_v5/20_white_chocolate_1f.webp',
+  './assets/blockers_v5/21_chocolate_fountain_1f.webp',
+  './assets/blockers_v5/22_candy_cane_fence_1f.webp',
+  './assets/blockers_v5/23_conveyor_belt_1f.webp',
+  './assets/blockers_v5/24_candy_dispenser_1f.webp',
+  './assets/blockers_v5/25_goal_cherry_1f.webp',
+  './assets/blockers_v5/26_goal_hazelnut_1f.webp',
+  './assets/blockers_v5/27_goal_strawberry_1f.webp',
+  './assets/blockers_v5/28_exit_gate_cherry_1f.webp',
+  './assets/blockers_v5/29_exit_gate_hazelnut_1f.webp',
+  './assets/blockers_v5/30_exit_gate_strawberry_1f.webp',
+  './assets/blockers_v5/31_cannon_muzzle_bar_1f.webp',
+  './assets/blockers_v5/blockers_manifest.json',
   './assets/royal_pack/03_sheets_and_sprites_from_user/sprite_lucky_wheel_8slice.webp',
   './assets/royal_pack/sliced/victory_star_gold.webp',
   './assets/royal_pack/02_screens_transparent/scr_shop_hd.webp',
@@ -97,7 +109,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept byte-range video requests into cache.put (status 206 throws)
   if (req.headers.has('range')) {
     event.respondWith(
       fetch(req).catch(() => caches.match(req))
@@ -105,7 +116,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation / index.html: Network-first with fast cached fallback
   const scopePath = new URL(self.registration.scope).pathname;
   if (req.mode === 'navigate' || url.pathname === scopePath || url.pathname === scopePath + 'index.html') {
     event.respondWith(
@@ -122,7 +132,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static media & ZIP assets: Cache-first + background refresh for instant <1s repeat opens
   const isMedia = /\.(?:png|jpe?g|webp|gif|mp3|mp4|zip|json|svg|woff2?)$/i.test(url.pathname);
   if (isMedia) {
     event.respondWith(
