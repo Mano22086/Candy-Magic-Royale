@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'cmr-v5.7-physics-ice-tease';
+const CACHE_VERSION = 'cmr-v5.8-level-editor';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -10,6 +10,8 @@ const CORE_SHELL = [
   './js/config/economy.js',
   './js/services/ad-service.js',
   './js/gameplay/level-generator.js',
+  './js/gameplay/published-levels.js',
+  './js/gameplay/level-editor.js',
   './js/gameplay/royal-master-core.js',
   './js/candy/royal-ui-logic.js',
   './js/candy/world-map-4k-engine.js',
