@@ -15674,7 +15674,7 @@
         }
         ctx.translate(cx, cy);
         ctx.scale(scaleX * tileFill, scaleY * tileFill);
-        if (["gilded_cage","berry_glaze_shell","silk_ribbon_seal"].includes(bId)) {
+        if (["berry_glaze_shell","silk_ribbon_seal"].includes(bId)) {
           ctx.beginPath();
           ctx.rect(-drawW*.5,-drawH*.5,drawW,drawH);
           ctx.ellipse(0,0,drawW*.29,drawH*.29,0,0,Math.PI*2);
