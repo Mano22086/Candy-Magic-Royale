@@ -10259,6 +10259,12 @@
       let profileAvOffset = 0;
       let profileFrOffset = 0;
       // Development branch only. Never merge with this flag enabled.
+      const devErrors = [];
+      if (CMR_DEV) {
+        const record = (v) => { devErrors.push(String(v).slice(0,1000)); if(devErrors.length>50)devErrors.shift(); };
+        window.addEventListener("error", e=>record(e.message));
+        window.addEventListener("unhandledrejection", e=>record(e.reason));
+      }
       let devPickCleanup = null;
       function openDevPanel() {
         if (!CMR_DEV) return;
@@ -10297,6 +10303,22 @@
           const color=document.createElement("select");color.style.cssText="padding:8px;color:#211032;background:white;";for(const c of game.activeColors){const o=document.createElement("option");o.value=c;o.textContent=c;color.append(o);}panel.append(color);
           const special=document.createElement("select");special.style.cssText=color.style.cssText;for(const [v,t] of [["","عادية"],["striped_h","مخططة أفقي"],["striped_v","مخططة رأسي"],["wrapped","قنبلة"],["fish","سمكة"],["color_bomb","كرة ألوان"]]){const o=document.createElement("option");o.value=v;o.textContent=t;special.append(o);}panel.append(special);
           add("وضع حلوى في خلية",()=>{const c=color.value,sp=special.value||null;pick("وضع حلوى",(cell,r,col)=>{if(cell.obstacle||cell.overlay||cell.floorBlocker)return;const p=makePiece(c,sp);p.x=p.tx=game.offsetX+col*game.cellPx;p.y=p.ty=game.offsetY+r*game.cellPx;cell.piece=p;});});
+          const obs=document.createElement("select");obs.style.cssText=color.style.cssText;
+          for(const [id,d] of Object.entries(window.CMRBlockersConfig?.BLOCKERS_BY_ID||{})){
+            if(id==="grand_cake_2x2" || Number(d.width||d.cols||1)>1 || Number(d.height||d.rows||1)>1)continue;
+            const o=document.createElement("option");o.value=id;o.textContent=d.nameEn||d.id||id;obs.append(o);
+          }
+          panel.append(obs);
+          const hp=num("طبقات العائق",1,1,20);
+          add("وضع عائق في خلية",()=>{const id=obs.value,h=hp();if(!id||h===null)return;const d=getUnifiedObstacleDef(id);if(!d)return;
+            pick("وضع عائق",(cell,r,c)=>{if(cell.obstacle||cell.overlay||cell.floorBlocker)return;
+              if(d.placement==="floor")cell.floorBlocker=makeFloorBlocker(id,h,r,c);
+              else if(d.placement==="overlay")cell.overlay=makeOverlay(id,h,r,c);
+              else {cell.piece=null;cell.obstacle=makeObstacle(id,h,r,c);}
+            });
+          });
+          add("تعديل طبقات العائق",()=>{const h=hp();if(h===null)return;pick("تعديل الطبقات",(cell)=>{let o=cell.obstacle;if(o?.isCakeProxy)o=game.board[o.anchorR]?.[o.anchorC]?.obstacle;o=o||cell.overlay||cell.floorBlocker;if(o){o.hp=h;o.maxHp=Math.max(o.maxHp||h,h);}});});
+          add("حذف كل محتويات خلية",()=>pick("مسح خلية",(cell)=>{let o=cell.obstacle;if(o?.isCakeProxy)o=game.board[o.anchorR]?.[o.anchorC]?.obstacle;if(o?.uid)for(const row of game.board)for(const x of row)if(x?.obstacle?.uid===o.uid)x.obstacle=null;cell.piece=null;cell.overlay=null;cell.floorBlocker=null;}));
           add("تصفير الأهداف",()=>{for(const g of game.goals){g.remaining=0;g._hudRemaining=0;}updateGameHud();close();});
           add("اختبار الفوز",()=>{close();finishStageVictory();});
           add("اختبار الخسارة",()=>{close();finishStageDefeat(true);});
