@@ -59,6 +59,7 @@
   <script src="./js/config/economy.js"></script>
   <script src="./js/services/ad-service.js"></script>
   <script src="./js/gameplay/level-generator.js"></script>
+  <script src="./js/gameplay/published-levels.js"></script>
   <script src="./js/candy/storybook-crystal-logic.js"></script>
   <script src="./js/candy/unified-build-engine.js"></script>
   <script src="./js/candy/apache-forest-map.js"></script>
@@ -10467,6 +10468,13 @@
           langBtn.onclick = () => { Sound.click(); commitName(); openLanguageModal(() => openProfileModal()); };
           frame.appendChild(langBtn);
 
+          if (new URLSearchParams(location.search).get("dev") === "1") {
+            const dev = document.createElement("button");
+            dev.type = "button"; dev.textContent = "محرر البيوت";
+            dev.style.cssText = "position:absolute;top:79%;left:27%;width:46%;height:6%;z-index:20;background:#4c1d95;color:#fff4b8;border:2px solid #facc15;border-radius:14px;font:800 14px Cairo,sans-serif;";
+            dev.onclick = () => { closeModal(); window.CMRLevelEditor?.open(); };
+            frame.appendChild(dev);
+          }
           body.appendChild(frame);
         }, { imagePopup: true, hall: "crystal" });
       }
@@ -11274,6 +11282,7 @@
       }
 
       function deductOneHeart() {
+        if (cmrEditorTest) return;
         if (hasUnlimitedHearts()) return;
         syncHearts();
         if (player.hearts === MAX_HEARTS) {
@@ -12160,6 +12169,8 @@
         return { valid: errors.length === 0, errors, warnings };
       }
 
+      let cmrEditorTest = false;
+      let cmrEditorDraft = null;
       function prepareDeterministicStage(stageNum) {
         const sNum = Math.max(1, Number(stageNum) || 1);
         const rawCfg = M3.generateStageConfig(sNum, player.winStreak);
@@ -12302,8 +12313,27 @@
           }
         }
 
+        // Published data is independent of the optional editor. Drafts are used only in editor preview.
+        const custom = cmrEditorDraft || window.CMRPublishedLevels?.[String(sNum)];
+        if (custom && Array.isArray(custom.cells) && custom.cells.length === ROWS * COLS) {
+          cfg.moves = Math.max(1, Math.min(999, Number(custom.moves) || cfg.moves));
+          for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+            const v = custom.cells[r * COLS + c];
+            const open = Boolean(v && v.open);
+            cfg.boardMask[r][c] = open ? 1 : 0;
+            if (!open) { board[r][c] = null; continue; }
+            const cell = board[r][c] = {piece:null, obstacle:null, overlay:null, floorBlocker:null, exitPortal:false, magicPortal:null, portalFlashUntil:0};
+            if (v.floor && getUnifiedObstacleDef(v.floor.id)) cell.floorBlocker = makeFloorBlocker(v.floor.id, v.floor.hp, r, c);
+            if (v.overlay && getUnifiedObstacleDef(v.overlay.id)) cell.overlay = makeOverlay(v.overlay.id, v.overlay.hp, r, c);
+            if (v.solid && getUnifiedObstacleDef(v.solid.id)) {
+              const def = getUnifiedObstacleDef(v.solid.id);
+              if ((def.spanRows || 1) === 1 && (def.spanCols || 1) === 1) cell.obstacle = makeObstacle(v.solid.id, v.solid.hp, r, c);
+            }
+          }
+        }
+
         // Place a mixer at an upper edge on selected stages, preserving existing layouts.
-        if (sNum >= 51 && sNum % 10 === 1) {
+        if (!custom && sNum >= 51 && sNum % 10 === 1) {
           const existing = board.flat().some(cell => cell?.obstacle?.type === "arcane_mixer");
           if (!existing) {
             const slots = [];
@@ -12455,6 +12485,14 @@
           }
         }
 
+        if (custom && Array.isArray(custom.cells)) {
+          const allowed = new Set(["striped_h","striped_v","wrapped","fish","color_bomb"]);
+          for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) {
+            const cell=board[r][c], v=custom.cells[r*COLS+c];
+            if (!cell || !v || cell.obstacle) continue;
+            if (v.color && cfg.activeColors.includes(v.color)) cell.piece = makePiece(v.color, allowed.has(v.special) ? v.special : null);
+          }
+        }
         const levelSchema = buildLevelDataSchema(sNum, cfg, board);
         const schemaValidation = validateLevelDataSchema(levelSchema);
         cfg.levelSchema = levelSchema;
@@ -12613,7 +12651,7 @@
 
       async function startStage(stageNum, preBoosters = []) {
         syncHearts();
-        if (player.hearts <= 0 && !hasUnlimitedHearts()) {
+        if (!cmrEditorTest && player.hearts <= 0 && !hasUnlimitedHearts()) {
           showToast("No Hearts left! Refill from the Shop.");
           openShopModal("hearts");
           return;
@@ -12669,7 +12707,7 @@
         game.hammerFx = null;
         game.tutorialStep = stageNum === 1 ? 0 : -1;
         const portalTestMode = new URLSearchParams(window.location.search).get("testPortals") === "1";
-        game.tutorialActive = stageNum === 1 && !portalTestMode;
+        game.tutorialActive = !cmrEditorTest && stageNum === 1 && !portalTestMode;
         game.portalTestMode = portalTestMode;
         game.tutorialGuide = null;
         game.turnCounter = 0;
@@ -15481,6 +15519,7 @@
       }
 
       async function finishStageVictory(skipFinale = false) {
+        if (cmrEditorTest) { game.state = "won"; window.CMRLevelEditor?.result("نجح الاختبار"); return; }
         if (game.state === "won") return;
         game.state = "won";
         const runId = game.stageRunId;
@@ -15626,6 +15665,7 @@
       }
 
       function finishStageDefeat(outOfMoves) {
+        if (cmrEditorTest) { game.state = "lost"; window.CMRLevelEditor?.result("انتهت الحركات"); return; }
         if (game.state === "lost") return;
         game.state = "lost";
         Sound.lose();
@@ -17474,6 +17514,36 @@
       });
 
       // Section 50: Canvas Victory Share Card PNG generator
+      window.CMRLevelEditorBridge = {
+        snapshot(n, draft) {
+          const prev=cmrEditorDraft; cmrEditorDraft=draft || null;
+          try {
+            game.preparedStage=null;
+            const p=prepareDeterministicStage(n);
+            const item=o=>o ? {id:o.blockerV4Id || o.type,hp:Number.isFinite(o.hp)?o.hp:1} : null;
+            return {moves:p.cfg.moves, colors:[...p.cfg.activeColors], cells:p.board.flatMap(row=>row.map(cell=>cell ? {
+              open:true, floor:item(cell.floorBlocker), overlay:item(cell.overlay), solid:item(cell.obstacle),
+              color:cell.piece?.color || p.cfg.activeColors[0], special:cell.piece?.special || null
+            } : {open:false}))};
+          } finally { cmrEditorDraft=prev; game.preparedStage=null; }
+        },
+        blockers() {
+          return (window.CMRBlockersConfig?.BLOCKERS || []).filter(d=>!(d.spanRows>1 || d.spanCols>1)).map(d=>({
+            id:d.id, name:d.nameAr || d.id, layer:d.layer==="underlay"?"floor":d.layer==="overlay"?"overlay":"solid",
+            hp:d.defaultHp || 1, max:d.maxHp || 1, url:d.sheetUrl, frames:d.frames || 1, frame:d.defaultFrame || 0
+          }));
+        },
+        sprite(color,special) { return getPieceSpritePath({color,special}); },
+        colors() { return Object.keys(M3.SPRITE_MANIFEST.base); },
+        async test(n,draft) {
+          cmrEditorTest=true; cmrEditorDraft=draft; game.preparedStage=null;
+          closeModal(); await startStage(n);
+        },
+        stop() {
+          game.stageRunId++; game.turnToken++; game.state="idle"; game.preparedStage=null;
+          cmrEditorTest=false; cmrEditorDraft=null; closeModal(); showScreen("worldMap");
+        }
+      };
       window.CMR_V4 = {
         getVersion: () => window.CMRBlockersConfig?.ASSET_VERSION || "cmr-v4-blockers-20",
         getLevelBlueprint: (lvl) => window.CMRLevelGenerator?.generateLevel(lvl) || null,
@@ -17551,5 +17621,6 @@
       };
     })();
   </script>
+  <script src="./js/gameplay/level-editor.js"></script>
 </body>
 </html>
