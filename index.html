@@ -14445,6 +14445,33 @@
           }
         }
 
+        // Bubblegum launcher: one random eligible cell every four resolved player turns.
+        if (game.turnCounter % 4 === 0) {
+          const sources = [];
+          const targets = [];
+          for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+            const cell = game.board[r]?.[c];
+            if (cell?.obstacle?.type === "bubblegum_gem") sources.push({r,c});
+            if (cell && !cell.obstacle && !cell.overlay && !cell.floorBlocker &&
+                cell.piece && !cell.piece.special && !cell.piece.kind) targets.push({r,c});
+          }
+          if (sources.length && targets.length) {
+            const s = sources[Math.floor(Math.random()*sources.length)];
+            const t = targets[Math.floor(Math.random()*targets.length)];
+            const cell = game.board[t.r][t.c];
+            cell.piece = null;
+            cell.obstacle = makeObstacle("bubblegum_gem", 1, t.r, t.c);
+            game.chocolateOozes.push({
+              fromX: game.offsetX+(s.c+0.5)*game.cellPx, fromY: game.offsetY+(s.r+0.5)*game.cellPx,
+              toX: game.offsetX+(t.c+0.5)*game.cellPx, toY: game.offsetY+(t.r+0.5)*game.cellPx,
+              startTs: performance.now(), durationMs: 320, cellPx: game.cellPx
+            });
+            const goal = game.goals.find(g => g.kind === "clear_obstacle" && g.id === "bubblegum_gem");
+            if (goal) { goal.remaining++; goal.target++; }
+            game.dirty = true;
+          }
+        }
+
         // Existing royal spread blockers retain their original rule.
         if (!game.royalSpreadBrokenThisTurn) {
           const candidates = [];
