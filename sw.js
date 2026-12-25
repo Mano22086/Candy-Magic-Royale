@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'cmr-v5.2-ice-colors';
+const CACHE_VERSION = 'cmr-v5.3-chocolate-fountain';
 const CORE_SHELL = [
   './',
   './index.html',
