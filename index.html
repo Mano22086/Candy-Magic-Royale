@@ -10280,7 +10280,7 @@
         const num=(t,v,min,max)=>{label(t);const e=document.createElement("input");e.type="number";e.min=min;e.max=max;e.value=v;e.style.cssText="padding:8px;background:white;color:#211032;";panel.append(e);return ()=>{const n=Number(e.value);return Number.isInteger(n)&&n>=min&&n<=max?n:null;};};
         const close=()=>{overlay.remove();if(playing&&game.state==="paused")game.state="playing";};
         label("أدوات المطوّر — نسخة اختبار");
-        const stage=num("رقم المرحلة",game.stageNumber||1,1,10000);
+        const stage=num("رقم المرحلة",game.stageNumber||1,1,Number.MAX_SAFE_INTEGER);
         add("ابدأ المرحلة",()=>{const n=stage();if(n===null)return;close();startStage(n);});
         label("موارد اللاعب (اختبار مؤقت)");
         const coins=num("العملات",player.coins||0,0,999999);
@@ -10293,10 +10293,16 @@
           add("تطبيق الحركات",()=>{const n=moves();if(n===null)return;game.movesLeft=n;game.lowMovesWarned=false;updateGameHud();close();});
           const score=num("النقاط",game.score||0,0,99999999);
           add("تطبيق النقاط",()=>{const n=score();if(n===null)return;game.score=n;updateGameHud();close();});
-          const pick=(name,edit)=>{close();const tip=document.createElement("button");tip.textContent="اختار خلية: "+name+" — إلغاء";tip.style.cssText="position:fixed;top:8px;left:10%;width:80%;z-index:99999;padding:10px;background:#50128c;color:#ffe58b;border:2px solid #e8b94c;border-radius:10px;";document.body.append(tip);
-            const cleanup=()=>{boardCanvas.removeEventListener("pointerdown",handler,true);tip.remove();devPickCleanup=null;};
-            const handler=(ev)=>{ev.preventDefault();ev.stopImmediatePropagation();if(game.state!=="playing")return;const p=pointerToCell(ev);if(!p)return;const cell=game.board?.[p.r]?.[p.c];if(!cell)return;edit(cell,p.r,p.c);game.dirty=true;updateGameHud();cleanup();};
-            devPickCleanup=cleanup;tip.onclick=cleanup;boardCanvas.addEventListener("pointerdown",handler,true);
+          const pick=(name,edit)=>{
+            close();
+            const bar=document.createElement("div");
+            bar.style.cssText="position:fixed;top:8px;left:5%;width:90%;z-index:99999;display:flex;gap:6px;align-items:center;justify-content:center;background:#50128c;color:#ffe58b;border:2px solid #e8b94c;border-radius:10px;padding:8px;";
+            const title=document.createElement("span");title.textContent=name+" — اضغط على الخلايا";bar.append(title);
+            const change=document.createElement("button");change.textContent="تغيير الأداة";change.onclick=()=>{cleanup();openDevPanel();};bar.append(change);
+            const done=document.createElement("button");done.textContent="إنهاء";done.onclick=()=>cleanup();bar.append(done);document.body.append(bar);
+            const cleanup=()=>{boardCanvas.removeEventListener("pointerdown",handler,true);bar.remove();devPickCleanup=null;};
+            const handler=(ev)=>{ev.preventDefault();ev.stopImmediatePropagation();if(game.state!=="playing")return;const p=pointerToCell(ev);if(!p)return;const cell=game.board?.[p.r]?.[p.c];if(!cell)return;edit(cell,p.r,p.c);game.dirty=true;updateGameHud();};
+            devPickCleanup=cleanup;boardCanvas.addEventListener("pointerdown",handler,true);
           };
           add("حذف قطعة الحلوى",()=>pick("حذف قطعة",(c)=>{c.piece=null;}));
           add("حذف العائق والطبقات",()=>pick("حذف عائق",(c,r,col)=>{let o=c.obstacle;if(o?.isCakeProxy)o=game.board[o.anchorR]?.[o.anchorC]?.obstacle;if(o?.uid){for(const row of game.board)for(const x of row)if(x?.obstacle?.uid===o.uid)x.obstacle=null;}c.overlay=null;c.floorBlocker=null;}));
