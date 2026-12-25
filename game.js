@@ -2130,6 +2130,9 @@
       for (const [r, c] of remove) {
         const it = state.grid[r]?.[c];
         if (keep && r === keep.r && c === keep.c) continue;
+        // A matched cell that had an obstacle at the start of this resolution
+        // loses only its obstacle layer, never the candy underneath.
+        if (obstacleHitCells.has(r + "," + c)) continue;
         if (it?.ice > 0 || it?.obs) {
           if (!obstacleHitCells.has(r + "," + c)) {
             damageIceAt(r, c, 25, matchedFromSpecialExplosion ? "booster" : "self", it.type || 0);
