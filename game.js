@@ -418,7 +418,7 @@
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const it = state.grid[r]?.[c];
-        if (it && (it.obs || it.ice > 0)) n++;
+        if (it && it.obs !== "chocolate_fountain" && (it.obs || it.ice > 0)) n++;
       }
     }
     return n;
@@ -1158,7 +1158,7 @@
         const obs = obsMap.get(flatIdx) || null;
         const def = obs ? OBSTACLE_DEFS[obs] || OBSTACLE_DEFS.single_ice : null;
         const ice = obs ? (cfg.introSingleLayer ? def.introHp || 1 : def.hp || 1) : 0;
-        if (obs) {
+        if (obs && obs !== "chocolate_fountain") {
           targetCounts.set(obs, (targetCounts.get(obs) || 0) + 1);
         }
         const cellObj = {
@@ -1255,6 +1255,7 @@
     const obs = item.obs || (item.ice > 1 ? "double_ice" : "single_ice");
     const originObs = item.originObs || obs;
     const def = OBSTACLE_DEFS[obs] || OBSTACLE_DEFS.single_ice;
+    if (obs === "chocolate_fountain") return false;
     if (def.boosterOnly && source !== "booster") return false;
     if (source === "adj" && !def.adj) return false;
     if (source === "self" && !def.self) return false;
@@ -1392,7 +1393,7 @@
 
   function spreadChocolateIfNeeded() {
     // NEVER spread or hop obstacles once the objective is already completed or terminal
-    if (stateMachine.isTerminal() || countObstacles() === 0) return;
+    if (stateMachine.isTerminal()) return;
 
     // 1. Tick 6-move Cursed Hourglasses
     if (AnubisPack?.tickCursedHourglasses) {
@@ -1448,7 +1449,29 @@
       }
     }
 
-    // 3. Spread Quicksand / Chocolate Fountain / Roots if none was broken this turn
+    // Fountain is a permanent spawner, not a level objective. Once per valid turn,
+    // place one dark chocolate tile next to each fountain on a free candy cell.
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (state.grid[r]?.[c]?.obs !== "chocolate_fountain") continue;
+        const candidates = [[-1,0],[1,0],[0,-1],[0,1]]
+          .map(([dr,dc]) => ({r:r+dr,c:c+dc}))
+          .filter(p => inBounds(p.r,p.c) && state.grid[p.r]?.[p.c] &&
+            !state.grid[p.r][p.c].obs && !state.grid[p.r][p.c].ice &&
+            !state.grid[p.r][p.c].special);
+        if (!candidates.length) continue;
+        const p = candidates[Math.floor(Math.random()*candidates.length)];
+        const cell = state.grid[p.r][p.c];
+        cell.obs = "dark_chocolate";
+        cell.originObs = "dark_chocolate";
+        cell.ice = 1;
+        if (cell.mesh && !cell.mesh.isDisposed?.()) cell.mesh.dispose();
+        cell.mesh = candyMesh(p.r,p.c,cell.type,cell.special,1,cell.obs);
+        state.obstacleGoal++;
+      }
+    }
+    state.iceRemaining = countObstacles();
+    // 3. Spread Quicksand / Roots if none was broken this turn
     if (state.turnBrokeObstacle || countObstacles() >= 24) return;
     state.obstacleGrowthTurns = (state.obstacleGrowthTurns || 0) + 1;
     if (state.obstacleGrowthTurns % 2 !== 0) return;
@@ -1457,8 +1480,8 @@
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const it = state.grid[r]?.[c];
-        if (it && (it.obs === "roots" || it.obs === "quicksand" || it.obs === "chocolate_fountain")) {
-          const spreadType = it.obs === "chocolate_fountain" ? "caramel_jar" : it.obs;
+        if (it && (it.obs === "roots" || it.obs === "quicksand" || it.obs === "dark_chocolate")) {
+          const spreadType = it.obs;
           for (const [dr, dc] of [
             [-1, 0],
             [1, 0],
