@@ -174,6 +174,14 @@
       lampBlast: false,
       tutorialAr: "طابق الحلوى بجانبه مرتين لفتح صندوق الجعران وكسب الذهب!",
     },
+    dark_chocolate: {
+      id: "dark_chocolate",
+      nameAr: "الشوكولاتة الداكنة",
+      imgSrc: "./public/assets/blockers_v5/19_dark_chocolate_1f.webp",
+      hp: 1, adj: true, self: true, solidStandalone: false,
+      spread: false, reward: false, boosterOnly: false, lampBlast: false,
+      tutorialAr: "طابق بجانب الشوكولاتة الداكنة لإزالتها قبل انتشارها!",
+    },
     caramel_jar: {
       id: "caramel_jar",
       nameAr: "جرة العسل والكراميل",
