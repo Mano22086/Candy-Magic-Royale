@@ -1105,7 +1105,10 @@
     state.obstacleGrowthTurns = 0;
 
     // Place obstacles cleanly (including 2x2 linked Sleeping Sphinx, 6-move Hourglass, Color-Locked Stone)
-    const deck = Array.from({ length: cfg.obstacleCount }, (_, i) => cfg.obstacles[i % cfg.obstacles.length]);
+    const hasFountain = cfg.obstacles.includes("chocolate_fountain");
+    const goalTypes = cfg.obstacles.filter(id => id !== "chocolate_fountain");
+    const deck = Array.from({ length: cfg.obstacleCount }, (_, i) =>
+      goalTypes.length ? goalTypes[i % goalTypes.length] : "dark_chocolate");
     for (let i = deck.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -1149,6 +1152,10 @@
       if (!obsMap.has(idx)) obsMap.set(idx, obsId);
     }
 
+    if (hasFountain) {
+      const free = Array.from({length: ROWS * COLS}, (_, i) => i).filter(i => !obsMap.has(i));
+      if (free.length) obsMap.set(free[Math.floor(free.length / 2)], "chocolate_fountain");
+    }
     state.grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
     const targetCounts = new Map();
     for (let r = 0; r < ROWS; r++) {
