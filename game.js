@@ -1670,7 +1670,9 @@
 
   // ---- Core Match & Resolution Pipeline ----
   function findMatches() {
-    return Core.findMatchesInGrid(state.grid, ROWS, COLS);
+    // Solid obstacles occupy their cells; their hidden candy cannot match.
+    return Core.findMatchesInGrid(state.grid, ROWS, COLS,
+      cell => !cell.obs || !OBSTACLE_DEFS[cell.obs]?.solidStandalone);
   }
 
   function findSpecialCandidate(matches, preferredCell = null) {
