@@ -8061,7 +8061,7 @@
             addPath(SM.wrapped?.[col]);
             addPath(SM.fish?.[col]);
           }
-          addPath(SM.colorBombs?.royalPrism);
+          addPath(SM.colorBombs?.classicGems);
         }
         if (Array.isArray(board)) {
           for (let r = 0; r < board.length; r++) {
@@ -11663,7 +11663,7 @@
       function getPieceSpritePath(piece) {
         const SM = M3.SPRITE_MANIFEST;
         if (piece.kind === "collectible") return SM.collectibles[piece.collectibleId] || SM.collectibles.cherries;
-        if (piece.special === "color_bomb") return SM.colorBombs.royalPrism;
+        if (piece.special === "color_bomb") return SM.colorBombs.classicGems;
         if (piece.special === "striped_h") return SM.stripedH[piece.color];
         if (piece.special === "striped_v") return SM.stripedV[piece.color];
         if (piece.special === "wrapped") return SM.wrapped[piece.color];
@@ -11881,7 +11881,7 @@
         game.orbFocus = {
           x: sx,
           y: sy,
-          sprite: M3.SPRITE_MANIFEST.colorBombs.royalPrism,
+          sprite: M3.SPRITE_MANIFEST.colorBombs.classicGems,
           color: mainColor,
           startTs: performance.now(),
         };
