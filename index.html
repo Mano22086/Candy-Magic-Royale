@@ -6425,7 +6425,7 @@
       let pendingStageWalk = null;
       let activeBookSpread = 0;
       let storybookFlipTimer = null;
-      const SAVE_KEY = "cmr_aaa_complete_pack_save_v1";
+      const SAVE_KEY = "cmr_dev_test_save_v1";
       const MAX_HEARTS = 5;
       const HEART_REGEN_MS = 30 * 60 * 1000;
       const INACTIVE_REMINDER_MS = 5 * 60 * 60 * 1000;
@@ -7074,6 +7074,7 @@
       }
 
       function savePlayer(immediateCloud = false) {
+        if (CMR_DEV) return;
         player.lastHeartTimestamp = player.lastHeartTs || player.lastHeartTimestamp || Date.now();
         player.lastHeartTs = player.lastHeartTimestamp;
         player.lastActiveTs = Date.now();
@@ -7099,6 +7100,7 @@
       }
 
       async function syncUserFromFirebase(user, fromRedirect = false) {
+        if (CMR_DEV) return;
         const fb = window.CMRFB;
         if (!fb || !user) return;
         if (syncInFlightPromise && syncInFlightUid === user.uid && !fromRedirect) {
@@ -10255,6 +10257,28 @@
       /* ---------------- PROFILE & SETTINGS POPUP (scr_profile_settings.webp) ---------------- */
       let profileAvOffset = 0;
       let profileFrOffset = 0;
+      // Development branch only. Never merge with this flag enabled.
+      const CMR_DEV = true;
+      function openDevPanel() {
+        if (!CMR_DEV) return;
+        const overlay = document.createElement("div");
+        overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#140a26cc;display:flex;align-items:center;justify-content:center;padding:16px;";
+        const panel = document.createElement("div");
+        panel.dir = "rtl";
+        panel.style.cssText = "background:#30104e;color:#fff;border:2px solid #e8b94c;border-radius:18px;padding:16px;width:min(100%,360px);max-height:85dvh;overflow:auto;display:grid;gap:10px;font: bold 16px sans-serif;";
+        const title = document.createElement("strong"); title.textContent = "أدوات المطوّر — اختبار"; panel.append(title);
+        const add = (label, fn) => { const b = document.createElement("button"); b.type="button"; b.textContent=label; b.style.cssText="padding:10px;border-radius:9px;border:1px solid #e8b94c;background:#61229a;color:white;font-weight:bold;"; b.onclick=fn; panel.append(b); };
+        const num = (value, min, max) => { const n=document.createElement("input"); n.type="number"; n.min=min; n.max=max; n.value=value; n.style.cssText="padding:8px;background:white;color:#211032;border-radius:6px;"; panel.append(n); return n; };
+        const stage = num(game.stageNumber || 1,1,10000);
+        add("ابدأ المرحلة", () => { const n=Number(stage.value); if(!Number.isInteger(n)||n<1||n>10000)return; overlay.remove(); closeModal(); startStage(n); });
+        if (activeScreen === "playing" && game.state === "playing") {
+          const moves=num(game.movesLeft,1,999);
+          add("تعديل الحركات",()=>{const n=Number(moves.value);if(!Number.isInteger(n)||n<1||n>999||game.state!=="playing")return;game.movesLeft=n;game.lowMovesWarned=false;updateGameHud();overlay.remove();});
+          add("إعادة المرحلة",()=>{overlay.remove();startStage(game.stageNumber);});
+        }
+        add("إغلاق",()=>overlay.remove());
+        overlay.append(panel); document.body.append(overlay);
+      }
       function openProfileModal() {
         const rtl = isRtlLanguageActive();
         openModal("", (body) => {
@@ -10267,6 +10291,14 @@
             (player.lang && player.lang !== "en") ? uiT("profile") : ""
           );
 
+          if (CMR_DEV) {
+            const dev = document.createElement("button");
+            dev.type = "button";
+            dev.textContent = "أدوات المطوّر";
+            dev.style.cssText = "position:absolute;left:25%;top:81%;width:50%;height:4.5%;z-index:20;background:#50128c;color:#ffe58b;border:2px solid #e8b94c;border-radius:12px;font-weight:bold;cursor:pointer";
+            dev.onclick = () => { closeModal(); openDevPanel(); };
+            frame.appendChild(dev);
+          }
           // Circular-masked avatar inside top decorative frame (scaled 76% + overflow:hidden so hair never bleeds!)
           const avDef = AVATAR_LIST.find((a) => a.id === player.avatarId) || AVATAR_LIST[0];
           const frDef = FRAME_LIST.find((f) => f.id === player.frameId) || FRAME_LIST[0];
