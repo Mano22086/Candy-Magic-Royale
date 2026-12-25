@@ -6425,8 +6425,7 @@
       let pendingStageWalk = null;
       let activeBookSpread = 0;
       let storybookFlipTimer = null;
-      const CMR_DEV = new URLSearchParams(location.search).get("cmr_test") === "1";
-      const SAVE_KEY = CMR_DEV ? "cmr_dev_test_save_v1" : "cmr_aaa_complete_pack_save_v1";
+      const SAVE_KEY = "cmr_aaa_complete_pack_save_v1";
       const MAX_HEARTS = 5;
       const HEART_REGEN_MS = 30 * 60 * 1000;
       const INACTIVE_REMINDER_MS = 5 * 60 * 60 * 1000;
@@ -6835,9 +6834,9 @@
       let syncInFlightUid = null;
       let syncInFlightPromise = null;
 
-      const PROGRESS_STORAGE_KEY = CMR_DEV ? "cmr_dev_progress_v1" : "cmr_player_progress_v1";
-      const TIMERS_STORAGE_KEY = CMR_DEV ? "cmr_dev_timers_v1" : "cmr_timers_v1";
-      const SEEN_OBS_STORAGE_KEY = CMR_DEV ? "cmr_dev_seen_obstacles_v1" : "cmr_seen_obstacles_v1";
+      const PROGRESS_STORAGE_KEY = "cmr_player_progress_v1";
+      const TIMERS_STORAGE_KEY = "cmr_timers_v1";
+      const SEEN_OBS_STORAGE_KEY = "cmr_seen_obstacles_v1";
 
       function loadUnifiedTimers() {
         try {
@@ -7075,7 +7074,6 @@
       }
 
       function savePlayer(immediateCloud = false) {
-        if (CMR_DEV) return;
         player.lastHeartTimestamp = player.lastHeartTs || player.lastHeartTimestamp || Date.now();
         player.lastHeartTs = player.lastHeartTimestamp;
         player.lastActiveTs = Date.now();
@@ -7101,7 +7099,6 @@
       }
 
       async function syncUserFromFirebase(user, fromRedirect = false) {
-        if (CMR_DEV) return;
         const fb = window.CMRFB;
         if (!fb || !user) return;
         if (syncInFlightPromise && syncInFlightUid === user.uid && !fromRedirect) {
@@ -10258,90 +10255,6 @@
       /* ---------------- PROFILE & SETTINGS POPUP (scr_profile_settings.webp) ---------------- */
       let profileAvOffset = 0;
       let profileFrOffset = 0;
-      // Development branch only. Never merge with this flag enabled.
-      const devErrors = [];
-      if (CMR_DEV) {
-        const record = (v) => { devErrors.push(String(v).slice(0,1000)); if(devErrors.length>50)devErrors.shift(); };
-        window.addEventListener("error", e=>record(e.message));
-        window.addEventListener("unhandledrejection", e=>record(e.reason));
-      }
-      let devPickCleanup = null;
-      function openDevPanel() {
-        if (!CMR_DEV) return;
-        if (devPickCleanup) devPickCleanup();
-        const playing = activeScreen === "playing" && game.state === "playing";
-        if (playing) game.state = "paused";
-        const overlay = document.createElement("div");
-        overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#140a26cc;display:flex;align-items:center;justify-content:center;padding:12px;";
-        const panel = document.createElement("div"); panel.dir="rtl";
-        panel.style.cssText="background:#30104e;color:white;border:2px solid #e8b94c;border-radius:18px;padding:14px;width:min(100%,380px);max-height:85dvh;overflow:auto;display:grid;gap:8px;font: bold 15px sans-serif;";
-        const label = (t) => { const e=document.createElement("strong");e.textContent=t;panel.append(e); };
-        const add = (t,fn) => {const e=document.createElement("button");e.type="button";e.textContent=t;e.style.cssText="padding:10px;background:#61229a;color:white;border:1px solid #e8b94c;border-radius:8px;";e.onclick=fn;panel.append(e);};
-        const num=(t,v,min,max)=>{label(t);const e=document.createElement("input");e.type="number";e.min=min;e.max=max;e.value=v;e.style.cssText="padding:8px;background:white;color:#211032;";panel.append(e);return ()=>{const n=Number(e.value);return Number.isInteger(n)&&n>=min&&n<=max?n:null;};};
-        const close=()=>{overlay.remove();if(playing&&game.state==="paused")game.state="playing";};
-        label("أدوات المطوّر — نسخة اختبار");
-        const stage=num("رقم المرحلة",game.stageNumber||1,1,Number.MAX_SAFE_INTEGER);
-        add("ابدأ المرحلة",()=>{const n=stage();if(n===null)return;close();startStage(n);});
-        label("موارد اللاعب (اختبار مؤقت)");
-        const coins=num("العملات",player.coins||0,0,999999);
-        const gems=num("الجواهر",player.gems||0,0,999999);
-        const hearts=num("القلوب",player.hearts||0,0,MAX_HEARTS);
-        const boosters={}; for(const k of ["hammer","swap","rocket","wrapped","wand"]) boosters[k]=num(k,player.boosters?.[k]||0,0,9999);
-        add("تطبيق الموارد",()=>{if([coins(),gems(),hearts(),...Object.values(boosters).map(f=>f())].some(v=>v===null))return;player.coins=coins();player.gems=gems();player.hearts=hearts();player.boosters={...player.boosters};for(const k in boosters)player.boosters[k]=boosters[k]();renderLobbyBars();if(playing)updateBoosterDockUI();close();});
-        if(playing){
-          const moves=num("الحركات",game.movesLeft,1,999);
-          add("تطبيق الحركات",()=>{const n=moves();if(n===null)return;game.movesLeft=n;game.lowMovesWarned=false;updateGameHud();close();});
-          const score=num("النقاط",game.score||0,0,99999999);
-          add("تطبيق النقاط",()=>{const n=score();if(n===null)return;game.score=n;updateGameHud();close();});
-          const pick=(name,edit)=>{
-            close();
-            const bar=document.createElement("div");
-            bar.style.cssText="position:fixed;top:8px;left:5%;width:90%;z-index:99999;display:flex;gap:6px;align-items:center;justify-content:center;background:#50128c;color:#ffe58b;border:2px solid #e8b94c;border-radius:10px;padding:8px;";
-            const title=document.createElement("span");title.textContent=name+" — اضغط على الخلايا";bar.append(title);
-            const change=document.createElement("button");change.textContent="تغيير الأداة";change.onclick=()=>{cleanup();openDevPanel();};bar.append(change);
-            const done=document.createElement("button");done.textContent="إنهاء";done.onclick=()=>cleanup();bar.append(done);document.body.append(bar);
-            const cleanup=()=>{boardCanvas.removeEventListener("pointerdown",handler,true);bar.remove();devPickCleanup=null;};
-            const handler=(ev)=>{ev.preventDefault();ev.stopImmediatePropagation();if(game.state!=="playing")return;const p=pointerToCell(ev);if(!p)return;const cell=game.board?.[p.r]?.[p.c];if(!cell)return;edit(cell,p.r,p.c);game.dirty=true;updateGameHud();};
-            devPickCleanup=cleanup;boardCanvas.addEventListener("pointerdown",handler,true);
-          };
-          add("حذف قطعة الحلوى",()=>pick("حذف قطعة",(c)=>{c.piece=null;}));
-          add("حذف العائق والطبقات",()=>pick("حذف عائق",(c,r,col)=>{let o=c.obstacle;if(o?.isCakeProxy)o=game.board[o.anchorR]?.[o.anchorC]?.obstacle;if(o?.uid){for(const row of game.board)for(const x of row)if(x?.obstacle?.uid===o.uid)x.obstacle=null;}c.overlay=null;c.floorBlocker=null;}));
-          const color=document.createElement("select");color.style.cssText="padding:8px;color:#211032;background:white;";for(const c of game.activeColors){const o=document.createElement("option");o.value=c;o.textContent=c;color.append(o);}panel.append(color);
-          const special=document.createElement("select");special.style.cssText=color.style.cssText;for(const [v,t] of [["","عادية"],["striped_h","مخططة أفقي"],["striped_v","مخططة رأسي"],["wrapped","قنبلة"],["fish","سمكة"],["color_bomb","كرة ألوان"]]){const o=document.createElement("option");o.value=v;o.textContent=t;special.append(o);}panel.append(special);
-          add("وضع حلوى في خلية",()=>{const c=color.value,sp=special.value||null;pick("وضع حلوى",(cell,r,col)=>{if(cell.obstacle||cell.overlay||cell.floorBlocker)return;const p=makePiece(c,sp);p.x=p.tx=game.offsetX+col*game.cellPx;p.y=p.ty=game.offsetY+r*game.cellPx;cell.piece=p;});});
-          const obs=document.createElement("select");obs.style.cssText=color.style.cssText;
-          for(const [id,d] of Object.entries(window.CMRBlockersConfig?.BLOCKERS_BY_ID||{})){
-            if(id==="grand_cake_2x2" || Number(d.width||d.cols||1)>1 || Number(d.height||d.rows||1)>1)continue;
-            const o=document.createElement("option");o.value=id;o.textContent=d.nameEn||d.id||id;obs.append(o);
-          }
-          panel.append(obs);
-          const hp=num("طبقات العائق",1,1,20);
-          add("وضع عائق في خلية",()=>{const id=obs.value,h=hp();if(!id||h===null)return;const d=getUnifiedObstacleDef(id);if(!d)return;
-            pick("وضع عائق",(cell,r,c)=>{if(cell.obstacle||cell.overlay||cell.floorBlocker)return;
-              if(d.placement==="floor")cell.floorBlocker=makeFloorBlocker(id,h,r,c);
-              else if(d.placement==="overlay")cell.overlay=makeOverlay(id,h,r,c);
-              else {cell.piece=null;cell.obstacle=makeObstacle(id,h,r,c);}
-            });
-          });
-          add("تعديل طبقات العائق",()=>{const h=hp();if(h===null)return;pick("تعديل الطبقات",(cell)=>{let o=cell.obstacle;if(o?.isCakeProxy)o=game.board[o.anchorR]?.[o.anchorC]?.obstacle;o=o||cell.overlay||cell.floorBlocker;if(o){o.hp=h;o.maxHp=Math.max(o.maxHp||h,h);}});});
-          add("حذف كل محتويات خلية",()=>pick("مسح خلية",(cell)=>{let o=cell.obstacle;if(o?.isCakeProxy)o=game.board[o.anchorR]?.[o.anchorC]?.obstacle;if(o?.uid)for(const row of game.board)for(const x of row)if(x?.obstacle?.uid===o.uid)x.obstacle=null;cell.piece=null;cell.overlay=null;cell.floorBlocker=null;}));
-          add("تصفير الأهداف",()=>{for(const g of game.goals){g.remaining=0;g._hudRemaining=0;}updateGameHud();close();});
-          add("اختبار الفوز",()=>{close();finishStageVictory();});
-          add("اختبار الخسارة",()=>{close();finishStageDefeat(true);});
-          add("إعادة المرحلة",()=>{close();startStage(game.stageNumber);});
-        }
-        add("إغلاق",close);overlay.append(panel);document.body.append(overlay);
-      }
-      if (CMR_DEV) {
-        const launch = document.createElement("button");
-        launch.textContent = "🛠 اختبار";
-        launch.type = "button";
-        launch.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:9000;padding:8px;background:#50128c;color:#ffe58b;border:2px solid #e8b94c;border-radius:10px;";
-        launch.onclick = () => openDevPanel();
-        document.body.append(launch);
-        const syncDevLaunch = () => { launch.style.display = activeScreen === "playing" && game.state === "playing" ? "block" : "none"; };
-        setInterval(syncDevLaunch, 250);
-      }
       function openProfileModal() {
         const rtl = isRtlLanguageActive();
         openModal("", (body) => {
@@ -10354,14 +10267,6 @@
             (player.lang && player.lang !== "en") ? uiT("profile") : ""
           );
 
-          if (CMR_DEV) {
-            const dev = document.createElement("button");
-            dev.type = "button";
-            dev.textContent = "أدوات المطوّر";
-            dev.style.cssText = "position:absolute;left:25%;top:81%;width:50%;height:4.5%;z-index:20;background:#50128c;color:#ffe58b;border:2px solid #e8b94c;border-radius:12px;font-weight:bold;cursor:pointer";
-            dev.onclick = () => { closeModal(); openDevPanel(); };
-            frame.appendChild(dev);
-          }
           // Circular-masked avatar inside top decorative frame (scaled 76% + overflow:hidden so hair never bleeds!)
           const avDef = AVATAR_LIST.find((a) => a.id === player.avatarId) || AVATAR_LIST[0];
           const frDef = FRAME_LIST.find((f) => f.id === player.frameId) || FRAME_LIST[0];
