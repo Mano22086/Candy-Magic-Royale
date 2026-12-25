@@ -1368,6 +1368,19 @@
     }
 
     state.iceRemaining = countObstacles();
+    // A solid obstacle hides its candy. Revealing it must not immediately
+    // consume that candy in a match that was impossible while it was hidden.
+    if (item.ice === 0 && def.solidStandalone && !item.special) {
+      const key = r + "," + c;
+      if (findMatches().has(key)) {
+        const original = item.type;
+        for (let t = 1; t <= TYPES; t++) {
+          item.type = t;
+          if (!findMatches().has(key)) break;
+        }
+        if (findMatches().has(key)) item.type = original;
+      }
+    }
     if (item.mesh && !item.mesh.isDisposed?.()) item.mesh.dispose();
     item.mesh = candyMesh(r, c, item.type, item.special, item.ice, item.obs);
     state.score += score;
