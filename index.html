@@ -14435,6 +14435,15 @@
         const R = game.rows || 10;
         const C = game.cols || 8;
         game.turnCounter++;
+        let bombExploded = false;
+        for (const row of game.board) for (const cell of row) {
+          const obs = cell?.obstacle;
+          if (obs?.isHazardBomb && Number.isFinite(obs.countdown)) {
+            obs.countdown = Math.max(0, obs.countdown - 1);
+            if (obs.countdown === 0) bombExploded = true;
+            game.dirty = true;
+          }
+        }
 
         // Existing royal spread blockers retain their original rule.
         if (!game.royalSpreadBrokenThisTurn) {
@@ -14522,7 +14531,7 @@
           Sound.coinsGemsCollect();
         }
         game.chocolateBrokenThisTurn = false;
-        return { bombExploded: false };
+        return { bombExploded };
       }
 
       // Treat a swap that feeds an empty linked portal as a valid flow move.
