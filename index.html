@@ -11614,6 +11614,7 @@
           frames: Number(uDef.frames || 1),
           color: uDef.color || "#c084fc",
           swapLocked: Boolean(uDef.swapLocked),
+          blocksGravity: Boolean(uDef.blocksGravity),
           passThrough: Boolean(uDef.passThrough),
           overlayOpacity: Number(uDef.overlayOpacity || (uDef.passThrough ? 0.72 : 1)),
           hp: safeHp,
@@ -13738,7 +13739,7 @@
         for (let rr = r - 1; rr >= 0; rr--) {
           const up = game.board[rr][c];
           if (!up) return true; // 0 void directly breaks column stream
-          if (up.obstacle && !up.obstacle.movable) return true;
+          if (up.overlay?.blocksGravity || (up.obstacle && !up.obstacle.movable)) return true;
         }
         return false;
       }
@@ -13795,15 +13796,15 @@
             for (let exitC = 0; exitC < C; exitC++) {
               const exitCell = game.board[exitR][exitC];
               const portal = exitCell?.magicPortal;
-              if (!portal || exitCell.piece || exitCell.obstacle) continue;
+              if (!portal || exitCell.piece || exitCell.obstacle || exitCell.overlay?.blocksGravity) continue;
               const entry = portal.target;
               const entryCell = game.board[entry?.r]?.[entry?.c];
-              if (!entryCell || entryCell.piece || entryCell.obstacle || entryCell.floorBlocker) continue;
+              if (!entryCell || entryCell.piece || entryCell.obstacle || entryCell.floorBlocker || entryCell.overlay?.blocksGravity) continue;
 
               let sourceR = -1;
               for (let rr = exitR - 1; rr >= 0; rr--) {
                 const above = game.board[rr][exitC];
-                if (!above) continue;
+                if (!above || above.overlay?.blocksGravity) break;
                 if (above.obstacle) {
                   if (above.obstacle.movable) sourceR = rr;
                   break;
@@ -13851,7 +13852,7 @@
           for (let c = 0; c < C; c++) {
             for (let r = R - 1; r >= 0; r--) {
               const cell = game.board[r][c];
-              if (!cell || cell.piece || cell.obstacle) continue;
+              if (!cell || cell.piece || cell.obstacle || cell.overlay?.blocksGravity) continue;
 
               let srcR = -1;
               for (let rr = r - 1; rr >= 0; rr--) {
@@ -15687,6 +15688,18 @@
           ctx.drawImage(sheet, frame * fw, 0, fw, fh, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
         }
         ctx.restore();
+
+        if ((ent.type === "arcane_mixer" || ent.type === "bubblegum_gem") && ent.matchCharge > 0) {
+          ctx.save();
+          const n=Math.min(4,ent.matchCharge);
+          for(let k=0;k<4;k++){
+            ctx.fillStyle=k<n ? "#fde68a" : "#574064";
+            ctx.beginPath();
+            ctx.arc(x+w*(0.26+k*0.16),y+h*0.91,Math.max(2,w*.035),0,Math.PI*2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
 
         // Section 24: Dynamic countdown number dead-center inside 14_crowned_bomb_1f golden medallion (43.5%, 60.5%)
         if (ent.isHazardBomb && Number.isFinite(ent.countdown)) {
