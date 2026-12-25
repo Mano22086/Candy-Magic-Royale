@@ -400,6 +400,11 @@
       );
     }
 
+    // Stage 112 introduces the permanent chocolate fountain alongside its goals.
+    if (L === 112 && !obstacles.includes("chocolate_fountain")) {
+      obstacles = [...obstacles.slice(0, 2), "chocolate_fountain"];
+    }
+
     // Limit active mission types to max 3 distinct obstacles for the 3-slot Top Objective HUD
     const uniqueObstacles = Array.from(new Set(obstacles)).slice(0, 3);
 
