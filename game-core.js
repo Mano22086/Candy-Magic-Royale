@@ -533,9 +533,9 @@
     };
   }
 
-  function findMatchesInGrid(grid, rows, cols) {
+  function findMatchesInGrid(grid, rows, cols, canMatch = () => true) {
     const found = new Set();
-    const sameCandy = (a, b) => !!a && !!b && a.type === b.type;
+    const sameCandy = (a, b) => !!a && !!b && canMatch(a) && canMatch(b) && a.type === b.type;
 
     for (let r = 0; r < rows; r++) {
       let c = 0;
