@@ -6425,6 +6425,7 @@
       let pendingStageWalk = null;
       let activeBookSpread = 0;
       let storybookFlipTimer = null;
+      const CMR_DEV = true;
       const SAVE_KEY = "cmr_dev_test_save_v1";
       const MAX_HEARTS = 5;
       const HEART_REGEN_MS = 30 * 60 * 1000;
@@ -10258,7 +10259,6 @@
       let profileAvOffset = 0;
       let profileFrOffset = 0;
       // Development branch only. Never merge with this flag enabled.
-      const CMR_DEV = true;
       function openDevPanel() {
         if (!CMR_DEV) return;
         const overlay = document.createElement("div");
@@ -10278,6 +10278,16 @@
         }
         add("إغلاق",()=>overlay.remove());
         overlay.append(panel); document.body.append(overlay);
+      }
+      if (CMR_DEV) {
+        const launch = document.createElement("button");
+        launch.textContent = "🛠 اختبار";
+        launch.type = "button";
+        launch.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:9000;padding:8px;background:#50128c;color:#ffe58b;border:2px solid #e8b94c;border-radius:10px;";
+        launch.onclick = () => openDevPanel();
+        document.body.append(launch);
+        const syncDevLaunch = () => { launch.style.display = activeScreen === "playing" && game.state === "playing" ? "block" : "none"; };
+        setInterval(syncDevLaunch, 250);
       }
       function openProfileModal() {
         const rtl = isRtlLanguageActive();
