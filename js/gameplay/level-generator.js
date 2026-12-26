@@ -509,8 +509,9 @@
             picked.push("ice_layer_2_dark");
           }
           if (wantChoco) {
+            const fountainChance = lvl < 100 ? 0.16 : 0.25;
             const chocoPick =
-              lvl >= 55 && rng() < 0.25 && pool.includes("chocolate_fountain")
+              lvl >= 55 && rng() < fountainChance && pool.includes("chocolate_fountain")
                 ? "chocolate_fountain"
                 : rng() < 0.55
                   ? "dark_chocolate"
@@ -609,18 +610,22 @@
     function resolveBlockerHp(id) {
       const def = blockersCfg?.resolveBlockerDef(id);
       if (id === "frosting_block") {
-        return lvl < 50 ? 2 : lvl < 110 ? 3 : Math.min(4, 3 + (lvl % 2));
+        if (lvl < 25) return 1;
+        if (lvl < 100) return 2;
+        return lvl < 140 ? 3 : Math.min(4, 3 + (lvl % 2));
       }
       if (id === "cupcake_block") {
-        return lvl < 55 ? 1 : 2;
+        return lvl < 100 ? 1 : 2;
       }
       if (id === "sugar_crate") {
-        return lvl < 30 ? 1 : lvl < 90 ? 2 : 3;
+        return lvl < 45 ? 1 : lvl < 110 ? 2 : 3;
       }
       if (id === "chocolate_fountain") return 999;
       if (id === "magic_mixer") return 5;
       if (id === "time_bomb") return 1;
-      return Math.max(1, Math.min(bracket.maxHp, def?.defaultHp || 1));
+      if (id === "honeycomb_overlay") return lvl >= 100 ? 2 : 1;
+      const capHp = lvl < 100 ? Math.min(2, bracket.maxHp) : bracket.maxHp;
+      return Math.max(1, Math.min(capHp, def?.defaultHp || 1));
     }
 
     function placeAt(r, c, id) {
@@ -631,7 +636,11 @@
 
       if (layerType === "underlay") {
         if (usedUnderlay.has(key)) return false;
-        const twoLayerChance = lvl < 50 ? 0.45 : lvl < 120 ? 0.60 : 0.72;
+        // Never place ice beneath an indestructible chocolate_fountain
+        if (layers.content.some((x) => x.r === r && x.c === c && x.id === "chocolate_fountain")) {
+          return false;
+        }
+        const twoLayerChance = lvl < 60 ? 0.30 : lvl < 100 ? 0.42 : lvl < 120 ? 0.58 : 0.72;
         const hp = lvl <= 2 ? 1 : lvl <= 4 ? 2 : (lvl >= 8 && rng() < twoLayerChance ? 2 : 1);
         layers.underlay.push({
           r,
@@ -649,7 +658,7 @@
       }
       if (layerType === "overlay") {
         if (usedOverlay.has(key) || usedContent.has(key)) return false;
-        const hp = id === "honeycomb_overlay" && lvl >= 75 ? 2 : (def?.defaultHp || 1);
+        const hp = id === "honeycomb_overlay" && lvl >= 100 ? 2 : (def?.defaultHp || 1);
         layers.overlay.push({ r, c, id, hp });
         usedOverlay.add(key);
         return true;
@@ -661,6 +670,13 @@
         extra.countdown = Math.max(5, Math.min(10, 10 - Math.floor((lvl - 150) / 80)));
       } else if (id === "color_locked_crystal") {
         extra.lockedColorIdx = Math.floor(rng() * Math.min(4, bracket.colorsCount));
+      }
+      if (id === "chocolate_fountain") {
+        // Ensure zero ice underlay sits underneath an indestructible chocolate machine
+        if (usedUnderlay.has(key)) {
+          layers.underlay = layers.underlay.filter((x) => `${x.r},${x.c}` !== key);
+          usedUnderlay.delete(key);
+        }
       }
       layers.content.push(Object.assign({ r, c, id, hp: resolveBlockerHp(id) }, extra));
       usedContent.add(key);
@@ -723,9 +739,10 @@
       // Helper to add a clean strip of Ice under open/accent tiles so Ice stays prominent
       const sprinkleIceRows = (rowList, maxTiles = 12) => {
         if (!hasIce) return;
+        const effectiveMax = lvl < 100 ? Math.min(maxTiles, lvl < 50 ? 6 : 8) : maxTiles;
         let placed = 0;
         for (const r of rowList) {
-          for (let c = 0; c < COLS && placed < maxTiles; c++) {
+          for (let c = 0; c < COLS && placed < effectiveMax; c++) {
             if (isOpen(r, c) && !usedUnderlay.has(`${r},${c}`)) {
               if (placeAt(r, c, "ice_layer_2_dark")) placed++;
             }
@@ -747,9 +764,8 @@
 
       // ----------------------------------------------------------------------
       // ARCHETYPE 1: layered_strata_2_3 (USER SIGNATURE REQUEST — Level 40+!)
-      //   Bottom 2 full rows (r=8,9) = Blocker A
-      //   Directly above 3 full rows (r=5,6,7) = Blocker B (or B + C band)
-      //   Top 5 rows (r=0..4) = Wide-open candy playfield!
+      //   Level 40 & Level 100+: 2 bottom rows + 3 full rows above
+      //   Under Level 100 (except Lv 40 showcase): lighter 2+2 strata with open center drop window!
       // ----------------------------------------------------------------------
       if (pattern === "layered_strata_2_3") {
         // Bottom 2 horizontal rows: Blocker A
@@ -758,11 +774,22 @@
             placeAt(r, c, primaryA);
           }
         }
-        // Directly above: 3 horizontal rows of Blocker B (optional row 5 accent C for 3-tier cake!)
-        for (const r of [ROWS - 5, ROWS - 4, ROWS - 3]) {
-          const rowBlocker = r === ROWS - 5 && accentC && rng() < 0.45 ? accentC : secondaryB;
-          for (let c = 0; c < COLS; c++) {
-            placeAt(r, c, rowBlocker);
+        if (lvl === 40 || lvl >= 100) {
+          // Directly above: 3 horizontal rows of Blocker B (optional row 5 accent C for 3-tier cake!)
+          for (const r of [ROWS - 5, ROWS - 4, ROWS - 3]) {
+            const rowBlocker = r === ROWS - 5 && accentC && rng() < 0.45 ? accentC : secondaryB;
+            for (let c = 0; c < COLS; c++) {
+              placeAt(r, c, rowBlocker);
+            }
+          }
+        } else {
+          // Friendlier under-100 layout: 2 rows above with central 2-col cascade window on upper row
+          for (const r of [ROWS - 4, ROWS - 3]) {
+            const rowBlocker = r === ROWS - 4 && accentC && rng() < 0.40 ? accentC : secondaryB;
+            for (let c = 0; c < COLS; c++) {
+              if (r === ROWS - 4 && (c === 3 || c === 4)) continue;
+              placeAt(r, c, rowBlocker);
+            }
           }
         }
         // Subtle crisp Ice row running along r=4 right above the cake (or under the upper rows)
@@ -776,13 +803,15 @@
       //   Full left & right side walls alternating A / B + 2 bottom horizontal rows!
       // ----------------------------------------------------------------------
       else if (pattern === "side_fortress_frame") {
-        for (let r = 0; r < ROWS - 2; r++) {
+        const startR = lvl < 100 ? 2 : 0;
+        for (let r = startR; r < ROWS - 2; r++) {
           const id = r % 2 === 0 ? primaryA : secondaryB;
           placeAt(r, 0, id);
           placeAt(r, COLS - 1, id);
         }
-        // Bottom row -2: solid band of secondaryB (or licorice_lock)
+        // Bottom row -2: solid band of secondaryB (with a small center gap below Lv 100)
         for (let c = 0; c < COLS; c++) {
+          if (lvl < 100 && (c === 3 || c === 4)) continue;
           placeAt(ROWS - 2, c, secondaryB);
         }
         // Bottom row -1: alternating A, B across full width
@@ -801,8 +830,11 @@
         const wallRight = rng() < 0.5;
         const startC = wallRight ? 4 : 0;
         const endC = wallRight ? COLS - 1 : 3;
-        const pocketSet = new Set(["1,2", "4,2", "7,2", "3,1", "6,3"]);
-        for (let r = 1; r < ROWS; r++) {
+        const startR = lvl < 100 ? 2 : 1;
+        const pocketSet = lvl < 100
+          ? new Set(["2,0", "3,1", "4,2", "5,1", "6,3", "7,2", "8,0"])
+          : new Set(["1,2", "4,2", "7,2", "3,1", "6,3"]);
+        for (let r = startR; r < ROWS; r++) {
           for (let c = startC; c <= endC; c++) {
             const localC = wallRight ? c - startC : endC - c;
             if (pocketSet.has(`${r},${localC}`)) continue; // teasing candy pockets inside!
@@ -893,7 +925,7 @@
       //   Bottom 3 rows (Lv < 56) or 4 rows (Lv 56+) alternating 2-3 blockers w/ teasing candy windows
       // ----------------------------------------------------------------------
       else if (pattern === "checkerboard_mosaic") {
-        const rowCount = lvl >= 56 ? 4 : 3;
+        const rowCount = lvl >= 100 ? 4 : 3;
         const startR = ROWS - rowCount;
         for (let r = startR; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
@@ -938,10 +970,13 @@
           for (let c = 0; c < COLS; c++) placeAt(r, c, primaryA);
         }
         // Candy runway: rows 6 & 7 open!
-        // Mid band: row 5 (and row 4 on Lv 40+): Blocker B
-        const midRows = lvl >= 40 ? [4, 5] : [5];
+        // Mid band: 1 row with center gap under Lv 100; 2 full rows at Lv 100+
+        const midRows = lvl >= 100 ? [4, 5] : [5];
         for (const r of midRows) {
-          for (let c = 0; c < COLS; c++) placeAt(r, c, secondaryB);
+          for (let c = 0; c < COLS; c++) {
+            if (lvl < 100 && (c === 3 || c === 4)) continue;
+            placeAt(r, c, secondaryB);
+          }
         }
         sprinkleIceRows([6, 7], 12);
         placeSpecialCaps([[3, 2], [3, 5]]);
@@ -1023,12 +1058,25 @@
         sprinkleIceRows([2, 3, 4, 5, 6], 6);
       }
 
-      // Guarantee at least 16 open candy cells on row 0..ROWS-1 so player ALWAYS has healthy board flow
-      const openCandyCells = playableCells - usedContent.size;
-      if (openCandyCells < 18) {
-        // Trim excess solid blockers from the topmost occupied rows until 18 open cells exist
-        layers.content.sort((a, b) => b.r - a.r); // keep bottom rows intact!
-        while (layers.content.length > 0 && playableCells - layers.content.length < 18) {
+      // Guarantee open breathing room so boards feel fair and cascade-friendly:
+      // - Under Lv 100 (except Lv 40 2+3 showcase): at least 58% open candy cells (<= 42% solid walls)
+      // - Lv 100+: at least 18 open candy cells
+      const maxSolidAllowed =
+        lvl < 100 && lvl !== 40
+          ? Math.max(12, Math.floor(playableCells * 0.42))
+          : Math.max(12, playableCells - 18);
+      if (layers.content.length > maxSolidAllowed) {
+        const keepIds = new Set(["chocolate_fountain", "magic_mixer", "time_bomb"]);
+        // Trim from topmost rows first so bottom architectural silhouette remains gorgeous
+        layers.content.sort((a, b) => {
+          const ap = keepIds.has(a.id) ? 1 : 0;
+          const bp = keepIds.has(b.id) ? 1 : 0;
+          if (ap !== bp) return bp - ap;
+          return b.r - a.r;
+        });
+        while (layers.content.length > maxSolidAllowed) {
+          const top = layers.content[layers.content.length - 1];
+          if (keepIds.has(top.id)) break;
           const removed = layers.content.pop();
           usedContent.delete(`${removed.r},${removed.c}`);
         }
@@ -1067,6 +1115,60 @@
       });
     }
 
+    // 1x1 Royal Beehive (4 HP): appears randomly on ~55% of honey stages.
+    // On stages with a beehive, it spawns honey every 2 moves and destroying it halts honey spread!
+    // On honey stages without a beehive, honeycomb tiles spread normally.
+    const hasHoneyOnLevel =
+      lvl >= 5 &&
+      (layers.content.some((x) => x.id === "honeycomb_overlay") ||
+        layers.overlay.some((x) => x.id === "honeycomb_overlay"));
+    const hiveAppearRoll = mulberry32((Math.imul(lvl, 7919) + 1337) >>> 0)();
+    if (hasHoneyOnLevel && hiveAppearRoll < 0.55) {
+      const protectedIds = new Set(["chocolate_fountain", "magic_mixer", "time_bomb", "conveyor_belt", "honey_hive_2x2"]);
+      const exitCells = new Set();
+      for (const eg of layers.exitGates) {
+        let br = ROWS - 1;
+        while (br >= 0 && mask[br][eg.col] !== 1) br--;
+        if (br >= 0) exitCells.add(`${br},${eg.col}`);
+      }
+      const honeyCells = layers.content.filter((x) => x.id === "honeycomb_overlay");
+      const contentByKey = new Map(layers.content.map((x) => [`${x.r},${x.c}`, x]));
+      const candidates = [];
+      for (let r = 1; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (!isOpen(r, c)) continue;
+          const k = `${r},${c}`;
+          if (exitCells.has(k)) continue;
+          const ct = contentByKey.get(k);
+          if (ct && protectedIds.has(ct.id)) continue;
+          const isHoneyCell = Boolean(ct && ct.id === "honeycomb_overlay");
+          const leavesHoney = isHoneyCell ? honeyCells.length >= 2 : honeyCells.length >= 1;
+          if (!leavesHoney) continue;
+          const nearHoney = honeyCells.some((h) => Math.abs(h.r - r) + Math.abs(h.c - c) <= 1);
+          const centerScore = -Math.abs(c - (COLS - 1) * 0.5) * 0.4 - Math.abs(r - ROWS * 0.55) * 0.25;
+          const score = (isHoneyCell ? 6 : 0) + (nearHoney ? 4 : 0) + centerScore + rng() * 2.5;
+          candidates.push({ r, c, score });
+        }
+      }
+      if (candidates.length > 0) {
+        candidates.sort((a, b) => b.score - a.score);
+        const pick = candidates[0];
+        const pk = `${pick.r},${pick.c}`;
+        layers.content = layers.content.filter((x) => `${x.r},${x.c}` !== pk);
+        layers.overlay = layers.overlay.filter((x) => `${x.r},${x.c}` !== pk);
+        usedContent.add(pk);
+        usedOverlay.delete(pk);
+        layers.content.push({
+          r: pick.r,
+          c: pick.c,
+          id: "honey_hive_2x2",
+          hp: 4,
+          spanRows: 1,
+          spanCols: 1,
+        });
+      }
+    }
+
     // Stage 150+: Ultra-slim top-edge Royal Candy Cannon (every 4 moves)
     if (bracket.allowCannon) {
       const cannonCols = lvl >= 220 && lvl % 5 === 0 ? [2, 5] : [Math.floor(COLS / 2) - 1 + (lvl % 2)];
@@ -1086,6 +1188,15 @@
       if (topRow >= 0) {
         layers.spawners.push({ r: topRow, c, kind: "gem" });
       }
+    }
+
+    // Guaranteed cleanup: never leave ice/underlay underneath any chocolate_fountain
+    const fountainKeys = new Set(
+      layers.content.filter((x) => x.id === "chocolate_fountain").map((x) => `${x.r},${x.c}`)
+    );
+    if (fountainKeys.size > 0 && layers.underlay.length > 0) {
+      layers.underlay = layers.underlay.filter((x) => !fountainKeys.has(`${x.r},${x.c}`));
+      for (const fk of fountainKeys) usedUnderlay.delete(fk);
     }
 
     // Objective mode selection
@@ -1177,9 +1288,11 @@
       if (difficultyTier === "relief") {
         minM = 29; maxM = 35;
       } else if (difficultyTier === "normal") {
-        minM = 23; maxM = 30;
+        minM = lvl < 100 ? 25 : 23;
+        maxM = lvl < 100 ? 32 : 30;
       } else if (difficultyTier === "hard") {
-        minM = 19; maxM = 25;
+        minM = lvl < 100 ? 22 : 19;
+        maxM = lvl < 100 ? 28 : 25;
       } else {
         // super_hard (every 50th starting Lv 100)
         minM = 20; maxM = 25;
@@ -1189,8 +1302,8 @@
       moves = Math.round(minM + hpNorm * (maxM - minM)) + bonus + jitter;
       // Keep strict tier ceiling so relief > normal > hard rhythm always stays crisp!
       if (difficultyTier === "relief") moves = Math.max(29, Math.min(37, moves));
-      else if (difficultyTier === "normal") moves = Math.max(23, Math.min(31, moves));
-      else if (difficultyTier === "hard") moves = Math.max(19, Math.min(26, moves));
+      else if (difficultyTier === "normal") moves = Math.max(lvl < 100 ? 25 : 23, Math.min(lvl < 100 ? 33 : 31, moves));
+      else if (difficultyTier === "hard") moves = Math.max(lvl < 100 ? 22 : 19, Math.min(lvl < 100 ? 29 : 26, moves));
       else moves = Math.max(20, Math.min(26, moves));
     }
 
@@ -1271,6 +1384,17 @@
     }
     if (level.levelNumber >= 150 && (!level.layers.cannons || level.layers.cannons.length === 0)) {
       errors.push("lv150_plus_missing_cannon");
+    }
+    // Ensure no underlay (ice) ever sits beneath an indestructible chocolate_fountain
+    const fKeys = new Set(
+      (level.layers.content || []).filter((x) => x.id === "chocolate_fountain").map((x) => `${x.r},${x.c}`)
+    );
+    if (fKeys.size > 0) {
+      for (const ul of level.layers.underlay || []) {
+        if (fKeys.has(`${ul.r},${ul.c}`)) {
+          errors.push(`ice_under_chocolate_fountain:${ul.r},${ul.c}`);
+        }
+      }
     }
     // Check healthy open candy playfield (at least 16 cells free of solid blockers)
     if (level.levelNumber >= 2 && level.playableCells - level.layers.content.length < 16) {

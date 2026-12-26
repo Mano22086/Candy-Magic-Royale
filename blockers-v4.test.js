@@ -218,3 +218,59 @@ test("10. chocolate_fountain & dark_chocolate excluded from goals; overlay break
     "postTurnObstacleTick must handle chocolate_fountain spawning dark_chocolate"
   );
 });
+
+test("11. honeycomb_overlay is a solid spreading blocker with zero candies underneath", () => {
+  const def = B.BLOCKERS_BY_ID.honeycomb_overlay;
+  assert.equal(def.layer, "solid");
+  assert.equal(def.spreads, true);
+  assert.equal(def.blocksSwap, true);
+  assert.equal(def.blocksGravity, true);
+
+  let foundHoneyStage = null;
+  for (let lvl = 1; lvl <= 500; lvl++) {
+    const d = G.generateLevel(lvl);
+    assert.equal(
+      d.layers.overlay.some((x) => x.id === "honeycomb_overlay"),
+      false,
+      `Level ${lvl} must never place honeycomb_overlay in overlay layer`
+    );
+    if (!foundHoneyStage && d.layers.content.some((x) => x.id === "honeycomb_overlay")) {
+      foundHoneyStage = lvl;
+    }
+  }
+  assert.ok(foundHoneyStage, "Must find at least one stage containing honeycomb_overlay in content layer");
+
+  const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  assert.ok(html.includes("isHoneyBlockerId"), "prepareDeterministicStage must strip pieces under honey");
+  assert.ok(html.includes("isHoneyObs"), "postTurnObstacleTick must spread honeycomb_overlay");
+  assert.ok(html.includes("fx.honey"), "Honey spread must render golden amber ooze FX");
+});
+
+test("12. honey_hive_2x2 spawns as 1x1 4-HP blocker on random honey stages and halts honey spread on destroy", () => {
+  assert.ok(fs.existsSync(path.join(__dirname, "public/assets/blockers_v5/honey_hive_2x2.webp")), "Beehive sprite must exist");
+  let honeyWithHive = 0;
+  let honeyWithoutHive = 0;
+  for (let lvl = 1; lvl <= 500; lvl++) {
+    const d = G.generateLevel(lvl);
+    const hasHoney = d.layers.content.some((x) => x.id === "honeycomb_overlay");
+    const hives = d.layers.content.filter((x) => x.id === "honey_hive_2x2");
+    if (hasHoney && hives.length > 0) honeyWithHive++;
+    if (hasHoney && hives.length === 0) honeyWithoutHive++;
+    for (const h of hives) {
+      assert.equal(h.hp, 4, `Level ${lvl} beehive must have 4 HP`);
+      assert.equal(h.spanRows, 1, `Level ${lvl} beehive must be 1x1`);
+      assert.equal(h.spanCols, 1, `Level ${lvl} beehive must be 1x1`);
+      assert.equal(d.mask[h.r]?.[h.c], 1, `Level ${lvl} hive cell (${h.r},${h.c}) must be inside mask`);
+    }
+  }
+  assert.ok(honeyWithHive > 0, "Expected random honey stages WITH a 1x1 beehive");
+  assert.ok(honeyWithoutHive > 0, "Expected random honey stages WITHOUT a beehive (normal honey spread)");
+
+  const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  assert.ok(html.includes('if (type === "honey_hive_2x2")'), "getUnifiedObstacleDef must define honey_hive_2x2");
+  assert.ok(html.includes("beehiveDestroyedThisStage"), "Destroying beehive must halt honey spread on that stage");
+  assert.ok(html.includes("royalCharge"), "Royal Match magic charge bar must be wired");
+  assert.ok(html.includes("grantRoyalMagicSpecial"), "Royal Magic charge must grant a free special at 100%");
+});
+
+

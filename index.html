@@ -11515,6 +11515,80 @@
         return 0;
       }
 
+      function isRoyalMagicStage(stageNum, failCount = 0) {
+        const s = Math.max(1, Math.floor(Number(stageNum) || 1));
+        const fails = Math.max(0, Math.floor(Number(failCount) || 0));
+        // Hybrid Candy Crush / Royal Match curve:
+        // - Celebration/relief boost every 10th post-boss level (11, 21, 31, 41...)
+        // - Silent comeback mercy boost when stuck losing 2+ times on any stage
+        return (s >= 11 && s % 10 === 1) || fails >= 2;
+      }
+
+      function addRoyalCharge(amount = 0) {
+        if (!game.royalMagicEnabled || !Number.isFinite(amount) || amount <= 0) return;
+        game.royalCharge = Math.min(100, (game.royalCharge || 0) + amount);
+        game.dirty = true;
+      }
+
+      function grantRoyalMagicSpecial() {
+        if (!game.royalMagicEnabled || (game.royalCharge || 0) < 100 || !game.board || allGoalsComplete()) return false;
+        const R = game.rows || 10, C = game.cols || 8;
+        const nearTargets = [];
+        const anyTargets = [];
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const cell = game.board[r]?.[c];
+            if (!cell || cell.obstacle || cell.overlay || !cell.piece || cell.piece.special || cell.piece.kind) continue;
+            if (isCellNearObjective(r, c)) nearTargets.push({ r, c });
+            else anyTargets.push({ r, c });
+          }
+        }
+        const pool = nearTargets.length > 0 ? nearTargets : anyTargets;
+        if (!pool.length) return false;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const cell = game.board[pick.r][pick.c];
+        const specials = ["striped_h", "striped_v", "wrapped", "fish"];
+        const spType = specials[Math.floor(Math.random() * specials.length)];
+        cell.piece.special = spType;
+        cell.piece.scaleX = 1.42;
+        cell.piece.scaleY = 1.42;
+        cell.piece.hitFlash = 1;
+        game.royalCharge = 0;
+        game.royalBorderFlash = 1;
+        const sx = game.offsetX + C * game.cellPx * 0.5;
+        const sy = game.offsetY - 4;
+        const ex = game.offsetX + (pick.c + 0.5) * game.cellPx;
+        const ey = game.offsetY + (pick.r + 0.5) * game.cellPx;
+        spawnLightningBolt(sx, sy, ex, ey, "#fde047", { decay: 1.4 });
+        spawnSplashRing(ex, ey, "#fde047", 2.0);
+        spawnParticles(pick.r, pick.c, "#fde047", 18, "sparkle");
+        Sound.special();
+        triggerCallout("sweet", player.lang === "ar" ? "سحر ملكي!" : "Royal Magic!");
+        game.dirty = true;
+        return true;
+      }
+
+      function activateSpecialCascadeSurge(strength = 3, isCombo = false) {
+        if (game.royalMagicEnabled) {
+          const maxCap = isCombo ? 5 : 4;
+          const safeStrength = Math.max(1, Math.min(maxCap, Math.floor(Number(strength) || 3)));
+          game.specialCascadeSurge = Math.max(game.specialCascadeSurge || 0, safeStrength);
+          game.specialSurgeMaxWaves = Math.max(game.specialSurgeMaxWaves || 0, safeStrength);
+          game.specialSurgeSpecialsCap = Math.max(game.specialSurgeSpecialsCap || 0, isCombo ? 3 : 2);
+          if (isCombo) game.specialSurgeCombo = true;
+          addRoyalCharge(isCombo ? 26 : 16);
+          game.royalBorderFlash = Math.max(game.royalBorderFlash || 0, isCombo ? 1.0 : 0.7);
+          return;
+        }
+        // Normal stage: subtle rewarding echo without auto-clearing the board
+        const normalWaves = isCombo ? 2 : 1;
+        game.specialCascadeSurge = Math.max(game.specialCascadeSurge || 0, normalWaves);
+        game.specialSurgeMaxWaves = Math.max(game.specialSurgeMaxWaves || 0, normalWaves);
+        game.specialSurgeSpecialsCap = Math.max(game.specialSurgeSpecialsCap || 0, isCombo ? 1 : 0);
+        if (isCombo) game.specialSurgeCombo = true;
+        game.royalBorderFlash = Math.max(game.royalBorderFlash || 0, isCombo ? 0.85 : 0.45);
+      }
+
       function pickSmartSpawnColor(r, c) {
         const arr = game.activeColors;
         if (!Array.isArray(arr) || arr.length <= 1) return randomColor();
@@ -11535,6 +11609,52 @@
           if (bestScore === 1 && bestColor && Math.random() < 0.72) return bestColor;
         }
 
+        const nearObj = isCellNearObjective(r, c);
+        const failCount = Number(player.failCount?.[String(game.stageNumber)] || 0);
+        const assist = window.CMRMasterCore?.computeRubberBandAssist
+          ? window.CMRMasterCore.computeRubberBandAssist(failCount)
+          : { active: false, goalColorBoost: 0, extraSpecialChance: 0 };
+
+        const royalMagic = Boolean(game.royalMagicEnabled);
+
+        // Special Cascade Chain Surge: generous on Royal Fever / comeback stages,
+        // subtle and skill-fair on normal stages so boards are never trivially wiped.
+        const surgeActive =
+          (game.specialCascadeSurge || 0) > 0 &&
+          (game.specialSurgeWavesUsed || 0) < (game.specialSurgeMaxWaves || 0);
+        if (surgeActive) {
+          const waveIdx = game.specialSurgeWavesUsed || 0;
+          const specialMatches = [];
+          const tripleMatches = [];
+          for (const color of arr) {
+            const score = evaluateSpawnMatchPotential(r, c, color);
+            if (score >= 2) specialMatches.push({ color, score });
+            else if (score === 1) tripleMatches.push({ color, score });
+          }
+          const canForgeMoreSpecials =
+            (game.specialSurgeSpecialsCreated || 0) < (game.specialSurgeSpecialsCap || (royalMagic ? 2 : 0));
+          if (specialMatches.length > 0 && canForgeMoreSpecials) {
+            const specialBias = royalMagic
+              ? (game.specialSurgeCombo ? 0.70 : (nearObj ? 0.58 : 0.48))
+              : (game.specialSurgeCombo ? 0.30 : 0.16);
+            if (Math.random() < specialBias) {
+              specialMatches.sort((a, b) => b.score - a.score);
+              return specialMatches[0].color;
+            }
+          }
+          if (tripleMatches.length > 0) {
+            const decayBias = royalMagic
+              ? Math.max(0.24, 0.72 - waveIdx * 0.14)
+              : (game.specialSurgeCombo ? 0.38 : 0.24);
+            const boost = royalMagic
+              ? (game.specialSurgeCombo ? 0.10 : 0) + (nearObj ? 0.08 : 0)
+              : 0;
+            if (Math.random() < Math.min(royalMagic ? 0.84 : 0.42, decayBias + boost)) {
+              return tripleMatches[Math.floor(Math.random() * tripleMatches.length)].color;
+            }
+          }
+        }
+
         const blocked = new Set(arr.filter(color => wouldCreateSpawnStreak(r, c, color)));
         const adjacentColors = [];
         const objectiveNeighborColors = [];
@@ -11543,35 +11663,57 @@
           const color = game.board?.[nr]?.[nc]?.piece?.color;
           if (!color || !arr.includes(color) || blocked.has(color)) continue;
           adjacentColors.push(color);
-          if (isCellNearObjective(nr, nc) || isCellNearObjective(r, c)) {
+          if (isCellNearObjective(nr, nc) || nearObj) {
             objectiveNeighborColors.push(color);
           }
         }
 
-        const failCount = Number(player.failCount?.[String(game.stageNumber)] || 0);
-        const assist = window.CMRMasterCore?.computeRubberBandAssist
-          ? window.CMRMasterCore.computeRubberBandAssist(failCount)
-          : { active: false, goalColorBoost: 0, extraSpecialChance: 0 };
+        // Direct blocker-hit auto-matches: only active on Royal Fever bonus stages
+        // or rubber-band comeback retries — disabled on normal Attempt-1 stages.
+        if (nearObj && (royalMagic || assist.active)) {
+          let bestColor = null;
+          let bestScore = 0;
+          for (const color of arr) {
+            const sc = evaluateSpawnMatchPotential(r, c, color);
+            if (sc > bestScore) {
+              bestScore = sc;
+              bestColor = color;
+            }
+          }
+          const directHitChance = Math.min(
+            0.32,
+            (royalMagic ? 0.22 : 0.12) + ((game.movesLeft || 0) <= 6 ? 0.05 : 0) + (assist.active ? 0.05 : 0)
+          );
+          if (bestScore >= 1 && bestColor && Math.random() < directHitChance) {
+            return bestColor;
+          }
+        }
 
-        // Objective assist: boost target colors & colors sitting right next to active blockers/ice/locks
-        // so players get rewarding, fair match opportunities without wasting 12 moves far from goals.
+        // Objective color assist when color collection goals remain
         const objColors = (game.goals || [])
           .filter((g) => (g.kind === "color" || g.kind === "collect_color") && g.remaining > 0 && arr.includes(g.id) && !blocked.has(g.id))
           .map((g) => g.id);
-        const movesLowBias = (game.movesLeft || 0) <= 5 ? 0.16 : 0.08;
+        const movesLowBias = royalMagic
+          ? 0.18
+          : ((game.movesLeft || 0) <= 5 ? 0.12 : 0.06);
         const rbBias = assist.active ? Number(assist.goalColorBoost || 0) : 0;
-        if (objColors.length > 0 && Math.random() < Math.min(0.32, movesLowBias + rbBias)) {
+        const maxObjBias = royalMagic ? 0.36 : 0.28;
+        if (objColors.length > 0 && Math.random() < Math.min(maxObjBias, movesLowBias + rbBias)) {
           return objColors[Math.floor(Math.random() * objColors.length)];
         }
 
-        // Strong Candy Crush opportunity flow right beside blockers/objectives
-        const nearGoalChance = Math.min(0.46, 0.34 + ((game.movesLeft || 0) <= 6 ? 0.08 : 0) + (assist.active ? 0.06 : 0));
+        // Objective clustering: fair & natural on normal levels, richer on Royal Fever stages
+        const nearGoalChance = royalMagic
+          ? Math.min(0.68, 0.56 + (surgeActive ? 0.06 : 0) + ((game.movesLeft || 0) <= 8 ? 0.06 : 0))
+          : Math.min(0.42, 0.34 + ((game.movesLeft || 0) <= 6 ? 0.04 : 0) + (assist.active ? 0.04 : 0));
         if (objectiveNeighborColors.length > 0 && Math.random() < nearGoalChance) {
           return objectiveNeighborColors[Math.floor(Math.random() * objectiveNeighborColors.length)];
         }
 
-        // General smart clustering so fresh falling candies create juicy swaps across the whole board
-        const neighborChance = Math.min(0.42, 0.24 + (assist.active ? Number(assist.extraSpecialChance || 0) * 2 : 0));
+        // Open-field neighbor clustering: natural Match-3 balance on normal stages
+        const neighborChance = royalMagic
+          ? Math.min(0.52, (surgeActive ? 0.48 : 0.42) + (assist.active ? Number(assist.extraSpecialChance || 0) * 1.5 : 0))
+          : Math.min(0.32, (surgeActive ? 0.26 : 0.22) + (assist.active ? Number(assist.extraSpecialChance || 0) * 1.2 : 0));
         if (adjacentColors.length > 0 && Math.random() < neighborChance) {
           return adjacentColors[Math.floor(Math.random() * adjacentColors.length)];
         }
@@ -11600,6 +11742,33 @@
 
       function getUnifiedObstacleDef(type) {
         if (!type) return null;
+        if (type === "honey_hive_2x2") {
+          return {
+            id: "honey_hive_2x2",
+            blockerV4Id: "honey_hive_2x2",
+            nameEn: "Royal Beehive",
+            nameAr: "خلية النحل الملكية",
+            layer: "solid",
+            placement: "obstacle",
+            sheetUrl: "./assets/blockers_v5/honey_hive_2x2.webp",
+            sprite: "./assets/blockers_v5/honey_hive_2x2.webp",
+            frames: 1,
+            defaultHp: 4,
+            maxHp: 4,
+            spanRows: 1,
+            spanCols: 1,
+            movable: false,
+            blocksGravity: true,
+            blocksSwap: true,
+            swapLocked: true,
+            blocksLinearBlast: false,
+            indestructible: false,
+            spreads: true,
+            color: "#f59e0b",
+            descEn: "Produces honey every 2 moves. Destroy it to stop honey spread!",
+            descAr: "ينتج عسلاً كل حركتين. دمّره ليتوقف انتشار العسل!",
+          };
+        }
         if (window.CMRBlockersConfig?.BLOCKERS_BY_ID?.[type]) {
           const b = window.CMRBlockersConfig.BLOCKERS_BY_ID[type];
           return Object.assign({}, b, {
@@ -11757,6 +11926,9 @@
         }
         if (obs.type === "chocolate_fountain" || obs.blockerV4Id === "chocolate_fountain" || obs.type === "fudge_fountain") {
           return "./assets/blockers_v5/21_chocolate_fountain_1f.webp";
+        }
+        if (obs.type === "honey_hive_2x2" || obs.blockerV4Id === "honey_hive_2x2") {
+          return "./assets/blockers_v5/honey_hive_2x2.webp";
         }
         const uDef = getUnifiedObstacleDef(obs.blockerV4Id || obs.type);
         if (uDef && (uDef.sheetUrl || uDef.sprite)) return uDef.sheetUrl || uDef.sprite;
@@ -12280,22 +12452,50 @@
             const cell = board[ul.r]?.[ul.c];
             if (cell) cell.floorBlocker = makeFloorBlocker(ul.id, ul.hp, ul.r, ul.c);
           }
+          const isHoneyBlockerId = (id) =>
+            id === "honeycomb_overlay" || id === "amber_honey_vault" || id === "royal_honey_spread";
           for (const ov of gen.layers.overlay || []) {
             const cell = board[ov.r]?.[ov.c];
-            if (cell) cell.overlay = makeOverlay(ov.id, ov.hp, ov.r, ov.c);
+            if (!cell) continue;
+            if (isHoneyBlockerId(ov.id)) {
+              cell.piece = null;
+              cell.overlay = null;
+              cell.obstacle = makeObstacle("honeycomb_overlay", ov.hp, ov.r, ov.c);
+            } else {
+              cell.overlay = makeOverlay(ov.id, ov.hp, ov.r, ov.c);
+            }
           }
+          let hasBeehivePlaced = false;
           for (const ct of gen.layers.content || []) {
             const cell = board[ct.r]?.[ct.c];
             if (!cell) continue;
             if (ct.id === "grand_cake_2x2" && ct.r + 1 < ROWS && ct.c + 1 < COLS) {
               const anchor = makeObstacle("grand_cake_2x2", 4, ct.r, ct.c, { spanRows: 2, spanCols: 2, isCakeAnchor: true });
+              cell.piece = null;
+              cell.overlay = null;
               cell.obstacle = anchor;
               // Secondary 3 cells point to anchor so hitSet deduplicates multi-tile hits!
               for (const [dr, dc] of [[0, 1], [1, 0], [1, 1]]) {
                 const sub = board[ct.r + dr]?.[ct.c + dc];
-                if (sub) sub.obstacle = { uid: anchor.uid, type: "grand_cake_2x2", isCakeProxy: true, anchorR: ct.r, anchorC: ct.c, hp: 4, maxHp: 4 };
+                if (sub) {
+                  sub.piece = null;
+                  sub.overlay = null;
+                  sub.obstacle = { uid: anchor.uid, type: "grand_cake_2x2", isCakeProxy: true, anchorR: ct.r, anchorC: ct.c, hp: 4, maxHp: 4 };
+                }
               }
+            } else if (ct.id === "honey_hive_2x2") {
+              hasBeehivePlaced = true;
+              cell.piece = null;
+              cell.overlay = null;
+              cell.obstacle = makeObstacle("honey_hive_2x2", 4, ct.r, ct.c, { spanRows: 1, spanCols: 1, spawnCharge: 0 });
             } else {
+              if (isHoneyBlockerId(ct.id)) {
+                cell.piece = null;
+                cell.overlay = null;
+              }
+              if (ct.id === "chocolate_fountain" || ct.id === "fudge_fountain") {
+                cell.floorBlocker = null;
+              }
               cell.obstacle = makeObstacle(ct.id, ct.hp, ct.r, ct.c, ct.countdown ? { countdown: ct.countdown } : {});
             }
           }
@@ -12388,7 +12588,7 @@
               const gKey = normalizeGoalObstacleId(cell.overlay.type);
               placedCounts[gKey] = (placedCounts[gKey] || 0) + 1;
             }
-            if (cell.obstacle && isGoalEligibleObstacle(cell.obstacle)) {
+            if (cell.obstacle && !cell.obstacle.isCakeProxy && !cell.obstacle.isHiveProxy && isGoalEligibleObstacle(cell.obstacle)) {
               const gKey = normalizeGoalObstacleId(cell.obstacle.type);
               placedCounts[gKey] = (placedCounts[gKey] || 0) + 1;
             }
@@ -12501,7 +12701,8 @@
         cfg.schemaValidation = schemaValidation;
         if (!schemaValidation.valid) console.warn("[CMR] Level schema validation:", sNum, schemaValidation.errors);
         if (schemaValidation.warnings.length) console.warn("[CMR] Level schema warnings:", sNum, schemaValidation.warnings);
-        const prepared = { stageNum: sNum, cfg, board, placedCounts };
+        const hasBeehiveOnBoard = board.flat().some((entry) => entry?.obstacle?.type === "honey_hive_2x2");
+        const prepared = { stageNum: sNum, cfg, board, placedCounts, hasBeehive: hasBeehiveOnBoard };
         game.preparedStage = prepared;
         return prepared;
       }
@@ -12682,6 +12883,18 @@
         game.chocolateOozes = [];
         game.lastMoveTeaseActive = false;
         game.lastMoveTeaseSpecials = 0;
+        const stageFailCount = Number(player.failCount?.[String(stageNum)] || 0);
+        game.royalMagicEnabled = isRoyalMagicStage(stageNum, stageFailCount);
+        game.specialCascadeSurge = 0;
+        game.specialSurgeWavesUsed = 0;
+        game.specialSurgeMaxWaves = 0;
+        game.specialSurgeSpecialsCreated = 0;
+        game.specialSurgeSpecialsCap = game.royalMagicEnabled ? 2 : 1;
+        game.specialSurgeCombo = false;
+        game.stageHasBeehive = Boolean(prep.hasBeehive);
+        game.beehiveDestroyedThisStage = false;
+        game.royalCharge = 0;
+        game.royalBorderFlash = 0;
         game.config = cfg;
         game.cols = C;
         game.rows = R;
@@ -13349,8 +13562,8 @@
 
         if (cell.obstacle) {
           let obs = cell.obstacle;
-          // Section 36: Grand Cake 2x2 routes proxy hits to anchor & respects hitSet dedupe
-          if (obs.isCakeProxy) {
+          // Section 36: Grand Cake / Beehive 2x2 routes proxy hits to anchor & respects hitSet dedupe
+          if (obs.isCakeProxy || obs.isHiveProxy) {
             const aCell = game.board?.[obs.anchorR]?.[obs.anchorC];
             if (!aCell || !aCell.obstacle) { cell.obstacle = null; return false; }
             obs = aCell.obstacle;
@@ -13365,6 +13578,13 @@
             showToast("+3,000 DEFUSED!");
           }
           obs.hp -= 1;
+          addRoyalCharge(7);
+          if (obs.isCakeAnchor || obs.isHiveAnchor) {
+            for (const [dr, dc] of [[0, 1], [1, 0], [1, 1]]) {
+              const sub = game.board?.[r + dr]?.[c + dc];
+              if (sub?.obstacle?.uid === obs.uid) sub.obstacle.hp = obs.hp;
+            }
+          }
           if (obs.type !== "frost_macaron_safe") addScore(SCORE_RULES.obstacleHit);
           Sound.obstacleHit(obs.type);
           triggerMicroBoardShake();
@@ -13375,9 +13595,13 @@
           spawnParticles(r, c, obs.color || "#7dd3fc", 5, "shard");
           spawnParticles(r, c, "#FFF0C2", 3, "sparkle");
           if (obs.hp <= 0) {
+            addRoyalCharge(11);
             if (obs.type === "frost_macaron_safe") addScore(SCORE_RULES.creamClear);
             const oType = obs.type;
-            if (oType === "amber_honey_vault" || oType === "enchanted_rose") {
+            const isHive = oType === "honey_hive_2x2" || obs.isHiveAnchor;
+            const isHoneyType = oType === "honeycomb_overlay" || obs.blockerV4Id === "honeycomb_overlay" ||
+              oType === "amber_honey_vault" || oType === "royal_honey_spread" || isHive;
+            if (isHoneyType || oType === "enchanted_rose") {
               game.royalSpreadBrokenThisTurn = true;
             }
             const isDarkChoco = oType === "dark_chocolate" || obs.blockerV4Id === "dark_chocolate" ||
@@ -13391,7 +13615,29 @@
               showToast("+25 🪙");
             }
             spawnObstacleShatter(r, c, obs);
-            cell.obstacle = null;
+            const anchorCell = game.board?.[r]?.[c] || cell;
+            if (obs.isCakeAnchor || obs.isHiveAnchor) {
+              for (const [dr, dc] of [[0, 1], [1, 0], [1, 1]]) {
+                const sub = game.board?.[r + dr]?.[c + dc];
+                if (sub?.obstacle?.uid === obs.uid) sub.obstacle = null;
+              }
+            }
+            anchorCell.obstacle = null;
+            if (isHive) {
+              triggerBoardShake();
+              game.royalBorderFlash = 1;
+              spawnBombBlast(r, c, "#f59e0b", 1.95, true);
+              Sound.bombBlast(1.06);
+              spawnParticles(r, c, "#fbbf24", 16, "shard");
+              spawnParticles(r, c, "#fef3c7", 10, "sparkle");
+              const hivesLeft = game.board.flat().some((e) => e?.obstacle?.type === "honey_hive_2x2");
+              if (!hivesLeft) {
+                game.beehiveDestroyedThisStage = true;
+                addScore(1000);
+                triggerCallout("sweet", "Honey Sealed!");
+                showToast(player.lang === "ar" ? "🍯 توقف انتشار العسل!" : "🍯 Honey spread halted!");
+              }
+            }
             if (isDarkChoco && game.stageNumber >= 51 &&
                 game.chocolateSeenThisStage && !game.chocolateClearBonusAwarded) {
               const remainingChocolate = game.board.flat().filter((entry) => {
@@ -13467,6 +13713,7 @@
 
       function damageAdjacentObstacles(clearedCoords) {
         const seen = new Set();
+        const seenUids = new Set();
         const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
         for (const { r, c } of clearedCoords) {
           for (const [dr, dc] of dirs) {
@@ -13476,6 +13723,9 @@
             seen.add(key);
             const cell = game.board?.[nr]?.[nc];
             if (cell && cell.obstacle) {
+              const uid = cell.obstacle.uid;
+              if (uid && seenUids.has(uid)) continue;
+              if (uid) seenUids.add(uid);
               damageObstacleAt(nr, nc, false);
             }
           }
@@ -13681,6 +13931,7 @@
 
         // Wrapped Bomb Double Explosion: Blast #1 preserves the primed bomb on board (wrappedStage=2) to drop & detonate Blast #2!
         if (p.special === "wrapped" && !p.wrappedStage) {
+          activateSpecialCascadeSurge(4, false);
           p.wrappedStage = 2;
           p.scaleX = 1.28;
           p.scaleY = 0.78;
@@ -13712,6 +13963,7 @@
         spawnParticles(r, c, colorToHex(p.color), 9);
 
         if (p.special === "striped_h") {
+          activateSpecialCascadeSurge(3, false);
           Sound.rocketBlast();
           triggerBoardShake();
           spawnRocketBeam("h", r, c, colorToHex(p.color), { thicknessMul: 1 });
@@ -13723,6 +13975,7 @@
             }
           }
         } else if (p.special === "striped_v") {
+          activateSpecialCascadeSurge(3, false);
           Sound.rocketBlast();
           triggerBoardShake();
           spawnRocketBeam("v", r, c, colorToHex(p.color), { thicknessMul: 1 });
@@ -13734,6 +13987,7 @@
             }
           }
         } else if (p.special === "fish") {
+          activateSpecialCascadeSurge(3, false);
           const delayMs = pendingFishes ? Math.min(540, pendingFishes.length * 115) : 0;
           const arcSide = pendingFishes && pendingFishes.length % 2 === 1 ? -1 : 1;
           const flightPromise = launchFishAttack(r, c, p, {
@@ -13743,6 +13997,7 @@
           });
           if (pendingFishes) pendingFishes.push(flightPromise);
         } else if (p.special === "color_bomb") {
+          activateSpecialCascadeSurge(5, true);
           Sound.colorBallLightning();
           triggerBoardShake();
           const targetColor = randomColor();
@@ -14250,6 +14505,9 @@
           const groups = findMatchGroups();
           if (groups.length === 0) break;
           combo++;
+          if ((game.specialCascadeSurge || 0) > 0 && combo >= 2) {
+            game.specialSurgeWavesUsed = (game.specialSurgeWavesUsed || 0) + 1;
+          }
           player.totalMatches += groups.length;
           Sound.pop(combo);
 
@@ -14344,6 +14602,16 @@
               earnedPiece.scaleY = 1.28;
               earnedPiece.hitFlash = 0.85;
             }
+            if ((game.specialCascadeSurge || 0) > 0 && combo >= 2) {
+              game.specialSurgeSpecialsCreated = (game.specialSurgeSpecialsCreated || 0) + 1;
+              earnedPiece.scaleX = 1.32;
+              earnedPiece.scaleY = 1.32;
+              earnedPiece.hitFlash = 0.9;
+              const scx = game.offsetX + (sp.c + 0.5) * game.cellPx;
+              const scy = game.offsetY + (sp.r + 0.5) * game.cellPx;
+              spawnSplashRing(scx, scy, "#fde047", 1.8);
+              spawnParticles(sp.r, sp.c, "#fde047", 16, "sparkle");
+            }
             protectedSpawnCells.add(`${sp.r},${sp.c}`);
             player.colorRushScore = (player.colorRushScore || 0) + 2;
             spawnParticles(sp.r, sp.c, "#FFFFFF", 12, "sparkle");
@@ -14362,11 +14630,20 @@
           updateGameHud();
           await sleep(140);
           await applyGravityAndRefill();
+          if (game.royalMagicEnabled) {
+            addRoyalCharge(combo * 6);
+          }
+          if (combo >= 3) game.royalBorderFlash = 1;
+          if (game.royalMagicEnabled && (game.royalCharge || 0) >= 100 && !allGoalsComplete()) {
+            grantRoyalMagicSpecial();
+            await sleep(220);
+          }
           swapOrigin = null;
         }
       }
 
       async function handleSpecialComboSwap(r1, c1, r2, c2) {
+        activateSpecialCascadeSurge(6, true);
         const R = game.rows || 10;
         const C = game.cols || 8;
         const p1 = game.board[r1][c1].piece;
@@ -14726,33 +15003,145 @@
           }
         }
 
-        // Existing royal spread blockers retain their original rule.
-        if (!game.royalSpreadBrokenThisTurn) {
+        // Sticky Honeycomb / 1x1 Royal Beehive spawner & creep
+        const isHoneyObs = (o) => Boolean(o && (o.type === "honeycomb_overlay" || o.blockerV4Id === "honeycomb_overlay" || o.type === "amber_honey_vault" || o.type === "royal_honey_spread"));
+        const isBeehive = (o) => Boolean(o && o.type === "honey_hive_2x2" && !o.isCakeProxy && !o.isHiveProxy);
+        const isEligibleHoneyTarget = (tc) => Boolean(tc && !tc.obstacle && !tc.overlay && !tc.floorBlocker && tc.piece && !tc.piece.special && !tc.piece.kind);
+
+        let honeyTotalCount = 0;
+        let honeyTotalPlayable = 0;
+        const beehives = [];
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const cell = game.board[r]?.[c];
+            if (!cell) continue;
+            honeyTotalPlayable++;
+            if (isHoneyObs(cell.obstacle)) honeyTotalCount++;
+            else if (isBeehive(cell.obstacle)) beehives.push({ r, c, obs: cell.obstacle });
+          }
+        }
+        const honeySoftCap = Math.max(12, Math.floor(honeyTotalPlayable * 0.28));
+        const hasHiveHistory = Boolean(game.stageHasBeehive || beehives.length > 0);
+        const hiveHaltedSpread = Boolean(game.beehiveDestroyedThisStage || (hasHiveHistory && beehives.length === 0));
+        let hiveThrewHoneyThisTurn = false;
+
+        // 1. Active 1x1 Royal Beehive produces sticky honeycomb every 2 moves (with golden arc ooze!).
+        if (beehives.length > 0) {
+          for (const h of beehives) {
+            h.obs.spawnCharge = (h.obs.spawnCharge || 0) + 1;
+            if (h.obs.spawnCharge < 2 || honeyTotalCount >= honeySoftCap) continue;
+            const ringOrtho = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+            const ringDiag = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+            let targets = [];
+            for (const [dr, dc] of ringOrtho) {
+              const tr = h.r + dr, tc = h.c + dc;
+              if (isEligibleHoneyTarget(game.board[tr]?.[tc])) targets.push({ r: tr, c: tc });
+            }
+            if (!targets.length) {
+              for (const [dr, dc] of ringDiag) {
+                const tr = h.r + dr, tc = h.c + dc;
+                if (isEligibleHoneyTarget(game.board[tr]?.[tc])) targets.push({ r: tr, c: tc });
+              }
+            }
+            if (!targets.length) {
+              for (let rad = 2; rad <= 3 && !targets.length; rad++) {
+                for (let tr = Math.max(0, h.r - rad); tr <= Math.min(R - 1, h.r + rad); tr++) {
+                  for (let tc = Math.max(0, h.c - rad); tc <= Math.min(C - 1, h.c + rad); tc++) {
+                    if (isEligibleHoneyTarget(game.board[tr]?.[tc])) targets.push({ r: tr, c: tc });
+                  }
+                }
+              }
+            }
+            if (!targets.length) continue;
+            const pick = targets[Math.floor(Math.random() * targets.length)];
+            const tCell = game.board[pick.r][pick.c];
+            tCell.piece = null;
+            tCell.overlay = null;
+            tCell.obstacle = makeObstacle("honeycomb_overlay", 1, pick.r, pick.c);
+            const gHoney = game.goals.find((x) => x.kind === "clear_obstacle" && isHoneyObs({ type: x.id }));
+            if (gHoney) {
+              gHoney.remaining = (gHoney.remaining || 0) + 1;
+              gHoney.target = (gHoney.target || 0) + 1;
+            }
+            h.obs.spawnCharge = 0;
+            h.obs.scaleX = 1.22;
+            h.obs.scaleY = 0.80;
+            h.obs.hitFlash = 0.75;
+            honeyTotalCount++;
+            hiveThrewHoneyThisTurn = true;
+            game.chocolateOozes.push({
+              honey: true,
+              fromX: game.offsetX + (h.c + 0.5) * game.cellPx,
+              fromY: game.offsetY + (h.r + 0.5) * game.cellPx,
+              toX: game.offsetX + (pick.c + 0.5) * game.cellPx,
+              toY: game.offsetY + (pick.r + 0.5) * game.cellPx,
+              startTs: performance.now(),
+              durationMs: 380,
+              cellPx: game.cellPx,
+            });
+            Sound.obstacleHit("honeycomb_overlay");
+            spawnParticles(pick.r, pick.c, "#fbbf24", 10, "shard");
+            spawnParticles(h.r, h.c, "#fde68a", 6, "sparkle");
+            game.dirty = true;
+          }
+        }
+
+        // 2. Existing honeycomb tiles creep onto 1 adjacent candy ONLY on stages WITHOUT a beehive!
+        // If a stage had a beehive and it was destroyed, honey stops spreading permanently.
+        if (!game.royalSpreadBrokenThisTurn && !hiveThrewHoneyThisTurn && !hasHiveHistory && !hiveHaltedSpread) {
           const candidates = [];
           const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
           for (let r = 0; r < R; r++) {
             for (let c = 0; c < C; c++) {
-              const obs = game.board[r][c]?.obstacle;
-              if (obs && (obs.type === "amber_honey_vault" || obs.type === "enchanted_rose")) {
+              const cell = game.board[r]?.[c];
+              if (!cell) continue;
+              const obs = cell.obstacle;
+              if (obs && (isHoneyObs(obs) || obs.type === "enchanted_rose")) {
                 for (const [dr, dc] of dirs) {
-                  const tc = game.board[r + dr]?.[c + dc];
-                  if (tc && !tc.obstacle && !tc.overlay && !tc.floorBlocker && tc.piece && !tc.piece.special && !tc.piece.kind) {
-                    candidates.push({ r: r + dr, c: c + dc, type: obs.type, color: obs.color });
+                  const nr = r + dr, nc = c + dc;
+                  const tc = game.board[nr]?.[nc];
+                  if (isEligibleHoneyTarget(tc)) {
+                    candidates.push({
+                      fromR: r,
+                      fromC: c,
+                      r: nr,
+                      c: nc,
+                      isHoney: isHoneyObs(obs),
+                      type: isHoneyObs(obs) ? "honeycomb_overlay" : obs.type,
+                      color: obs.color || "#f59e0b",
+                    });
                   }
                 }
               }
             }
           }
-          if (candidates.length > 0) {
-            const pick = candidates[Math.floor(Math.random() * candidates.length)];
-            game.board[pick.r][pick.c].piece = null;
-            game.board[pick.r][pick.c].obstacle = makeObstacle(pick.type, 1, pick.r, pick.c);
-            const g = game.goals.find((x) => x.kind === "clear_obstacle" && x.id === pick.type);
+          const eligibleCandidates = candidates.filter((cand) => !cand.isHoney || honeyTotalCount < honeySoftCap);
+          if (eligibleCandidates.length > 0) {
+            const pick = eligibleCandidates[Math.floor(Math.random() * eligibleCandidates.length)];
+            const targetCell = game.board[pick.r][pick.c];
+            targetCell.piece = null;
+            targetCell.overlay = null;
+            targetCell.obstacle = makeObstacle(pick.type, 1, pick.r, pick.c);
+            const g = game.goals.find((x) => x.kind === "clear_obstacle" && (x.id === pick.type || (pick.isHoney && isHoneyObs({ type: x.id }))));
             if (g) {
               g.remaining = (g.remaining || 0) + 1;
               g.target = (g.target || 0) + 1;
             }
-            spawnParticles(pick.r, pick.c, pick.color || "#f59e0b", 6, "shard");
+            if (pick.isHoney) {
+              game.chocolateOozes.push({
+                honey: true,
+                fromX: game.offsetX + (pick.fromC + 0.5) * game.cellPx,
+                fromY: game.offsetY + (pick.fromR + 0.5) * game.cellPx,
+                toX: game.offsetX + (pick.c + 0.5) * game.cellPx,
+                toY: game.offsetY + (pick.r + 0.5) * game.cellPx,
+                startTs: performance.now(),
+                durationMs: 320,
+                cellPx: game.cellPx,
+              });
+              Sound.obstacleHit("honeycomb_overlay");
+            }
+            spawnParticles(pick.r, pick.c, pick.color || "#f59e0b", 8, "shard");
+            game.dirty = true;
           }
         }
 
@@ -14957,6 +15346,72 @@
         return count;
       }
 
+      function scoreMatchGroupsForObjectives(groups) {
+        let objHits = 0;
+        const seen = new Set();
+        for (const g of groups) {
+          for (const pt of g.cells) {
+            for (const [dr, dc] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) {
+              const rr = pt.r + dr, cc = pt.c + dc;
+              const k = `${rr},${cc}`;
+              if (seen.has(k)) continue;
+              const cell = game.board?.[rr]?.[cc];
+              if (!cell) continue;
+              if (cell.floorBlocker || cell.overlay || (cell.obstacle && !cell.obstacle.indestructible)) {
+                seen.add(k);
+                objHits++;
+              }
+            }
+          }
+        }
+        return objHits;
+      }
+
+      function countObjectiveValidMoves(limit = 3) {
+        const R = game.rows || 10, C = game.cols || 8;
+        let objMoves = 0;
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            if (!canSwapCell(r, c)) continue;
+            for (const [dr, dc] of [[0, 1], [1, 0]]) {
+              const nr = r + dr, nc = c + dc;
+              if (!canSwapCell(nr, nc)) continue;
+              const p1 = game.board[r][c].piece, p2 = game.board[nr][nc].piece;
+              if (!p1 || !p2) continue;
+              if (p1.special || p2.special) {
+                if (isCellNearObjective(r, c) || isCellNearObjective(nr, nc)) objMoves++;
+                if (objMoves >= limit) return objMoves;
+                continue;
+              }
+              game.board[r][c].piece = p2;
+              game.board[nr][nc].piece = p1;
+              const groups = findMatchGroups();
+              const hits = groups.length > 0 ? scoreMatchGroupsForObjectives(groups) : 0;
+              game.board[r][c].piece = p1;
+              game.board[nr][nc].piece = p2;
+              if (hits > 0) {
+                objMoves++;
+                if (objMoves >= limit) return objMoves;
+              }
+            }
+          }
+        }
+        return objMoves;
+      }
+
+      function hasActiveBoardObjectives() {
+        const R = game.rows || 10, C = game.cols || 8;
+        for (let r = 0; r < R; r++) {
+          for (let c = 0; c < C; c++) {
+            const cell = game.board?.[r]?.[c];
+            if (cell && (cell.floorBlocker || cell.overlay || (cell.obstacle && !cell.obstacle.indestructible))) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
       function ensureHookOpeningBoard() {
         const R = game.rows || 10;
         const C = game.cols || 8;
@@ -14968,22 +15423,39 @@
                 cell.piece && !cell.piece.kind && !cell.piece.special) slots.push(cell);
           }
         }
-        if (findMatchGroups().length === 0 && countValidMoves(3) >= 3) return true;
+        const needObjOpening = hasActiveBoardObjectives();
+        if (findMatchGroups().length === 0 && countValidMoves(3) >= 3 && (!needObjOpening || countObjectiveValidMoves(2) >= 2)) {
+          return true;
+        }
         const originalColors = slots.map(cell => cell.piece.color);
-        for (let attempt = 0; attempt < 160; attempt++) {
+        let bestColors = null;
+        let bestScore = -1;
+        for (let attempt = 0; attempt < 220; attempt++) {
           const colors = [...originalColors];
           for (let i = colors.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [colors[i], colors[j]] = [colors[j], colors[i]];
           }
           slots.forEach((cell, i) => { cell.piece.color = colors[i]; });
-          if (findMatchGroups().length === 0 && countValidMoves(3) >= 3) {
+          if (findMatchGroups().length !== 0) continue;
+          const mv = countValidMoves(4);
+          if (mv < 2) continue;
+          const objMv = needObjOpening ? countObjectiveValidMoves(3) : mv;
+          const score = objMv * 10 + mv;
+          if (score > bestScore) {
+            bestScore = score;
+            bestColors = colors;
+          }
+          if (mv >= 3 && (!needObjOpening || objMv >= 2)) {
             game.dirty = true;
             return true;
           }
         }
-        // Keep all special candies and blockers untouched. Fall back to the
-        // existing deadlock recovery if a heavily constrained mask has no solution.
+        if (bestColors) {
+          slots.forEach((cell, i) => { cell.piece.color = bestColors[i]; });
+          game.dirty = true;
+          return true;
+        }
         slots.forEach((cell, i) => { cell.piece.color = originalColors[i]; });
         ensurePlayableBoard(false);
         return countValidMoves(2) >= 2;
@@ -15034,10 +15506,12 @@
             else {
               game.board[r][c].piece = b; game.board[nr][nc].piece = a;
               const groups = findMatchGroups();
+              const objHits = groups.length > 0 ? scoreMatchGroupsForObjectives(groups) : 0;
               game.board[r][c].piece = a; game.board[nr][nc].piece = b;
+              const objBonus = Math.min(360, objHits * 140);
               for (const g of groups) {
-                const candidateRank = g.cells.length >= 5 ? 500 : (g.dirs.has("h") && g.dirs.has("v")) ? 400 : g.cells.length === 4 ? 300 : (goalColors.has(g.color) ? 200 : 100);
-                rank = Math.max(rank, candidateRank);
+                const base = g.cells.length >= 5 ? 500 : (g.dirs.has("h") && g.dirs.has("v")) ? 400 : g.cells.length === 4 ? 300 : (goalColors.has(g.color) ? 200 : 100);
+                rank = Math.max(rank, base + objBonus);
               }
             }
             if (rank > bestRank) { bestRank = rank; best = { r1:r, c1:c, r2:nr, c2:nc, rank }; }
@@ -15067,10 +15541,12 @@
           setTimeout(() => banner.classList.add("hidden"), 1100);
         }
 
+        const needObjMove = hasActiveBoardObjectives();
         const originalColors = slots.map(cell => cell.piece.color);
         let bestColors = null;
         let bestMoveCount = 0;
-        for (let attempt = 0; attempt < 180; attempt++) {
+        let bestRank = -1;
+        for (let attempt = 0; attempt < 220; attempt++) {
           const colors = [...originalColors];
           // Fisher-Yates: shuffle colors only, never move pieces or blockers.
           for (let i = colors.length - 1; i > 0; i--) {
@@ -15080,12 +15556,16 @@
           slots.forEach((cell, i) => { cell.piece.color = colors[i]; });
           const hasInstantMatch = findMatchGroups().length > 0;
           if (hasInstantMatch) continue;
-          const moveCount = countValidMoves(2);
-          if (moveCount > bestMoveCount) {
+          const moveCount = countValidMoves(3);
+          if (moveCount === 0) continue;
+          const objMoves = needObjMove ? countObjectiveValidMoves(2) : moveCount;
+          const rank = objMoves * 10 + moveCount;
+          if (rank > bestRank) {
+            bestRank = rank;
             bestMoveCount = moveCount;
             bestColors = colors;
           }
-          if (moveCount >= 2) {
+          if (moveCount >= 2 && (!needObjMove || objMoves >= 2)) {
             game.dirty = true;
             return true;
           }
@@ -15122,6 +15602,12 @@
         game.chocolateBrokenThisTurn = false;
         game.lastMoveTeaseActive = false;
         game.lastMoveTeaseSpecials = 0;
+        game.specialCascadeSurge = 0;
+        game.specialSurgeWavesUsed = 0;
+        game.specialSurgeMaxWaves = 0;
+        game.specialSurgeSpecialsCreated = 0;
+        game.specialSurgeSpecialsCap = 2;
+        game.specialSurgeCombo = false;
         Sound.swap();
 
         try {
@@ -15940,7 +16426,7 @@
       }
 
       function drawRoyalObstacleSprite(ent, x, y, w, h, scaleX = 1, scaleY = 1, shakeX = 0, hitFlash = 0, ts = 0) {
-        if (!ent || ent.isCakeProxy) return;
+        if (!ent || ent.isCakeProxy || ent.isHiveProxy) return;
         const sheetUrl = getObstacleSpritePath(ent);
         const sheet = getImg(sheetUrl);
         if (!isImgUsable(sheet)) return;
@@ -15953,15 +16439,16 @@
           : (frames > 1 ? Math.min(frames - 1, Math.max(0, maxHp - hp)) : 0);
         const fw = sheet.naturalWidth / frames;
         const fh = sheet.naturalHeight;
+        const is2x2 = Boolean(ent.isCakeAnchor || ent.isHiveAnchor);
         const drawW = ent.isCakeAnchor ? w * 2 : w;
         const drawH = ent.isCakeAnchor ? h * 2 : h;
         // Compensate baked transparent margins so every blocker matches the exact board square edge-to-edge
         const bId = bMeta?.id || ent.blockerV4Id || ent.type || "";
         const fillMap = {
-          // Calibrated against actual sprite alpha bounding boxes so Ice matches Chocolate 1:1 (0.953 / 0.770 = 1.24)!
-          ice_layer_2_dark: 1.24,
-          ice_layer_1_clear: 1.24,
-          sugar_frost_glass: 1.24,
+          // Both frames of 01_ice_layer_2f.webp are now dead-center 248x248/256 (96.9%!), matching chocolate edge-to-edge!
+          ice_layer_2_dark: 1.02,
+          ice_layer_1_clear: 1.02,
+          sugar_frost_glass: 1.02,
           white_chocolate: 1.02,
           dark_chocolate: 1.02,
           royal_jelly_tile: 1.07,
@@ -15979,6 +16466,7 @@
           crowned_bomb: 1.06,
           bubblegum_gem: 1.04,
           grand_cake_2x2: 1.08,
+          honey_hive_2x2: 1.10,
           starlight_chest: 1.06,
           fudge_fountain: 1.06,
           chocolate_fountain: 1.06,
@@ -15987,11 +16475,28 @@
         const tileFill = fillMap[bId] || 1.06;
         const cx = x + drawW * 0.5 + shakeX;
         const cy = y + drawH * 0.5;
+
+        // Warm golden aura behind the 1x1 Royal Beehive (brightens when charged to spawn honey!)
+        if (bId === "honey_hive_2x2") {
+          const charged = (ent.spawnCharge || 0) >= 1;
+          const pulse = 0.5 + 0.5 * Math.sin((ts || performance.now()) * (charged ? 0.011 : 0.0045));
+          ctx.save();
+          const auraR = drawW * (charged ? 0.68 + pulse * 0.08 : 0.58);
+          const ag = ctx.createRadialGradient(cx, cy, drawW * 0.14, cx, cy, auraR);
+          ag.addColorStop(0, charged ? "rgba(251, 191, 36, 0.58)" : "rgba(245, 158, 11, 0.28)");
+          ag.addColorStop(1, "rgba(245, 158, 11, 0)");
+          ctx.fillStyle = ag;
+          ctx.beginPath();
+          ctx.arc(cx, cy, auraR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
         ctx.save();
         const isIceTile = bId === "ice_layer_2_dark" || bId === "ice_layer_1_clear" || bId === "sugar_frost_glass";
         if (isIceTile) {
-          // Thick 2-layer ice stays crisp; cracked 1-layer final ice drops to 0.38 so it looks clearly close to breaking!
-          ctx.globalAlpha = hp <= 1 ? 0.38 : 0.92;
+          // Vivid crisp icy blue: thick 2-layer ice at 0.96, cracked 1-layer ice at 0.68 (no longer pale/faded!)
+          ctx.globalAlpha = hp <= 1 ? 0.68 : 0.96;
         } else if (bMeta?.passThrough && bMeta.layer === "overlay") {
           ctx.globalAlpha = Number(bMeta.overlayOpacity || 0.72);
         }
@@ -16010,6 +16515,58 @@
           ctx.drawImage(sheet, frame * fw, 0, fw, fh, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
         }
         ctx.restore();
+
+        // Progressive wax cracks & crisp compact HP badge for 1x1 Royal Beehive (4 -> 3 -> 2 -> 1).
+        if (bId === "honey_hive_2x2") {
+          const hitsTaken = Math.max(0, maxHp - hp);
+          if (hitsTaken > 0) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.strokeStyle = hitsTaken >= 3 ? "rgba(120, 26, 6, 0.95)" : "rgba(92, 42, 6, 0.85)";
+            ctx.lineCap = "round";
+            ctx.lineWidth = Math.max(1.5, drawW * 0.045);
+            ctx.beginPath();
+            ctx.moveTo(-drawW * 0.24, -drawH * 0.14);
+            ctx.lineTo(-drawW * 0.10, -drawH * 0.01);
+            ctx.lineTo(-drawW * 0.18, drawH * 0.12);
+            if (hitsTaken >= 2) {
+              ctx.moveTo(drawW * 0.25, -drawH * 0.12);
+              ctx.lineTo(drawW * 0.12, drawH * 0.03);
+              ctx.lineTo(drawW * 0.22, drawH * 0.16);
+            }
+            if (hitsTaken >= 3) {
+              ctx.moveTo(-drawW * 0.04, -drawH * 0.22);
+              ctx.lineTo(drawW * 0.04, -drawH * 0.04);
+              ctx.lineTo(-drawW * 0.06, drawH * 0.16);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+          const badgeR = Math.max(7.5, drawW * 0.20);
+          const bx = cx + drawW * 0.30;
+          const by = cy + drawH * 0.30;
+          const critical = hp <= 1;
+          ctx.save();
+          const bp = critical ? 1 + 0.1 * Math.sin((ts || performance.now()) * 0.015) : 1;
+          ctx.translate(bx, by);
+          ctx.scale(bp, bp);
+          ctx.beginPath();
+          ctx.arc(0, 0, badgeR, 0, Math.PI * 2);
+          ctx.fillStyle = critical ? "#dc2626" : "#b45309";
+          ctx.fill();
+          ctx.lineWidth = Math.max(1.6, badgeR * 0.2);
+          ctx.strokeStyle = "#fde68a";
+          ctx.stroke();
+          ctx.font = `900 ${Math.round(badgeR * 1.24)}px "Fredoka","Lilita One",sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = critical ? "#450a0a" : "#451a03";
+          ctx.strokeText(String(hp), 0, 0.5);
+          ctx.fillStyle = "#fffbeb";
+          ctx.fillText(String(hp), 0, 0.5);
+          ctx.restore();
+        }
 
         // Section 24: Dynamic countdown number dead-center inside 14_crowned_bomb_1f golden medallion (43.5%, 60.5%)
         if (ent.isHazardBomb && Number.isFinite(ent.countdown)) {
@@ -16133,6 +16690,67 @@
           }
         }
         ctx.restore();
+
+        // Royal Match Magic Charge Ribbon across the top edge of the board + impact flash aura
+        const boardW = C * cs;
+        const chargePct = game.royalMagicEnabled
+          ? Math.max(0, Math.min(1, (game.royalCharge || 0) / 100))
+          : 0;
+        if (game.royalMagicEnabled && chargePct > 0.01) {
+          const barX = ox + 4;
+          const barY = oy - 11;
+          const barW = Math.max(24, boardW - 8);
+          const barH = 5.5;
+          ctx.save();
+          drawRoundedRect(barX, barY, barW, barH, 4);
+          ctx.fillStyle = "rgba(30, 15, 48, 0.72)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(253, 224, 71, 0.45)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          const fillW = Math.max(6, barW * chargePct);
+          const grad = ctx.createLinearGradient(barX, barY, barX + fillW, barY);
+          grad.addColorStop(0, "#f59e0b");
+          grad.addColorStop(0.6, "#fde047");
+          grad.addColorStop(1, "#ffffff");
+          if (chargePct >= 0.7) {
+            drawRoundedRect(barX - 1.5, barY - 1.5, fillW + 3, barH + 3, 5);
+            ctx.fillStyle = "rgba(253, 224, 71, 0.30)";
+            ctx.fill();
+          }
+          drawRoundedRect(barX, barY, fillW, barH, 4);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          // Tiny crown pip glowing at the leading edge
+          ctx.beginPath();
+          ctx.arc(barX + fillW, barY + barH * 0.5, chargePct >= 0.75 ? 4.5 : 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#fffbeb";
+          ctx.fill();
+          ctx.restore();
+          anyActive = true;
+        }
+        if ((game.royalBorderFlash || 0) > 0.02) {
+          game.royalBorderFlash = Math.max(0, game.royalBorderFlash - dt * 2.2);
+          ctx.save();
+          ctx.strokeStyle = `rgba(253, 224, 71, ${(game.royalBorderFlash * 0.9).toFixed(2)})`;
+          ctx.shadowColor = "#facc15";
+          ctx.shadowBlur = 18 * game.royalBorderFlash;
+          ctx.lineWidth = 4;
+          drawRoundedRect(ox - 5, oy - 5, boardW + 10, R * cs + 10, 12);
+          ctx.stroke();
+          ctx.restore();
+          anyActive = true;
+        }
+        if (game.movesLeft > 0 && game.movesLeft <= 3 && !allGoalsComplete()) {
+          const rushPulse = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(ts * 0.01));
+          ctx.save();
+          ctx.strokeStyle = `rgba(251, 113, 133, ${rushPulse.toFixed(2)})`;
+          ctx.lineWidth = 3;
+          drawRoundedRect(ox - 4, oy - 4, boardW + 8, R * cs + 8, 11);
+          ctx.stroke();
+          ctx.restore();
+          anyActive = true;
+        }
 
         // 2. Translucent Deep-Berry Playable Tiles (0 cells stay 100% transparent)
         for (let r = 0; r < R; r++) {
@@ -16297,6 +16915,15 @@
                     const deltaY = (hm.r2 - hm.r1) * cs * progress;
                     drawX += first ? deltaX : -deltaX;
                     drawY += first ? deltaY : -deltaY;
+                    const hpulse = 0.55 + 0.45 * Math.sin(ts * 0.011);
+                    ctx.save();
+                    ctx.strokeStyle = `rgba(253, 224, 71, ${hpulse.toFixed(2)})`;
+                    ctx.shadowColor = "#facc15";
+                    ctx.shadowBlur = 10;
+                    ctx.lineWidth = 2.6;
+                    drawRoundedRect(ox + c * cs + 2, oy + r * cs + 2, cs - 4, cs - 4, 8);
+                    ctx.stroke();
+                    ctx.restore();
                   }
                 }
                 drawScaledSprite(img, drawX + pad, drawY + pad, cs - pad * 2, cs - pad * 2, p.scaleX, p.scaleY);
@@ -16369,17 +16996,17 @@
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
             ctx.globalAlpha = 0.9 * (1 - u * 0.12);
-            ctx.strokeStyle = fx.gum ? "#ec4899" : "#4b2415";
+            ctx.strokeStyle = fx.gum ? "#ec4899" : fx.honey ? "#d97706" : "#4b2415";
             ctx.lineWidth = fx.cellPx * (0.12 + 0.13 * Math.sin(Math.PI * u));
             ctx.beginPath();
             ctx.moveTo(fx.fromX, fx.fromY);
             ctx.quadraticCurveTo((fx.fromX + x) * 0.5 - (dy / len) * wobble, (fx.fromY + y) * 0.5 + (dx / len) * wobble, x, y);
             ctx.stroke();
-            ctx.fillStyle = fx.gum ? "#f9a8d4" : "#6f351b";
+            ctx.fillStyle = fx.gum ? "#f9a8d4" : fx.honey ? "#fbbf24" : "#6f351b";
             ctx.beginPath();
             ctx.ellipse(x, y, fx.cellPx * (0.12 + 0.09 * u), fx.cellPx * (0.10 + 0.07 * u), 0, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = "rgba(226,150,83,0.72)";
+            ctx.strokeStyle = fx.honey ? "rgba(254,243,199,0.88)" : "rgba(226,150,83,0.72)";
             ctx.lineWidth = Math.max(1, fx.cellPx * 0.025);
             ctx.beginPath();
             ctx.ellipse(x - fx.cellPx * 0.025, y - fx.cellPx * 0.035, fx.cellPx * (0.07 + 0.06 * u), fx.cellPx * (0.035 + 0.035 * u), 0, 0, Math.PI * 2);
@@ -16965,9 +17592,9 @@
           if (game.smartHintMove && ts - (game.hintStartedAt || ts) >= 5000) {
             game.smartHintMove = null;
             game.hintStartedAt = 0;
-            game.nextHintAt = ts + 5000;
+            game.nextHintAt = ts + 3600;
           }
-          if (!game.smartHintMove && ts >= Math.max((game.idleSince || ts) + 5000, game.nextHintAt || 0)) {
+          if (!game.smartHintMove && ts >= Math.max((game.idleSince || ts) + 3600, game.nextHintAt || 0)) {
             game.smartHintMove = findSmartHintMove();
             if (game.smartHintMove) game.hintStartedAt = ts;
             else game.nextHintAt = ts + 1000;
@@ -16976,7 +17603,7 @@
         } else if (game.smartHintMove) {
           game.smartHintMove = null;
           game.hintStartedAt = 0;
-          game.nextHintAt = ts + 5000;
+          game.nextHintAt = ts + 3600;
         }
         game.dirty = false;
         game._lastSig = sig;
