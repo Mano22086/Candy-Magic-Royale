@@ -12342,6 +12342,14 @@
           }
         }
 
+        // Spawners occupy their own cell; no other layer may be hidden beneath them.
+        for (const row of board) for (const cell of row) {
+          if (!cell) continue;
+          if (cell.obstacle?.type === "chocolate_fountain" || cell.obstacle?.blockerV4Id === "chocolate_fountain") {
+            cell.floorBlocker = null; cell.overlay = null; cell.underlay = null; cell.piece = null;
+          }
+          if (cell.overlay?.type === "marmalade_bubble" || cell.overlay?.blockerV4Id === "marmalade_bubble") cell.piece = null;
+        }
         // Count EXACT placed destructible Royal Objectives across the 8x10 board.
         // Indestructible spawners (chocolate_fountain) and spreading dark_chocolate are never HUD goals.
         const NON_GOAL_OBSTACLE_IDS = new Set([
@@ -12486,14 +12494,6 @@
             if (!cell || !v || cell.obstacle) continue;
             if (v.color && cfg.activeColors.includes(v.color)) cell.piece = makePiece(v.color, allowed.has(v.special) ? v.special : null);
           }
-        }
-        // Spawners occupy their own cell; no other layer may be hidden beneath them.
-        for (const row of board) for (const cell of row) {
-          if (!cell) continue;
-          if (cell.obstacle?.type === "chocolate_fountain" || cell.obstacle?.blockerV4Id === "chocolate_fountain") {
-            cell.floorBlocker = null; cell.overlay = null; cell.underlay = null; cell.piece = null;
-          }
-          if (cell.overlay?.type === "marmalade_bubble" || cell.overlay?.blockerV4Id === "marmalade_bubble") cell.piece = null;
         }
         const levelSchema = buildLevelDataSchema(sNum, cfg, board);
         const schemaValidation = validateLevelDataSchema(levelSchema);
@@ -14644,7 +14644,13 @@
             const cell = game.board[r]?.[c];
             if (!cell || cell.obstacle || cell.overlay || !cell.piece || cell.piece.special || cell.piece.kind) continue;
             const specials = ["striped_h", "striped_v", "wrapped", "fish"];
-            cell.piece.special = specials[Math.floor(Math.random() * specials.length)];
+            const old = cell.piece;
+            const special = specials[Math.floor(Math.random() * specials.length)];
+            const p = makePiece(old.color, special);
+            p.tx = c; p.ty = r;
+            p.x = old.x; p.y = game.offsetY - game.cellPx * 0.65;
+            p.moving = true; p.vy = 0;
+            cell.piece = p;
             spawnParticles(r, c, "#FFD36A", 12, "sparkle");
             game.dirty = true;
             break;
