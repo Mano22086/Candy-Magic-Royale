@@ -8357,10 +8357,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
           if (loadingTransitioning || activeScreen !== "loading") return;
           loadingTransitioning = true;
           clearTimeout(loadingFallbackTimer);
-          await Promise.allSettled([
-            masterPackPromise,
-            preloadJob,
-          ]);
+          await Promise.race([Promise.allSettled([masterPackPromise, preloadJob]), sleep(2500)]);
           const loadEl = $("loadingScreen");
           loadEl.classList.add("is-fading-out");
           setTimeout(() => {
@@ -8495,7 +8492,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
           if (res?.user) {
             stopStartVideoImmediately();
             player.loggedIn = true;
-            await syncUserFromFirebase(res.user, false);
+            syncUserFromFirebase(res.user, false).catch(() => {});
             player.selectedRealmIndex = window.CMRStorybook
               ? window.CMRStorybook.getKingdomForStage(player.highestStage).id
               : Math.min(10, Math.floor((player.highestStage - 1) / 50) + 1);
@@ -18060,7 +18057,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
           if (authOverlay) authOverlay.classList.add("hidden");
           if ((fbUser || player.loggedIn) && bootParams.get("forceLogin") !== "1") {
             player.loggedIn = true;
-            if (fbUser) await syncUserFromFirebase(fbUser, false).catch(() => {});
+            if (fbUser) syncUserFromFirebase(fbUser, false).catch(() => {});
             player.selectedRealmIndex = window.CMRStorybook
               ? window.CMRStorybook.getKingdomForStage(player.highestStage).id
               : Math.min(10, Math.floor((player.highestStage - 1) / 50) + 1);
