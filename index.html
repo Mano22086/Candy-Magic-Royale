@@ -14647,8 +14647,8 @@
             const old = cell.piece;
             const special = specials[Math.floor(Math.random() * specials.length)];
             const p = makePiece(old.color, special);
-            p.tx = c; p.ty = r;
-            p.x = old.x; p.y = game.offsetY - game.cellPx * 0.65;
+            p.tx = game.offsetX + c * game.cellPx; p.ty = game.offsetY + r * game.cellPx;
+            p.x = p.tx; p.y = game.offsetY - game.cellPx * 0.65;
             p.moving = true; p.vy = 0;
             cell.piece = p;
             spawnParticles(r, c, "#FFD36A", 12, "sparkle");
