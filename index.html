@@ -48,6 +48,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Candy Magic Royale" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./public/11_ready_code/candy_magic_overlays.css" />
+  <link rel="stylesheet" href="./cmr-qa-polish.css" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="./apple-touch-icon.png" />
@@ -6285,6 +6287,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
           <img class="modal-ribbon-bg" data-crystal-pack="crystal_ui/crystal_title_ribbon.webp" src="./assets/crystal/crystal_ui/crystal_title_ribbon.webp" alt="" aria-hidden="true" />
           <span id="modalTitleAr" class="modal-ribbon-title game-text-gold" dir="ltr">Candy Magic Royale</span>
         </div>
+        <button id="modalBackBtn" type="button" class="modal-back-btn" aria-label="Back to previous screen"><img src="./public/06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_back_gold.webp" alt="" /></button>
         <button id="modalCloseBtn" type="button" class="modal-close-btn" aria-label="Close">
           <img src="./assets/royal_v3/btn_close_x_royal.png" alt="Close" />
         </button>
@@ -6834,6 +6837,10 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
       }
 
       let player = loadPlayer();
+      // This production build is English-only; ignore any legacy saved language preference.
+      player.lang = "en";
+      document.documentElement.lang = "en";
+      document.documentElement.dir = "ltr";
       let cloudSaveTimer = null;
       let firebaseBridgeAttached = false;
       let lastCloudSyncedUid = null;
@@ -9473,17 +9480,27 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         }
       }
 
+      const modalNavigationStack = [];
+      let currentModalNavigation = null;
+      let restoringModalNavigation = false;
+
       function openModal(titleAr, renderFn, allowCloseOrOpts = true, maybeOpts = {}) {
         const isObj = typeof allowCloseOrOpts === "object" && allowCloseOrOpts !== null;
         const opts = isObj ? allowCloseOrOpts : (maybeOpts || {});
         const allowClose = isObj
           ? (allowCloseOrOpts.closable !== undefined ? Boolean(allowCloseOrOpts.closable) : true)
           : Boolean(allowCloseOrOpts);
+        const backdrop = $("modalBackdrop");
+        if (!restoringModalNavigation && backdrop && !backdrop.classList.contains("hidden") && currentModalNavigation) {
+          modalNavigationStack.push(currentModalNavigation);
+          if (modalNavigationStack.length > 24) modalNavigationStack.shift();
+        }
         const shell = $("modalShell");
         const kingEl = $("modalKingTop");
         const glowEl = $("modalKingGlow");
         const titleEl = $("modalTitleAr");
-        if (titleEl) titleEl.textContent = String(titleAr || "Candy Magic Royale");
+        const title = String(titleAr || "Candy Magic Royale");
+        if (titleEl) titleEl.textContent = title;
         if (shell) {
           shell.classList.toggle("is-clean-outcome", Boolean(opts.cleanOutcome));
           shell.classList.toggle("is-image-popup", Boolean(opts.imagePopup));
@@ -9501,14 +9518,33 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
             shell.classList.remove("has-king");
           }
         }
-        $("modalCloseBtn").classList.toggle("hidden", !allowClose || Boolean(opts.imagePopup));
+        // Every modal keeps a visible close control; Back restores the previous modal.
+        $("modalCloseBtn").classList.remove("hidden");
+        $("modalBackBtn")?.classList.remove("hidden");
         const body = $("modalBody");
         body.innerHTML = "";
         renderFn(body);
-        $("modalBackdrop").classList.remove("hidden");
+        currentModalNavigation = { title, renderFn, opts: { ...opts, closable: allowClose } };
+        backdrop.classList.remove("hidden");
+      }
+
+      function goBack() {
+        const previous = modalNavigationStack.pop();
+        if (!previous) {
+          closeModal();
+          return;
+        }
+        restoringModalNavigation = true;
+        try {
+          openModal(previous.title, previous.renderFn, previous.opts);
+        } finally {
+          restoringModalNavigation = false;
+        }
       }
 
       function closeModal() {
+        modalNavigationStack.length = 0;
+        currentModalNavigation = null;
         $("modalBackdrop").classList.add("hidden");
         const shell = $("modalShell");
         if (shell) {
@@ -9517,6 +9553,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         }
         const videoEl = $("modalHallVideo");
         if (videoEl) videoEl.pause();
+        document.querySelectorAll("#modalBody video").forEach((video) => { try { video.pause(); } catch {} });
         if (game.state === "paused") {
           game.state = "playing";
         }
@@ -10459,17 +10496,6 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
           accBtn.onclick = () => { Sound.click(); commitName(); openAccountModal(() => openProfileModal()); };
           frame.appendChild(accBtn);
 
-          const langBtn = document.createElement("button");
-          langBtn.type = "button";
-          langBtn.className = "popup-hitbox";
-          langBtn.setAttribute("aria-label", uiT("language"));
-          langBtn.style.cssText = "left:52%;top:86%;width:33.5%;height:7%;border-radius:14px;";
-          if (player.lang && player.lang !== "en") {
-            langBtn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:13px;background:rgba(109,40,217,0.92);border-radius:14px;border:2px solid #facc15;">${uiT("language")}</span>`;
-          }
-          langBtn.onclick = () => { Sound.click(); commitName(); openLanguageModal(() => openProfileModal()); };
-          frame.appendChild(langBtn);
-
           body.appendChild(frame);
         }, { imagePopup: true, hall: "crystal" });
       }
@@ -11199,15 +11225,6 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
               return b;
             };
 
-            const curLangObj = (window.CMRRoyalUI?.LANGUAGES_10 || []).find((l) => l.code === (player.lang || "en"));
-            lobbyActions.appendChild(
-              mkRowBtn(
-                `${uiT("language")} (${curLangObj ? curLangObj.native : "ENGLISH"})`,
-                "./assets/royal_pack/sliced/card_row_gold.webp",
-                "#3f1800",
-                () => openLanguageModal(() => openSettingsModal(false))
-              )
-            );
             lobbyActions.appendChild(
               mkRowBtn(uiT("profile"), "./assets/royal_pack/sliced/card_row_purple.webp", "#2e1065", () => openProfileModal())
             );
@@ -15900,84 +15917,60 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
 
       function openVictoryModal(earnedStars, rewCoins, rewGems, unlockedNewLivingRealm) {
         const cleanStars = Math.max(1, Math.min(3, Number(earnedStars) || 1));
-        const coinImg = "./assets/map/ui/icon_coin.png";
-        const gemImg = "./assets/map/ui/icon_gem.png";
+        const coinImg = "./public/13_standalone_boosters_rewards_wheel/reward_01_coins_stack.webp";
+        const gemImg = "./public/13_standalone_boosters_rewards_wheel/reward_02_diamond_gem.webp";
         let curCoinsRew = Math.max(0, Number(rewCoins) || 0);
         let curGemsRew = Math.max(0, Number(rewGems) || 0);
 
-        openModal("", (body) => {
+        openModal("LEVEL COMPLETE!", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_royal_victory.webp",
+            "./public/00_production_blank_ready/18_victory_screen_blank_notext.jpg",
             691,
             1177,
             null,
             null,
-            (player.lang && player.lang !== "en") ? uiT("royalVictory") : ""
+            ""
           );
+          frame.classList.add("cmr-qa-victory-frame");
 
-          // 3 Tilted Star Sockets matching scr_royal_victory.webp: ONLY earned stars drop in staggered 300ms
-          const starSockets = [
-            { left: "13.0%", top: "41.0%", width: "23.0%", height: "14.5%", tilt: "-15deg" },
-            { left: "35.8%", top: "36.2%", width: "26.5%", height: "15.0%", tilt: "0deg" },
-            { left: "65.8%", top: "42.5%", width: "20.5%", height: "12.8%", tilt: "15deg" },
-          ];
-          const starEls = [];
-          starSockets.forEach((box, idx) => {
-            if (idx >= cleanStars) return; // Unearned sockets stay empty
-            const wrap = document.createElement("div");
-            wrap.style.cssText = `position:absolute;left:${box.left};top:${box.top};width:${box.width};height:${box.height};--star-tilt:${box.tilt};display:flex;align-items:center;justify-content:center;z-index:8;pointer-events:none;`;
-            const burst = document.createElement("img");
-            burst.className = "victory-star-burst";
-            burst.src = "./assets/star_burst_ring.webp";
-            burst.alt = "";
-            const star = document.createElement("img");
-            star.className = "victory-star-gold";
-            star.src = "./assets/royal_pack/sliced/victory_star_gold.webp";
-            star.alt = `Star ${idx + 1}`;
-            wrap.appendChild(burst);
-            wrap.appendChild(star);
-            frame.appendChild(wrap);
-            starEls.push({ star, burst });
-          });
+          const title = document.createElement("div");
+          title.className = "cmr-qa-victory-title";
+          title.textContent = "LEVEL COMPLETE!";
+          frame.appendChild(title);
 
-          for (let s = 0; s < starEls.length; s++) {
-            setTimeout(() => {
-              const slot = starEls[s];
-              if (!slot || !slot.star.isConnected) return;
-              slot.burst.classList.add("is-flashing");
-              slot.star.classList.add("is-slammed");
-              Sound.pop(s + 2);
-              triggerHaptic(20);
-            }, 160 + s * 300);
-          }
+          const starsVideo = document.createElement("video");
+          starsVideo.className = "cmr-qa-victory-stars";
+          starsVideo.src = `./public/assets/stars_${cleanStars}.webm`;
+          starsVideo.muted = true;
+          starsVideo.autoplay = true;
+          starsVideo.playsInline = true;
+          starsVideo.preload = "auto";
+          starsVideo.setAttribute("aria-label", `${cleanStars} stars earned`);
+          starsVideo.addEventListener("ended", () => { starsVideo.pause(); });
+          frame.appendChild(starsVideo);
+          starsVideo.play().catch(() => {});
 
-          // Dark-violet recessed Reward & Score Box inside scr_royal_victory.webp
           const rewardWell = document.createElement("div");
-          rewardWell.style.cssText = "position:absolute;left:13.0%;top:61.8%;width:75.0%;height:14.8%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px 10px;z-index:8;";
-
+          rewardWell.className = "cmr-qa-victory-rewards";
           const scoreRow = document.createElement("div");
-          scoreRow.style.cssText = "display:flex;align-items:center;justify-content:center;gap:6px;";
-          scoreRow.innerHTML = `<span class="royal-gold-text" style="font-size:13px;">${uiT("score")}:</span><span class="royal-gold-text" style="font-size:16px;">${fmtNum(game.score || 0)}</span>`;
+          scoreRow.className = "cmr-qa-victory-score";
+          scoreRow.innerHTML = `<span>SCORE:</span><strong>${fmtNum(game.score || 0)}</strong>`;
           rewardWell.appendChild(scoreRow);
 
           const lootRow = document.createElement("div");
-          lootRow.style.cssText = "display:flex;align-items:center;justify-content:center;gap:14px;width:100%;";
+          lootRow.className = "cmr-qa-victory-loot";
           lootRow.innerHTML = `
-            <div style="display:flex;align-items:center;gap:5px;">
-              <img src="${coinImg}" style="width:28px;height:28px;object-fit:contain;" alt="Coins" />
-              <span id="victoryCoinsVal" class="royal-gold-text" style="font-size:15px;line-height:1;">+${curCoinsRew}</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;">
-              <img src="${gemImg}" style="width:28px;height:28px;object-fit:contain;" alt="Gems" />
-              <span id="victoryGemsVal" class="royal-gold-text" style="font-size:15px;line-height:1;">+${curGemsRew}</span>
-            </div>
+            <div><img src="${coinImg}" alt="Coins" /><strong id="victoryCoinsVal">+${curCoinsRew}</strong></div>
+            <div><img src="${gemImg}" alt="Gems" /><strong id="victoryGemsVal">+${curGemsRew}</strong></div>
           `;
+          rewardWell.appendChild(lootRow);
+          frame.appendChild(rewardWell);
 
           if (!game.victoryAdDoubled && (curCoinsRew > 0 || curGemsRew > 0)) {
             const dblBtn = document.createElement("button");
             dblBtn.type = "button";
-            dblBtn.className = "popup-mini-btn is-gold";
-            dblBtn.textContent = uiT("x2Ad");
+            dblBtn.className = "cmr-qa-victory-x2";
+            dblBtn.textContent = "x2 AD";
             dblBtn.onclick = () => {
               Sound.click();
               openRewardedAdModal("x2 Victory Rewards", () => {
@@ -15996,20 +15989,14 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
                 showToast(`+${curCoinsRew} Coins, +${curGemsRew} Gems!`);
               });
             };
-            lootRow.appendChild(dblBtn);
+            frame.appendChild(dblBtn);
           }
-          rewardWell.appendChild(lootRow);
-          frame.appendChild(rewardWell);
 
-          // NEXT LEVEL Hitbox
           const nextBtn = document.createElement("button");
           nextBtn.type = "button";
-          nextBtn.className = "popup-hitbox";
-          nextBtn.setAttribute("aria-label", uiT("nextLevel"));
-          nextBtn.style.cssText = "left:22%;top:82.0%;width:56%;height:9.6%;border-radius:999px;";
-          if (player.lang && player.lang !== "en") {
-            nextBtn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:16px;background:rgba(22,163,74,0.92);border-radius:999px;border:2px solid #fde047;">${uiT("nextLevel")}</span>`;
-          }
+          nextBtn.className = "cmr-qa-victory-next";
+          nextBtn.setAttribute("aria-label", "Next");
+          nextBtn.textContent = "NEXT";
           nextBtn.onclick = () => {
             Sound.click();
             closeModal();
@@ -16021,9 +16008,8 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
             }, 360);
           };
           frame.appendChild(nextBtn);
-
           body.appendChild(frame);
-        }, { imagePopup: true, closable: false, hall: "crystal" });
+        }, { imagePopup: true, closable: true, hall: "crystal" });
         launchFlyingHudRewards(rewCoins, rewGems);
       }
 
@@ -17771,6 +17757,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
 
       $("btnGameSettings").onclick = () => { Sound.click(); openSettingsModal(true); };
       $("modalCloseBtn").onclick = () => { Sound.click(); closeModal(); };
+      $("modalBackBtn").onclick = () => { Sound.click(); goBack(); };
       $("btnCancelBooster").onclick = () => { Sound.click(); game.armedBooster = null; updateBoosterDockUI(); };
 
       document.querySelectorAll(".booster-btn").forEach((btn) => {
@@ -18156,7 +18143,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
       window.addEventListener("popstate", () => {
         const mb = $("modalBackdrop");
         if (mb && !mb.classList.contains("hidden")) {
-          closeModal();
+          goBack();
           return;
         }
         if (activeScreen === "playing") {
