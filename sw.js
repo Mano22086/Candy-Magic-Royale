@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'cmr-v5.8-level-editor';
+const CACHE_VERSION = 'cmr-v6.0-ui-qa-polish';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -85,7 +85,24 @@ const CORE_SHELL = [
   './assets/royal_pack/02_screens_transparent/scr_out_of_moves.webp',
   './assets/map/ui/icon_coin.png',
   './assets/map/ui/icon_gem.png',
-  './assets/v2/ui/icon_heart.png'
+  './assets/v2/ui/icon_heart.png',
+  './cmr-qa-polish.css',
+  './public/map.html',
+  './public/11_ready_code/candy_magic_overlays.css',
+  './public/00_production_blank_ready/18_victory_screen_blank_notext.jpg',
+  './public/00_production_blank_ready/19_board_entry_loading_blank_notext.jpg',
+  './public/06_profile_ui_kit_blank_rgba/01_windows_and_bars/hub_card_blank.webp',
+  './public/06_profile_ui_kit_blank_rgba/01_windows_and_bars/input_pill_dark_blank.webp',
+  './public/06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_back_gold.webp',
+  './public/06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_primary_emerald_blank.webp',
+  './public/06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_secondary_gold_blank.webp',
+  './public/13_standalone_boosters_rewards_wheel/reward_01_coins_stack.webp',
+  './public/13_standalone_boosters_rewards_wheel/reward_02_diamond_gem.webp',
+  './public/assets/stars_1.webm',
+  './public/assets/stars_2.webm',
+  './public/assets/stars_3.webm',
+  './public/10_data/candy_magic_endless_badges_and_quests.json',
+  './public/10_data/candy_magic_200_cards.json'
 ];
 
 self.addEventListener('install', (event) => {
