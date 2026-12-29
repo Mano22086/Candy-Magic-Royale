@@ -10291,6 +10291,229 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         });
       }
 
+      /* ---------------- BLANK MASTER PROFILE HUB & COLLECTION SCREENS ---------------- */
+      const CMR_QA_AVATAR_FILES = [
+        "01_prince","02_princess","03_wizard","04_viking","05_dark_queen",
+        "06_pirate","07_cowboy","08_astronaut","09_chef","10_firefighter",
+        "11_knight","12_elf_archer","13_ice_queen","14_cat_girl","15_panda",
+        "16_mummy","17_vampire","18_frankenstein","19_clown","20_genie"
+      ];
+      const CMR_QA_FRAME_FILES = [
+        "01_frame_wooden","02_frame_bronze","03_frame_silver_laurel","04_frame_steel_sapphire",
+        "05_frame_ivory_filigree","06_frame_emerald_vine","07_frame_frost_ice","08_frame_amethyst_pearl",
+        "09_frame_crimson_rose_crown","10_frame_golden_sunburst","11_frame_golden_lion_wings",
+        "12_frame_phoenix_flame","13_frame_royal_crown_wings","14_frame_cosmic_crescent","15_frame_mythic_rainbow_crown"
+      ];
+      const CMR_QA_BADGE_FILES = [
+        "01_badge_tier_bronze","02_badge_tier_silver","03_badge_tier_gold","04_badge_tier_emerald",
+        "05_badge_tier_sapphire","06_badge_tier_amethyst","07_badge_tier_ruby","08_badge_tier_diamond",
+        "09_badge_tier_mythic","10_badge_tier_eternal_rainbow"
+      ];
+      const CMR_QA_BADGE_NAMES = [
+        "Royal Crown","Star Wing","Lion Shield","Diamond Gem","Duelist",
+        "Fiery Heart","Win 50","Top 10","Level 150","Eternal Crown"
+      ];
+
+      function ensurePublicPlayerId() {
+        if (!player.playerId) {
+          const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+          const part = (size) => Array.from({ length: size }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
+          player.playerId = `CMR-${part(6)}-${part(3)}`;
+          savePlayer();
+        }
+        return String(player.playerId);
+      }
+
+      function makeQaScreenFrame() {
+        return createPopupFrame(
+          "./public/06_profile_ui_kit_blank_rgba/01_windows_and_bars/window_subscreen_blank.webp",
+          687, 1176, null, null, ""
+        );
+      }
+
+      function makeQaScroll(frame, top = "22%", height = "70%") {
+        const scroll = document.createElement("div");
+        scroll.className = "royal-glass-scroll";
+        scroll.style.cssText = `position:absolute;left:8%;top:${top};width:84%;height:${height};z-index:8;overflow-y:auto;display:flex;flex-direction:column;gap:10px;`;
+        frame.appendChild(scroll);
+        return scroll;
+      }
+
+      function openProfileHubModal() {
+        const totalStars = window.CMRMasterCore
+          ? window.CMRMasterCore.computeTotalStars(player.starsByStage || {})
+          : Object.values(player.starsByStage || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
+        const publicId = ensurePublicPlayerId();
+        openModal("PLAYER PROFILE", (body) => {
+          const frame = makeQaScreenFrame();
+          frame.classList.add("cmr-qa-profile-hub");
+          const avatarIndex = Math.max(1, Math.min(20, Number(String(player.avatarId || "").match(/\d+/)?.[0]) || 1));
+          const frameIndex = Math.max(1, Math.min(15, Number(String(player.frameId || "").match(/\d+/)?.[0]) || 1));
+          const avatar = document.createElement("div");
+          avatar.className = "cmr-qa-profile-hero";
+          avatar.innerHTML = `
+            <span class="cmr-qa-profile-avatar"><img src="./public/04_avatars_20_circular_rgba/${CMR_QA_AVATAR_FILES[avatarIndex - 1]}.webp" alt="" /></span>
+            <img class="cmr-qa-profile-frame" src="./public/05_avatar_frames_15_rgba/${CMR_QA_FRAME_FILES[frameIndex - 1]}.webp" alt="" />
+            <strong>${String(player.name || "Royal Hero").replace(/[<>]/g, "")}</strong>
+            <span class="cmr-qa-profile-level">LV ${Math.max(1, Number(player.highestStage) || 1)} <i>•</i> ${publicId}</span>
+          `;
+          frame.appendChild(avatar);
+
+          const stats = document.createElement("div");
+          stats.className = "cmr-qa-profile-stats";
+          stats.innerHTML = `
+            <div><strong>${fmtNum(totalStars)}</strong><span>STARS</span></div>
+            <div><strong>${fmtNum(player.totalCleared || 0)}</strong><span>WINS</span></div>
+            <div><strong>${fmtNum(player.coins || 0)}</strong><span>COINS</span></div>
+            <div><strong>${fmtNum(player.gems || 0)}</strong><span>GEMS</span></div>
+          `;
+          frame.appendChild(stats);
+
+          const grid = document.createElement("div");
+          grid.className = "cmr-qa-profile-grid";
+          const items = [
+            ["EDIT PROFILE", "./public/06_profile_ui_kit_blank_rgba/03_section_icons/icon_02_level_shield_blank.webp", openProfileModal],
+            ["ACHIEVEMENTS", "./public/06_profile_ui_kit_blank_rgba/03_section_icons/icon_01_achievements_trophy.webp", openAchievementsModal],
+            ["TOP 100 RANKS", "./public/06_profile_ui_kit_blank_rgba/03_section_icons/icon_03_rank_medal_blank.webp", () => openWeeklyLeagueModal("weekly")],
+            ["BADGES", "./public/06_profile_ui_kit_blank_rgba/03_section_icons/icon_04_badges_star_wing.webp", openBadgesModal],
+            ["FRAMES", "./public/06_profile_ui_kit_blank_rgba/03_section_icons/icon_05_frames_empty.webp", openFrameGalleryModal],
+            ["AVATARS", "./public/06_profile_ui_kit_blank_rgba/03_section_icons/icon_06_avatars_cards_blank.webp", openAvatarGalleryModal],
+            ["TEAM", "./public/06_profile_ui_kit_blank_rgba/03_section_icons/icon_07_team_shield_crest.webp", openTeamModal],
+            ["CARD ALBUM", "./public/06_profile_ui_kit_blank_rgba/03_section_icons/icon_06_avatars_cards_blank.webp", () => openCardAlbum200Modal()]
+          ];
+          items.forEach(([label, icon, action]) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "cmr-qa-hub-card";
+            button.innerHTML = `<img class="cmr-qa-hub-card-bg" src="./public/06_profile_ui_kit_blank_rgba/01_windows_and_bars/hub_card_blank.webp" alt="" /><img class="cmr-qa-hub-card-icon" src="${icon}" alt="" /><span>${label}</span>`;
+            button.onclick = () => { Sound.click(); action(); };
+            grid.appendChild(button);
+          });
+          frame.appendChild(grid);
+          body.appendChild(frame);
+        }, { imagePopup: true, hall: "crystal" });
+      }
+
+      function openAvatarGalleryModal() {
+        openModal("AVATARS", (body) => {
+          const frame = makeQaScreenFrame();
+          const scroll = makeQaScroll(frame, "20%", "73%");
+          CMR_QA_AVATAR_FILES.forEach((file, index) => {
+            const unlocked = index < 3 || Number(player.highestStage || 1) >= 20 + index * 5;
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "cmr-qa-collection-item";
+            item.innerHTML = `<img src="./public/04_avatars_20_circular_rgba/${file}.webp" alt="" /><strong>${file.split("_").slice(1).join(" ").replace(/\b\w/g, (m) => m.toUpperCase())}</strong><span>${unlocked ? (player.avatarId === `avatar_${String(index + 1).padStart(2,"0")}` ? "EQUIPPED" : "UNLOCKED") : "LOCKED"}</span>`;
+            item.disabled = !unlocked;
+            item.onclick = () => {
+              player.avatarId = `avatar_${String(index + 1).padStart(2, "0")}`;
+              savePlayer();
+              renderLobbyBars();
+              openAvatarGalleryModal();
+            };
+            scroll.appendChild(item);
+          });
+          body.appendChild(frame);
+        }, { imagePopup: true, hall: "crystal" });
+      }
+
+      function openFrameGalleryModal() {
+        openModal("AVATAR FRAMES", (body) => {
+          const frame = makeQaScreenFrame();
+          const scroll = makeQaScroll(frame, "20%", "73%");
+          CMR_QA_FRAME_FILES.forEach((file, index) => {
+            const unlocked = index < 3 || Number(player.highestStage || 1) >= 25 + index * 10;
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "cmr-qa-collection-item";
+            item.innerHTML = `<img src="./public/05_avatar_frames_15_rgba/${file}.webp" alt="" /><strong>${file.replace(/^\d+_frame_/, "").replace(/_/g, " ").replace(/\b\w/g, (m) => m.toUpperCase())}</strong><span>${unlocked ? (player.frameId === `frame_${String(index + 1).padStart(2,"0")}` ? "EQUIPPED" : "UNLOCKED") : "LOCKED"}</span>`;
+            item.disabled = !unlocked;
+            item.onclick = () => {
+              player.frameId = `frame_${String(index + 1).padStart(2, "0")}`;
+              savePlayer();
+              renderLobbyBars();
+              openFrameGalleryModal();
+            };
+            scroll.appendChild(item);
+          });
+          body.appendChild(frame);
+        }, { imagePopup: true, hall: "crystal" });
+      }
+
+      function openBadgesModal() {
+        openModal("BADGES", (body) => {
+          const frame = makeQaScreenFrame();
+          const scroll = makeQaScroll(frame, "20%", "73%");
+          CMR_QA_BADGE_FILES.forEach((file, index) => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "cmr-qa-badge-item";
+            item.innerHTML = `<img src="./public/09_endless_badge_tiers_10_rgba/${file}.webp" alt="" /><span>${CMR_QA_BADGE_NAMES[index]}</span><strong>LOCKED</strong><img class="cmr-qa-padlock" src="./public/06_profile_ui_kit_blank_rgba/02_buttons_and_badges/icon_padlock_gold.webp" alt="" />`;
+            item.onclick = () => openBadgeDetailModal(index + 1);
+            scroll.appendChild(item);
+          });
+          body.appendChild(frame);
+        }, { imagePopup: true, hall: "crystal" });
+      }
+
+      function openBadgeDetailModal(tier) {
+        const index = Math.max(1, Math.min(10, Number(tier) || 1)) - 1;
+        openModal("BADGE DETAILS", (body) => {
+          const frame = makeQaScreenFrame();
+          const detail = document.createElement("div");
+          detail.className = "cmr-qa-badge-detail";
+          detail.innerHTML = `
+            <img class="cmr-qa-detail-badge" src="./public/09_endless_badge_tiers_10_rgba/${CMR_QA_BADGE_FILES[index]}.webp" alt="" />
+            <strong class="cmr-qa-detail-name">${CMR_QA_BADGE_NAMES[index]}</strong>
+            <span class="cmr-qa-detail-state">LOCKED</span>
+            <p>Complete the matching royal challenge to unlock this badge tier.</p>
+            <span class="cmr-qa-detail-tier">TIER ${index + 1} / 10</span>
+          `;
+          frame.appendChild(detail);
+          body.appendChild(frame);
+        }, { imagePopup: true, hall: "crystal" });
+      }
+
+      let cmrQaCardsPromise = null;
+      async function openCardAlbum200Modal(packId = "") {
+        try {
+          if (!cmrQaCardsPromise) {
+            cmrQaCardsPromise = fetch("./public/10_data/candy_magic_200_cards.json", { cache: "no-cache" }).then((response) => {
+              if (!response.ok) throw new Error("Card album data unavailable");
+              return response.json();
+            });
+          }
+          const catalog = await cmrQaCardsPromise;
+          const selectedPack = catalog.packs.find((pack) => pack.pack_id === packId);
+          openModal(selectedPack ? `${selectedPack.tier_name.split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ")} Pack` : "CARD ALBUM", (body) => {
+            const frame = makeQaScreenFrame();
+            const scroll = makeQaScroll(frame, "20%", "73%");
+            if (selectedPack) {
+              const packCards = catalog.cards.filter((card) => card.set_id === selectedPack.set_link);
+              packCards.forEach((card) => {
+                const row = document.createElement("div");
+                row.className = "cmr-qa-album-card-row";
+                row.innerHTML = `<strong>Card ${String(card.number).padStart(3, "0")}</strong><span>${"★".repeat(Math.max(1, Number(card.rarity_stars) || 1))}</span><small>${card.set_name_en || "Candy Collection"}</small>`;
+                scroll.appendChild(row);
+              });
+            } else {
+              catalog.packs.forEach((pack) => {
+                const tier = pack.tier_name.split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "cmr-qa-pack-row";
+                button.innerHTML = `<strong>${tier} Pack ${String(pack.number).padStart(2, "0")}</strong><span>${pack.cards_count} Cards</span><i>${"★".repeat(pack.tier_stars)}</i>`;
+                button.onclick = () => openCardAlbum200Modal(pack.pack_id);
+                scroll.appendChild(button);
+              });
+            }
+            body.appendChild(frame);
+          }, { imagePopup: true, hall: "crystal" });
+        } catch (error) {
+          showToast("Card Album could not be loaded. Please reconnect and try again.");
+        }
+      }
+
       /* ---------------- PROFILE & SETTINGS POPUP (scr_profile_settings.webp) ---------------- */
       let profileAvOffset = 0;
       let profileFrOffset = 0;
@@ -10320,6 +10543,10 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
           frame.appendChild(heroWrap);
 
           // Editable Player Name inside gold bar
+          const nameLabel = document.createElement("div");
+          nameLabel.className = "cmr-qa-display-name-label";
+          nameLabel.textContent = "DISPLAY NAME";
+          frame.appendChild(nameLabel);
           const nameInput = document.createElement("input");
           nameInput.type = "text";
           nameInput.id = "profileNameInput";
@@ -11226,7 +11453,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
             };
 
             lobbyActions.appendChild(
-              mkRowBtn(uiT("profile"), "./assets/royal_pack/sliced/card_row_purple.webp", "#2e1065", () => openProfileModal())
+              mkRowBtn("PROFILE", "./assets/royal_pack/sliced/card_row_purple.webp", "#2e1065", () => openProfileHubModal())
             );
             lobbyActions.appendChild(
               mkRowBtn(uiT("account"), "./assets/royal_pack/sliced/card_row_purple.webp", "#2e1065", () => openAccountModal(() => openSettingsModal(false)))
@@ -17739,7 +17966,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         }
         fn();
       };
-      if ($("livingProfileBtn")) $("livingProfileBtn").onclick = () => ensurePackThen(() => openProfileModal());
+      if ($("livingProfileBtn")) $("livingProfileBtn").onclick = () => ensurePackThen(() => openProfileHubModal());
       if ($("livingHeartsBtn")) $("livingHeartsBtn").onclick = () => ensurePackThen(() => openShopModal("hearts"));
       if ($("livingCoinsBtn")) $("livingCoinsBtn").onclick = () => ensurePackThen(() => openShopModal("coins"));
       if ($("livingGemsBtn")) $("livingGemsBtn").onclick = () => ensurePackThen(() => openShopModal("gems"));
@@ -17966,7 +18193,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         openAccount: () => openAccountModal(),
         openClaimReward: (opts) => openClaimRewardModal(opts),
         checkAudioBuffers: () => Object.keys(Sound.SFX_MANIFEST),
-        openProfile: () => openProfileModal(),
+        openProfile: () => openProfileHubModal(),
         openDaily: () => openDailyRewardModal(),
         openQuests: (tab = "daily") => openQuestsModal(tab),
         openAchievements: () => openAchievementsModal(),
