@@ -1,0 +1,185 @@
+/* Candy Magic Royale — UI QA polish layer. Sprites are supplied by the Blank Master archive. */
+:root {
+  --cmr-qa-navy: #132247;
+  --cmr-qa-indigo: #102653;
+  --cmr-qa-gold: #f5c75b;
+}
+
+/* Modal navigation: persistent back / close controls stay above every screen. */
+.modal-shell { position: relative; }
+.modal-back-btn,
+.modal-close-btn {
+  position: absolute !important;
+  top: max(10px, env(safe-area-inset-top, 10px)) !important;
+  z-index: 100 !important;
+  width: clamp(34px, 9vw, 46px) !important;
+  height: clamp(34px, 9vw, 46px) !important;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.modal-back-btn { left: max(10px, env(safe-area-inset-left, 10px)) !important; }
+.modal-close-btn { right: max(10px, env(safe-area-inset-right, 10px)) !important; }
+.modal-back-btn img,
+.modal-close-btn img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.modal-back-btn:focus-visible,
+.modal-close-btn:focus-visible { outline: 3px solid #57e6ff; outline-offset: 2px; border-radius: 50%; }
+
+/* Scroll viewports keep their first and last rows away from the crystal bezel. */
+.royal-glass-scroll {
+  box-sizing: border-box !important;
+  padding: 12px 14px 28px 8px !important;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(19,34,71,.72) rgba(220,239,255,.45);
+}
+.royal-glass-scroll::-webkit-scrollbar { width: 5px; }
+.royal-glass-scroll::-webkit-scrollbar-track { background: rgba(220,239,255,.42); border-radius: 9px; }
+.royal-glass-scroll::-webkit-scrollbar-thumb { background: rgba(19,34,71,.72); border-radius: 9px; }
+.modal-body { overscroll-behavior: contain; }
+
+/* Crystal-white cards use dark navy copy; white / gold is reserved for dark pills. */
+.cmr-bright-crystal-card,
+.cmr-bright-crystal-card :is(p, span, strong, small, label, div) { color: var(--cmr-qa-navy) !important; }
+.cmr-bright-crystal-card :is(.cmr-dark-pill, .cmr-dark-pill *) { color: #fff !important; }
+.cmr-dark-pill {
+  color: #fff;
+  background: linear-gradient(180deg, #19386e, #0b1b42);
+  border: 1px solid rgba(245,199,91,.9);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.cmr-qa-display-name-label {
+  position: absolute;
+  left: 20%;
+  top: 39.7%;
+  width: 60%;
+  z-index: 10;
+  text-align: center;
+  color: var(--cmr-qa-navy);
+  font-size: clamp(10px, 2.6vw, 13px);
+  font-weight: 900;
+  line-height: 1.15;
+  pointer-events: none;
+}
+
+/* Victory screen uses the supplied full-bleed blank art and transparent WebM stars. */
+.cmr-qa-victory-frame { overflow: hidden !important; background: transparent !important; }
+.cmr-qa-victory-frame > .popup-bg-img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+.cmr-qa-victory-title {
+  position: absolute;
+  left: 12%;
+  top: 20%;
+  width: 76%;
+  z-index: 12;
+  text-align: center;
+  color: #fff7d0;
+  font-size: clamp(18px, 5vw, 27px);
+  font-weight: 1000;
+  letter-spacing: .035em;
+  text-shadow: 0 2px 0 #7c4a0b, 0 4px 10px rgba(0,0,0,.5);
+  pointer-events: none;
+}
+.cmr-qa-victory-stars {
+  position: absolute !important;
+  left: 51.1% !important;
+  top: 39.2% !important;
+  width: 78% !important;
+  height: auto !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 20 !important;
+  object-fit: contain;
+  pointer-events: none;
+}
+.cmr-qa-victory-rewards {
+  position: absolute;
+  left: 12%;
+  top: 61.2%;
+  width: 76%;
+  min-height: 15%;
+  box-sizing: border-box;
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  background: url("./public/06_profile_ui_kit_blank_rgba/01_windows_and_bars/input_pill_dark_blank.webp") center / 100% 100% no-repeat;
+}
+.cmr-qa-victory-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  color: #fff;
+  font-size: clamp(11px, 3vw, 14px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cmr-qa-victory-score strong { color: #fff; font-size: clamp(14px, 3.6vw, 18px); font-variant-numeric: tabular-nums; }
+.cmr-qa-victory-loot { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 4vw, 22px); width: 100%; }
+.cmr-qa-victory-loot > div { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; color: #fff; }
+.cmr-qa-victory-loot img { width: clamp(22px, 6vw, 32px); height: clamp(22px, 6vw, 32px); object-fit: contain; flex: 0 0 auto; }
+.cmr-qa-victory-loot strong { color: #fff; font-size: clamp(12px, 3.4vw, 16px); font-weight: 1000; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmr-qa-victory-next,
+.cmr-qa-victory-x2 {
+  position: absolute;
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0 12px;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  font-weight: 1000;
+  letter-spacing: .04em;
+  text-shadow: 0 2px 0 rgba(0,0,0,.25);
+  touch-action: manipulation;
+}
+.cmr-qa-victory-next {
+  left: 22%;
+  top: 82%;
+  width: 56%;
+  height: 9.6%;
+  background-image: url("./public/06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_primary_emerald_blank.webp");
+  color: #fff;
+  font-size: clamp(15px, 4vw, 19px);
+}
+.cmr-qa-victory-x2 {
+  left: 31%;
+  top: 77.2%;
+  width: 38%;
+  height: 6.2%;
+  background-image: url("./public/06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_secondary_gold_blank.webp");
+  color: #132247;
+  font-size: clamp(10px, 2.8vw, 13px);
+}
+.cmr-qa-victory-next:active,
+.cmr-qa-victory-x2:active { transform: translateY(1px) scale(.98); }
+
+@media (max-width: 380px) {
+  .cmr-qa-victory-rewards { top: 60.8%; min-height: 15.5%; padding-inline: 7px; }
+  .cmr-qa-victory-loot { gap: 9px; }
+  .cmr-qa-victory-x2 { top: 77.5%; }
+}
