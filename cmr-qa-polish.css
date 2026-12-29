@@ -183,3 +183,201 @@
   .cmr-qa-victory-loot { gap: 9px; }
   .cmr-qa-victory-x2 { top: 77.5%; }
 }
+
+/* Profile Hub: bright crystal cards, compact player identity and unclipped collections. */
+.cmr-qa-profile-hub { color: var(--cmr-qa-navy); }
+.cmr-qa-profile-hero {
+  position: absolute;
+  left: 10%;
+  top: 12.5%;
+  width: 80%;
+  height: 23%;
+  z-index: 9;
+  display: grid;
+  grid-template-columns: 76px minmax(0,1fr);
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+}
+.cmr-qa-profile-avatar {
+  grid-row: 1 / 3;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: block;
+  border: 2px solid #d6ad49;
+  box-shadow: 0 3px 12px rgba(19,34,71,.2);
+}
+.cmr-qa-profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cmr-qa-profile-frame { position: absolute; left: 7px; top: 2px; width: 80px; height: 80px; object-fit: contain; pointer-events: none; }
+.cmr-qa-profile-hero strong {
+  align-self: end;
+  color: var(--cmr-qa-navy);
+  font-size: clamp(14px, 3.7vw, 18px);
+  font-weight: 1000;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.cmr-qa-profile-level {
+  align-self: start;
+  color: var(--cmr-qa-navy);
+  font-size: clamp(8px, 2.2vw, 11px);
+  font-weight: 900;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cmr-qa-profile-level i { font-style: normal; padding: 0 3px; }
+.cmr-qa-profile-stats {
+  position: absolute;
+  left: 9%;
+  top: 36.5%;
+  width: 82%;
+  height: 10%;
+  z-index: 9;
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 5px;
+}
+.cmr-qa-profile-stats > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: url("./public/06_profile_ui_kit_blank_rgba/01_windows_and_bars/hub_card_blank.webp") center / 100% 100% no-repeat;
+  color: var(--cmr-qa-navy);
+  padding: 4px 2px;
+}
+.cmr-qa-profile-stats strong { color: var(--cmr-qa-navy); font-size: clamp(10px, 2.8vw, 14px); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.cmr-qa-profile-stats span { color: var(--cmr-qa-navy); font-size: clamp(6px, 1.7vw, 8px); font-weight: 900; line-height: 1.15; }
+.cmr-qa-profile-grid {
+  position: absolute;
+  left: 8%;
+  top: 49%;
+  width: 84%;
+  height: 43%;
+  z-index: 9;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-rows: repeat(4,minmax(0,1fr));
+  gap: 7px;
+}
+.cmr-qa-hub-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  padding: 5px;
+  background: transparent;
+  color: var(--cmr-qa-navy);
+  font-size: clamp(8px, 2.3vw, 11px);
+  font-weight: 1000;
+  text-align: center;
+  line-height: 1.1;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.cmr-qa-hub-card-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; z-index: -1; pointer-events: none; }
+.cmr-qa-hub-card-icon { width: 42%; height: 54%; object-fit: contain; }
+.cmr-qa-hub-card span { color: var(--cmr-qa-navy); }
+.cmr-qa-hub-card:active { transform: scale(.97); }
+.cmr-qa-collection-item,
+.cmr-qa-badge-item {
+  position: relative;
+  width: 100%;
+  min-height: 66px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 56px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  border: 0;
+  background: url("./public/06_profile_ui_kit_blank_rgba/01_windows_and_bars/hub_card_blank.webp") center / 100% 100% no-repeat;
+  color: var(--cmr-qa-navy);
+  text-align: left;
+}
+.cmr-qa-collection-item:disabled { opacity: .72; }
+.cmr-qa-collection-item > img:first-child,
+.cmr-qa-badge-item > img:first-child { width: 54px; height: 54px; object-fit: contain; }
+.cmr-qa-collection-item strong,
+.cmr-qa-badge-item span { color: var(--cmr-qa-navy); font-size: 11px; font-weight: 900; overflow-wrap: anywhere; }
+.cmr-qa-collection-item span,
+.cmr-qa-badge-item strong { color: var(--cmr-qa-navy); font-size: 9px; font-weight: 1000; text-align: center; }
+.cmr-qa-badge-item { grid-template-columns: 58px minmax(0,1fr) auto 22px; }
+.cmr-qa-badge-item .cmr-qa-padlock { width: 20px; height: 20px; object-fit: contain; }
+.cmr-qa-badge-detail {
+  position: absolute;
+  inset: 18% 10% 13%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px;
+  text-align: center;
+  color: var(--cmr-qa-navy);
+}
+.cmr-qa-detail-badge { width: min(42%, 150px); aspect-ratio: 1; object-fit: contain; }
+.cmr-qa-detail-name { color: var(--cmr-qa-navy); font-size: clamp(14px, 4vw, 19px); font-weight: 1000; }
+.cmr-qa-detail-state,
+.cmr-qa-detail-tier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 25px;
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg,#17386f,#0a1b40);
+  border: 1px solid #d9b45a;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 1000;
+  white-space: nowrap;
+}
+.cmr-qa-badge-detail p { max-width: 100%; margin: 0; color: var(--cmr-qa-navy); font-size: 12px; font-weight: 700; line-height: 1.45; }
+.cmr-qa-pack-row,
+.cmr-qa-album-card-row {
+  width: 100%;
+  min-height: 54px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: url("./public/06_profile_ui_kit_blank_rgba/01_windows_and_bars/hub_card_blank.webp") center / 100% 100% no-repeat;
+  color: var(--cmr-qa-navy);
+  font-size: 11px;
+  font-weight: 900;
+}
+.cmr-qa-pack-row strong,
+.cmr-qa-pack-row span,
+.cmr-qa-pack-row i,
+.cmr-qa-album-card-row strong,
+.cmr-qa-album-card-row span,
+.cmr-qa-album-card-row small { color: var(--cmr-qa-navy); }
+.cmr-qa-pack-row i { font-style: normal; white-space: nowrap; }
+.cmr-qa-album-card-row small { font-size: 9px; font-weight: 700; }
+.cmr-qa-profile-hub .royal-popup-frame { color: var(--cmr-qa-navy); }
+
+/* Tab labels and quest / achievement controls never clip or lose contrast. */
+.royal-sprite-tab { min-width: 0; overflow: visible; }
+.royal-sprite-tab .tab-sprite-label { white-space: nowrap; overflow: visible; text-overflow: clip; padding-inline: 3px; }
+.popup-mini-btn.is-green { color: #fff !important; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.popup-mini-btn.is-done { color: #fff !important; background: linear-gradient(180deg,#245b82,#17395f) !important; border: 1px solid #c6e7ff !important; }
+.bar-label { left: 0 !important; right: 0 !important; width: 100% !important; text-align: center !important; padding: 0 4px; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+.cmr-prelevel-moves-chip { flex: 0 0 auto; min-width: 58px; text-align: center; }
