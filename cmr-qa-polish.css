@@ -381,3 +381,127 @@
 .popup-mini-btn.is-done { color: #fff !important; background: linear-gradient(180deg,#245b82,#17395f) !important; border: 1px solid #c6e7ff !important; }
 .bar-label { left: 0 !important; right: 0 !important; width: 100% !important; text-align: center !important; padding: 0 4px; box-sizing: border-box; font-variant-numeric: tabular-nums; }
 .cmr-prelevel-moves-chip { flex: 0 0 auto; min-width: 58px; text-align: center; }
+
+/* Blank Master gameplay HUD alignment. */
+.game-hud-top-4k { aspect-ratio: 1280 / 375 !important; }
+.game-hud-top-4k .hud4k-bg { object-fit: fill !important; }
+.hud4k-stage-slot { left: 10.2% !important; top: 50% !important; text-align: center; }
+.hud4k-stage-num { width: 100%; text-align: center; font-variant-numeric: tabular-nums; }
+.hud4k-moves-slot { left: 28.8% !important; top: 50% !important; width: 14.8% !important; height: 52% !important; align-items: center !important; justify-content: center !important; text-align: center !important; }
+.hud4k-moves-lbl, .hud4k-moves-num { width: 100%; text-align: center; }
+.hud4k-goals-slot {
+  left: 66.2% !important;
+  top: 49.5% !important;
+  width: 37.5% !important;
+  height: 48% !important;
+  box-sizing: border-box;
+  padding: 2px 8px !important;
+  overflow: hidden;
+}
+.hud4k-goals-slot .goal-slot { min-width: 0; height: 100%; overflow: hidden; }
+.hud4k-goals-slot .goal-slot .goal-sprite { max-width: 30px; max-height: 30px; height: 76%; }
+.hud4k-goals-slot .goal-slot .goal-num-txt { right: 1px; bottom: 1px; }
+.hud4k-score-strip {
+  left: 66.2% !important;
+  top: 86% !important;
+  width: 36.5% !important;
+  gap: 7px !important;
+  padding: 3px 8px !important;
+  margin-top: 3px;
+}
+.game-booster-dock-4k { aspect-ratio: 1098 / 338 !important; }
+.game-booster-dock-4k .dock4k-bg { object-fit: fill !important; }
+
+/* Board-entry READY screen: measured full-screen art with the goal icons inside its oval. */
+.cmr-qa-board-entry {
+  position: fixed;
+  z-index: 12000;
+  inset: 0;
+  width: min(100vw, 430px);
+  height: 100dvh;
+  margin: 0 auto;
+  left: 50%;
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: #0b1b42;
+  animation: cmrBoardEntryIn .2s ease-out both;
+}
+.cmr-qa-board-entry-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.cmr-qa-board-entry-level {
+  position: absolute;
+  left: 50%;
+  top: 23.8%;
+  transform: translate(-50%,-50%);
+  z-index: 2;
+  color: #fff;
+  font-size: clamp(44px, 12vw, 62px);
+  line-height: 1;
+  font-weight: 1000;
+  text-shadow: 0 4px 0 #1f4aa8, 0 8px 18px rgba(0,0,0,.45);
+  font-variant-numeric: tabular-nums;
+}
+.cmr-qa-board-entry-goals {
+  position: absolute;
+  left: 16%;
+  top: 50.8%;
+  width: 68%;
+  height: 16%;
+  z-index: 3;
+  box-sizing: border-box;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 4vw, 20px);
+  background: url("./public/06_profile_ui_kit_blank_rgba/01_windows_and_bars/input_pill_dark_blank.webp") center / 100% 100% no-repeat;
+}
+.cmr-qa-board-entry-goal {
+  position: relative;
+  min-width: 42px;
+  height: 70%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cmr-qa-board-entry-goal > img,
+.cmr-qa-board-entry-goal > .blocker-sheet-icon,
+.cmr-qa-board-entry-goal > .obs-sheet-icon { width: 42px !important; height: 42px !important; object-fit: contain; }
+.cmr-qa-board-entry-goal strong {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  min-width: 20px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: #102653;
+  border: 1px solid #f5c75b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 1000;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cmr-qa-jelly-icon { color: #f5c75b; font-size: 32px; }
+.cmr-qa-board-entry-ready {
+  position: absolute;
+  left: 22%;
+  top: 80%;
+  width: 56%;
+  height: 10%;
+  min-height: 48px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+  border: 0;
+  background: url("./public/06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_primary_emerald_blank.webp") center / 100% 100% no-repeat;
+  color: #fff;
+  font-size: clamp(16px, 4.2vw, 21px);
+  font-weight: 1000;
+  letter-spacing: .04em;
+  touch-action: manipulation;
+}
+.cmr-qa-board-entry.is-leaving { opacity: 0; transition: opacity .18s ease; }
+@keyframes cmrBoardEntryIn { from { opacity: 0; } to { opacity: 1; } }
+
