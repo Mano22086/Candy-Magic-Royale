@@ -9937,7 +9937,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
             const label = document.createElement("span");
             label.className = "cmr-qa-wheel-label";
             label.textContent = index === 7 ? "CHEST" : (slice.labelEn || slice.labelAr || "REWARD");
-            label.style.transform = `rotate(${-angle}deg)`;
+            label.style.transform = "none";
             item.append(icon, label);
             wheelPrizeLabels.appendChild(item);
           });
@@ -13134,12 +13134,12 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
 
           for (const g of cfg.goals.slice(0, 2)) {
             const slot = document.createElement("div");
-            slot.style.cssText = "position:relative;width:54px;height:54px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:12px;background:rgba(46,16,101,0.52);";
+            slot.className = "cmr-qa-level-goal";
             const gUrl = getUrl(g.sprite);
             const gArtHtml = g.kind === "clear_underlay" ? `<span aria-label="Jelly" style="font-size:28px;color:#facc15;">◆</span>` : renderGoalBlockerHtml(gUrl, g.id, "78%");
             slot.innerHTML = `
               ${gArtHtml}
-              <span class="royal-gold-text" style="position:absolute;right:3px;bottom:2px;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;">${g.target}</span>
+              <span class="cmr-qa-level-goal-count">${g.target}</span>
             `;
             goalsBox.appendChild(slot);
           }
