@@ -10818,16 +10818,18 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
           frame.appendChild(strip);
 
           const center = document.createElement("div");
-          center.style.cssText = "position:absolute;left:28%;top:37.5%;width:44%;height:26%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;z-index:8;pointer-events:none;text-align:center;";
+          center.className = "cmr-qa-daily-reward";
+          center.style.cssText = "position:absolute;left:24%;top:36.5%;width:52%;height:28%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;box-sizing:border-box;z-index:8;pointer-events:none;text-align:center;";
           center.innerHTML = `
             <img src="${dIcon(reward)}" style="width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 5px 10px rgba(15,23,42,0.55));" alt="" />
-            <span class="royal-gold-text" style="font-size:18px;line-height:1.1;font-variant-numeric:tabular-nums;">${reward.label}</span>
+            <span class="cmr-qa-daily-reward-label">${reward.label}</span>
           `;
           function dIcon(r) { return r.grand ? "./assets/map/ui/icon_chest.png" : getRewardIcon(r.icon); }
           frame.appendChild(center);
 
           const caption = document.createElement("div");
-          caption.style.cssText = "position:absolute;left:12%;top:68%;width:76%;text-align:center;z-index:8;pointer-events:none;padding:0 8px;";
+          caption.className = "cmr-qa-daily-caption";
+          caption.style.cssText = "position:absolute;left:12%;top:68%;width:76%;text-align:center;z-index:8;pointer-events:none;padding:0 8px;box-sizing:border-box;";
           caption.innerHTML = `
             <div class="royal-gold-text" style="font-size:15px;">${rtl ? `مكافأة اليوم ${reward.day}` : `DAY ${reward.day} DAILY GIFT`}</div>
             <div style="font-size:11px;font-weight:700;color:#e9d5ff;margin-top:2px;">${claimedToday ? (rtl ? "تم الاستلام اليوم! عد غداً" : "Claimed today — come back tomorrow!") : (rtl ? "اضغط للاستلام الآن!" : "Tap Collect to claim today's gift!")}</div>
