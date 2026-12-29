@@ -154,7 +154,8 @@ test("7. Economy, claimId idempotency, clock-tamper guard, checksum, and unlocke
 
 test("8. Single unified color bomb is used everywhere in index.html & AdService guard holds", async () => {
   const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
-  assert.ok(html.includes('UNIFIED_COLOR_BOMB_SPRITE = "./mega_pack/05_special_color_ball/special_color_ball.png"'));
+  assert.ok(html.includes("return SM.colorBombs.classicGems"), "Color-bomb rendering must use the single manifest sprite");
+  assert.ok(html.includes("sprite: M3.SPRITE_MANIFEST.colorBombs.classicGems"), "Color-bomb effects must use the same manifest sprite");
   assert.equal(html.includes("piece.royalPrism ?"), false, "Duplicate color bomb branch must be removed");
   assert.equal(html.includes("blockers_v4/"), false, "Old blockers_v4 paths must be removed");
 
