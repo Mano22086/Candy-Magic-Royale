@@ -6187,7 +6187,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
     <!-- 5. GAMEPLAY SCREEN (ROYAL V3 TOP HUD + GIANT 8x10 BOARD + 4-BOOSTER DOCK) -->
     <section id="gameScreen" class="screen hidden tod-morning" aria-label="Game Board">
       <header id="gameHudTop" class="game-hud-top-4k" dir="ltr">
-        <img class="hud4k-bg" src="./assets/royal_v3/hud_top_empty.png" onload="this.parentElement.classList.add('is-bg-loaded')" onerror="this.parentElement.classList.add('is-bg-missing')" alt="" />
+        <img class="hud4k-bg" src="./public/02_board_hud_and_boosters_blank/01_top_board_hud_blank.webp" onload="this.parentElement.classList.add('is-bg-loaded')" onerror="this.parentElement.classList.add('is-bg-missing')" alt="" />
         <div class="hud4k-stage-slot" aria-label="Stage">
           <span id="hudStageLbl" class="hud4k-stage-lbl">LV</span>
           <span id="hudStageDigits" class="hud4k-stage-num">1</span>
@@ -6240,7 +6240,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
       </div>
 
       <footer class="game-booster-dock-4k" dir="ltr" role="group" aria-label="In-Stage Boosters">
-        <img class="dock4k-bg" src="./assets/royal_v3/hud_boosters_empty.png" onload="this.parentElement.classList.add('is-bg-loaded')" onerror="this.parentElement.classList.add('is-bg-missing')" alt="" />
+        <img class="dock4k-bg" src="./public/02_board_hud_and_boosters_blank/02_bottom_booster_bar_blank.webp" onload="this.parentElement.classList.add('is-bg-loaded')" onerror="this.parentElement.classList.add('is-bg-missing')" alt="" />
         <div class="booster-slot-grid">
           <button id="btnBoosterHammer" type="button" class="booster-btn" data-booster="hammer" aria-label="Smash Hammer">
             <span class="bst-icon-wrap">
@@ -13098,6 +13098,44 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         }, { imagePopup: true, hall: "crystal" });
       }
 
+      function showBoardEntryReady(cfg, stageNum, runId) {
+        return new Promise((resolve) => {
+          const screen = $("gameScreen");
+          const overlay = document.createElement("div");
+          overlay.className = "cmr-qa-board-entry";
+          overlay.setAttribute("role", "dialog");
+          overlay.setAttribute("aria-label", `Ready for level ${stageNum}`);
+          overlay.innerHTML = `
+            <img class="cmr-qa-board-entry-bg" src="./public/00_production_blank_ready/19_board_entry_loading_blank_notext.jpg" alt="" />
+            <strong class="cmr-qa-board-entry-level">${stageNum}</strong>
+            <div class="cmr-qa-board-entry-goals" aria-label="Level goals"></div>
+            <button type="button" class="cmr-qa-board-entry-ready">READY!</button>
+          `;
+          const goals = overlay.querySelector(".cmr-qa-board-entry-goals");
+          (cfg.goals || []).slice(0, 3).forEach((goal) => {
+            const slot = document.createElement("div");
+            slot.className = "cmr-qa-board-entry-goal";
+            const icon = goal.kind === "clear_underlay"
+              ? '<span class="cmr-qa-jelly-icon" aria-label="Jelly">◆</span>'
+              : renderGoalBlockerHtml(getUrl(goal.sprite), goal.id, "52%");
+            slot.innerHTML = `${icon}<strong>${Math.max(0, Number(goal.target) || 0)}</strong>`;
+            goals.appendChild(slot);
+          });
+          const ready = overlay.querySelector(".cmr-qa-board-entry-ready");
+          ready.addEventListener("click", () => {
+            if (game.stageRunId !== runId) {
+              overlay.remove();
+              resolve(false);
+              return;
+            }
+            Sound.click();
+            overlay.classList.add("is-leaving");
+            setTimeout(() => { overlay.remove(); resolve(true); }, 180);
+          }, { once: true });
+          screen.appendChild(overlay);
+        });
+      }
+
       async function startStage(stageNum, preBoosters = []) {
         syncHearts();
         if (!cmrEditorTest && player.hearts <= 0 && !hasUnlimitedHearts()) {
@@ -13229,6 +13267,8 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         // Smart Image Preloader: decode board sprites & background before unlocking swipes
         await preloadStageAssets(cfg, board, bgUrl);
         if (game.stageRunId !== myRunId) return;
+        const readyAccepted = await showBoardEntryReady(cfg, stageNum, myRunId);
+        if (!readyAccepted || game.stageRunId !== myRunId) return;
 
         // Collect open cells for pre-level & win-streak starting boosters
         const openCells = [];
