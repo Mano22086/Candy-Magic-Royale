@@ -10819,10 +10819,72 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
       }
 
       /* ---------------- MISSIONS POPUP (scr_missions.webp) ---------------- */
-      function openQuestsModal(tab = "daily") {
+      async function openQuestsModal(tab = "daily") {
         const ui = window.CMRRoyalUI;
-        const missions = ui ? ui.buildMissionsList(player, tab) : [];
-        const rtl = isRtlLanguageActive();
+        const rtl = false;
+        let missions = ui ? ui.buildMissionsList(player, tab) : [];
+        if (tab === "endless") {
+          try {
+            const response = await fetch("./public/10_data/candy_magic_endless_badges_and_quests.json");
+            if (!response.ok) throw new Error("Endless quest data unavailable");
+            const catalog = await response.json();
+            const unlockedOrder = Math.max(1, Number(player.endlessQuestUnlockedOrder) || 1);
+            const totalStars = window.CMRMasterCore
+              ? window.CMRMasterCore.computeTotalStars(player.starsByStage || {})
+              : Object.values(player.starsByStage || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
+            const metricValue = (metric) => {
+              const known = {
+                level_reach: Number(player.highestStage) || 1,
+                win_streak: Math.max(Number(player.winStreak) || 0, Number(player.streakMax) || 0),
+                total_stars: totalStars,
+                levels_won: Number(player.totalCleared) || 0,
+                coins_earned: Number(player.totalCoinsEarned) || 0,
+                gems_earned: Number(player.totalGemsEarned) || 0,
+                hearts_sent: Number(player.heartsSent) || 0,
+                friends_added: Number(player.friendsAdded) || 0,
+                wheel_spins: Number(player.wheelSpins) || 0,
+                first_try_wins: Number(player.firstTryWins) || 0,
+                jelly_cleared: Number(player.jellyCleared) || 0,
+                ice_cleared: Number(player.iceCleared) || 0,
+                booster_rocket_used: Number(player.rocketUsed) || 0,
+                booster_bomb_used: Number(player.bombUsed) || 0,
+                booster_wand_used: Number(player.wandUsed) || 0,
+                booster_hammer_used: Number(player.hammerUsed) || 0
+              };
+              return Math.max(0, Number(known[metric] ?? player.questStats?.[metric] ?? player[metric]) || 0);
+            };
+            missions = (catalog.endless_chain_quests_first_50 || [])
+              .filter((quest) => quest.order <= unlockedOrder)
+              .slice(-5)
+              .map((quest) => {
+                const reward = quest.reward || {};
+                const boosters = {};
+                if (reward.booster) {
+                  const boosterName = reward.booster.bomb ? "wrapped" : Object.keys(reward.booster)[0];
+                  if (boosterName) boosters[boosterName] = Number(reward.booster[boosterName]) || Number(reward.booster.bomb) || 0;
+                }
+                const grant = { coins: Number(reward.coins) || 0, gems: Number(reward.gems) || 0, boosters };
+                const rewardText = [
+                  reward.coins ? `+${reward.coins} Coins` : "",
+                  reward.gems ? `+${reward.gems} Gems` : "",
+                  reward.booster ? `+${reward.booster.bomb || reward.booster.rocket || reward.booster.hammer || reward.booster.wand || 1} Booster` : ""
+                ].filter(Boolean).join(" · ");
+                return {
+                  id: quest.id,
+                  titleEn: quest.title,
+                  titleAr: quest.title,
+                  cur: metricValue(quest.metric),
+                  target: Math.max(1, Number(quest.target) || 1),
+                  rewardText: rewardText || "Royal Reward",
+                  grant,
+                  endlessOrder: quest.order
+                };
+              });
+          } catch (error) {
+            missions = [];
+            showToast("Endless quests are temporarily unavailable.");
+          }
+        }
         openModal("", (body) => {
           const frame = createPopupFrame(
             "./assets/royal_pack/02_screens_transparent/scr_missions.webp",
@@ -10836,11 +10898,12 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
           // Sprite DAILY / WEEKLY tabs covering baked-in blue glow
           frame.appendChild(makeSpriteTabBar(
             [
-              { id: "daily", label: uiT("daily").toUpperCase() },
-              { id: "weekly", label: uiT("weekly").toUpperCase() },
+              { id: "daily", label: "DAILY" },
+              { id: "weekly", label: "WEEKLY" },
+              { id: "endless", label: "ENDLESS" },
             ],
             tab,
-            "left:12%;top:23.2%;width:76%;height:7.0%;",
+            "left:8.5%;top:23.2%;width:83%;height:7.0%;",
             (id) => openQuestsModal(id)
           ));
 
@@ -10887,6 +10950,9 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
                 Sound.coinsGemsCollect();
                 player.claimedQuests[m.id] = true;
                 if (ui && m.grant) ui.applyGrantToPlayer(player, m.grant, Date.now());
+                if (tab === "endless" && Number.isFinite(m.endlessOrder)) {
+                  player.endlessQuestUnlockedOrder = Math.max(Number(player.endlessQuestUnlockedOrder) || 1, m.endlessOrder + 1);
+                }
                 savePlayer();
                 renderLobbyBars();
                 openClaimRewardModal({
