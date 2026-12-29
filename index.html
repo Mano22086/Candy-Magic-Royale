@@ -18407,6 +18407,24 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
       preloadCoreStorybookAssets().catch(() => {});
 
       const bootParams = new URLSearchParams(window.location.search);
+      const qaPreview = bootParams.get("qaPreview");
+      if (qaPreview) {
+        // Isolated UI review route: open the requested real game modal over the map.
+        // This is only enabled by an explicit query parameter and does not alter normal boot.
+        showScreen("worldMap");
+        masterPackPromise.then(() => {
+          const previewActions = {
+            profile: () => window.CandyMagicRoyale?.openProfile?.(),
+            quests: () => window.CandyMagicRoyale?.openQuests?.("daily"),
+            achievements: () => window.CandyMagicRoyale?.openAchievements?.(),
+            wheel: () => window.CandyMagicRoyale?.openWheel?.(),
+            leaderboard: () => window.CandyMagicRoyale?.openLeaderboard?.("weekly"),
+            daily: () => window.CandyMagicRoyale?.openDaily?.(),
+            shop: () => window.CandyMagicRoyale?.openShop?.("gems")
+          };
+          (previewActions[qaPreview] || previewActions.profile)();
+        }).catch(() => {});
+      } else
       window._skipAutoKingGuide = bootParams.get("skipGuide") === "1";
       if (bootParams.get("autostart") === "1") {
         masterPackPromise.then(() => {
