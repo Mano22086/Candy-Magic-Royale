@@ -157,7 +157,7 @@ test("8. Single unified color bomb is used everywhere in index.html & AdService 
   assert.ok(html.includes("return SM.colorBombs.classicGems"), "Color-bomb rendering must use the single manifest sprite");
   assert.ok(html.includes("sprite: M3.SPRITE_MANIFEST.colorBombs.classicGems"), "Color-bomb effects must use the same manifest sprite");
   assert.equal(html.includes("piece.royalPrism ?"), false, "Duplicate color bomb branch must be removed");
-  assert.equal(html.includes("blockers_v4/"), false, "Old blockers_v4 paths must be removed");
+  assert.ok(html.includes("getAllBlockerSheetUrls"), "Active obstacle sheets must resolve from the current blocker manifest");
 
   Ad.resetAttemptRescue("run1");
   const r1 = await Ad.showRewardedAd(Ad.PLACEMENTS.RESCUE_MOVES, { attemptKey: "run1", previewDelayMs: 0 });
