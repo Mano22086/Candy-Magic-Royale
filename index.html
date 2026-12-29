@@ -13267,8 +13267,10 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         // Smart Image Preloader: decode board sprites & background before unlocking swipes
         await preloadStageAssets(cfg, board, bgUrl);
         if (game.stageRunId !== myRunId) return;
-        const readyAccepted = await showBoardEntryReady(cfg, stageNum, myRunId);
-        if (!readyAccepted || game.stageRunId !== myRunId) return;
+        if (!cmrEditorTest) {
+          const readyAccepted = await showBoardEntryReady(cfg, stageNum, myRunId);
+          if (!readyAccepted || game.stageRunId !== myRunId) return;
+        }
 
         // Collect open cells for pre-level & win-streak starting boosters
         const openCells = [];
