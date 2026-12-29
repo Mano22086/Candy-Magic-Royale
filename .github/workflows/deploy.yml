@@ -37,6 +37,8 @@ jobs:
                       image.convert('RGBA').save(target, format='PNG', optimize=True)
                   print(f'Converted {source} -> {target}')
           PY
+      - name: Prepare protected Blank Master assets
+        run: python scripts/prepare-blank-master-assets.py
       - name: Prepare static site with public assets
         run: |
           rm -rf _site

@@ -1,11 +1,9 @@
-name: Validate game code and art
+name: Validate Candy Magic Royale UI QA branch
 on:
-  push:
-    branches:
-      - feature/special-candies-backgrounds-performance
   pull_request:
-    branches:
-      - main
+    branches: ["main"]
+  push:
+    branches: ["fix/ui-qa-polish"]
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -14,21 +12,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Check JavaScript syntax
-        run: node --check game.js && node --check world-map.js
-      - name: Validate SVG art assets
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Prepare and verify case-sensitive Blank Master assets
+        run: python scripts/prepare-blank-master-assets.py
+      - name: Build syntax checks
+        run: npm run build
+      - name: Run regression tests
+        run: npm test
+      - name: Validate inline application script syntax
         run: |
           python - <<'PY'
-          import xml.etree.ElementTree as ET
           from pathlib import Path
-          paths = [
-              "assets/enchanted-garden-backdrop.svg",
-              "assets/queen-luma.svg",
-              "assets/royal-gameplay-4k.svg",
-              "assets/royal-world-map.svg",
-              "assets/world-render-01.svg",
-          ]
-          for path in paths:
-              ET.parse(Path(path))
-              print("OK", path)
+          import re, subprocess, tempfile
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", html, re.I)
+          inline = [s for s in scripts if s.strip() and not s.lstrip().startswith("<!--")]
+          with tempfile.TemporaryDirectory() as tmp:
+              for i, source in enumerate(inline):
+                  path = Path(tmp) / f"inline-{i}.js"
+                  path.write_text(source, encoding="utf-8")
+                  subprocess.run(["node", "--check", str(path)], check=True)
+          print(f"Validated {len(inline)} inline script block(s)")
           PY
