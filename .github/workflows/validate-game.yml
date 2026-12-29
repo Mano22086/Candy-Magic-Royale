@@ -27,7 +27,7 @@ jobs:
           from pathlib import Path
           import re, subprocess, tempfile
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, re.I)
+          scripts = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", html, re.I)
           inline = [s for s in scripts if s.strip() and not s.lstrip().startswith("<!--")]
           with tempfile.TemporaryDirectory() as tmp:
               for i, source in enumerate(inline):
