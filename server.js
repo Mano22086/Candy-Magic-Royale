@@ -1,81 +1,81 @@
-const express = require('express');
-const path = require('path');
+"use strict";
 
-const BLOCKED_PREFIXES = [
-  '/node_modules',
-  '/.git',
-  '/.github',
-  '/.playwright-cli',
-  '/.aistudio',
-];
+const express = require("express");
+const path = require("path");
 
-const BLOCKED_FILES = new Set([
-  '/server.js',
-  '/server.test.js',
-  '/game-core.test.js',
-  '/package.json',
-  '/package-lock.json',
-  '/metadata.json',
+const app = express();
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = "0.0.0.0";
+const ROOT_DIR = __dirname;
+const PUBLIC_DIR = path.join(ROOT_DIR, "public");
+
+app.disable("x-powered-by");
+
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  next();
+});
+
+const blockedPaths = new Set([
+  "/server.js",
+  "/package.json",
+  "/package-lock.json",
+  "/metadata.json",
 ]);
 
-function isBlockedPath(reqPath) {
-  let decoded = reqPath;
-  try {
-    decoded = decodeURIComponent(reqPath);
-  } catch {
-    return true;
+function guardSensitiveFiles(req, res, next) {
+  const reqPath = req.path.replace(/^\/Candy-Magic-Royale(?=\/|$)/, "") || "/";
+  if (
+    blockedPaths.has(reqPath) ||
+    reqPath.startsWith("/node_modules") ||
+    reqPath.startsWith("/android") ||
+    reqPath.startsWith("/.git") ||
+    /\.test\.js$/i.test(reqPath)
+  ) {
+    return res.status(404).end();
   }
-  const normalized = path.posix.normalize(decoded);
-  if (BLOCKED_FILES.has(normalized)) {
-    return true;
-  }
-  return BLOCKED_PREFIXES.some(
-    (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`)
-  );
+  return next();
 }
 
-function createApp(rootDir = __dirname) {
-  const app = express();
+const staticPublic = express.static(PUBLIC_DIR, {
+  dotfiles: "ignore",
+  index: false,
+  fallthrough: true,
+});
 
-  app.use((req, res, next) => {
-    if (isBlockedPath(req.path)) {
-      return res.status(404).send('Not Found');
-    }
-    return next();
-  });
+const staticRoot = express.static(ROOT_DIR, {
+  dotfiles: "ignore",
+  index: "index.html",
+  fallthrough: true,
+});
 
-  const publicStatic = express.static(path.join(rootDir, 'public'), {
-    dotfiles: 'ignore',
-  });
-  const rootStatic = express.static(rootDir, {
-    dotfiles: 'ignore',
-    index: 'index.html',
-    setHeaders: (res, filePath) => {
-      if (filePath.endsWith('.glb')) {
-        res.setHeader('Content-Type', 'model/gltf-binary');
-      }
-    },
-  });
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
 
-  app.use('/Candy-Magic-Royale', publicStatic);
-  app.use('/Candy-Magic-Royale', rootStatic);
-  app.use(publicStatic);
-  app.use(rootStatic);
+app.use(guardSensitiveFiles);
+app.use(staticPublic);
+app.use(staticRoot);
 
-  app.get(['/', '/Candy-Magic-Royale', '/Candy-Magic-Royale/'], (_req, res) => {
-    res.sendFile(path.join(rootDir, 'index.html'));
-  });
+// Alias for legacy GitHub Pages subpath references
+app.use("/Candy-Magic-Royale", staticPublic, staticRoot);
 
-  return app;
-}
+app.use((req, res) => {
+  const isNavRequest =
+    req.method === "GET" &&
+    !path.extname(req.path) &&
+    (req.headers.accept || "").includes("text/html");
+
+  if (isNavRequest) {
+    return res.sendFile(path.join(ROOT_DIR, "index.html"));
+  }
+  return res.status(404).type("text/plain").send("Not Found");
+});
 
 if (require.main === module) {
-  const port = Number(process.env.PORT) || 3000;
-  const host = '0.0.0.0';
-  const app = createApp(__dirname);
-  app.listen(port, host, () => {
-    console.log(`Candy Magic Royale server running at http://${host}:${port}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`Candy Magic Royale running at http://${HOST}:${PORT}`);
   });
 }
 
-module.exports = { createApp, isBlockedPath };
+module.exports = app;
