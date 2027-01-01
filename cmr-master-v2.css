@@ -1,0 +1,823 @@
+/* =====================================================================
+ * Candy Magic Royale — Ultimate Blank Master V2 Visual Layer
+ * Overrides HUD, Map Iframe Layer, Booster Bar, Victory/OOM/Start/Entry
+ * screens, Avatars/Frames, Badges, Quests & Wheel using production WebP.
+ * Core Match-3 gameplay canvas & physics remain untouched.
+ * ===================================================================== */
+
+:root {
+  --cm-v2-safe-top: env(safe-area-inset-top, 0px);
+  --cm-v2-safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+/* ---------- 1. FULL-SCREEN MAP.HTML IFRAME LAYER ----------
+ * Uses visibility: hidden (NOT display: none) during gameplay so map
+ * state and horizontal scroll position survive level transitions.
+ * ------------------------------------------------------------------- */
+#candyMapLayer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 1;
+  visibility: hidden;
+  pointer-events: none;
+  background: #171538;
+}
+#candyMapLayer.is-active {
+  visibility: visible;
+  pointer-events: auto;
+}
+#candyMapIframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #171538;
+}
+
+/* Let swipes pass right through empty areas of #worldMapScreen to map.html */
+#worldMapScreen {
+  background: transparent !important;
+  pointer-events: none !important;
+  z-index: 12 !important;
+}
+#worldMapScreen .apache-map-frame {
+  background: transparent !important;
+  pointer-events: none !important;
+  max-width: 100vw !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+#worldMap4kViewport {
+  display: none !important;
+}
+
+/* ---------- 2. MAIN SCREEN TOP HUD (top_hud_bar_only_no_profile_rgba.webp) ---------- */
+#worldMapScreen .living-hud-top-v2 {
+  position: fixed !important;
+  top: max(6px, var(--cm-v2-safe-top)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: min(99vw, 460px) !important;
+  padding: 0 !important;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+  z-index: 30 !important;
+}
+.cm-v2-top-hud-shell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1280 / 432;
+  pointer-events: none;
+  user-select: none;
+}
+.cm-v2-top-hud-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(10, 14, 48, 0.45));
+}
+
+/* Dynamic Profile Widget on LEFT crystal wing of top bar */
+.cm-v2-profile-btn {
+  position: absolute;
+  left: 3.4%;
+  top: 7%;
+  width: 22.8%;
+  height: 85%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 5;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cm-v2-profile-btn:active {
+  transform: scale(0.93);
+}
+.cm-v2-profile-btn .cm-v2-framed-avatar {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Exact measured dark sapphire counter slots (tabular-nums) */
+.cm-v2-hud-counter {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+  font-family: var(--cm-font-num, 'Baloo 2', 'Nunito', sans-serif);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: clamp(11px, 3.2vw, 15px);
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 1.5px 0 #1a2d6e, 0 2px 5px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+.cm-v2-hud-hearts { left: 34.2%; top: 31.8%; width: 14.5%; height: 13.5%; }
+.cm-v2-hud-coins  { left: 34.5%; top: 57.5%; width: 14.2%; height: 13.5%; }
+.cm-v2-hud-stars  { left: 64.2%; top: 31.8%; width: 16.5%; height: 13.5%; }
+.cm-v2-hud-gems   { left: 63.2%; top: 57.5%; width: 14.8%; height: 13.5%; }
+
+.cm-v2-hud-hearts .lc-timer {
+  font-size: 0.72em;
+  margin-left: 3px;
+  color: #ffe999;
+}
+
+/* Interactive '+' emerald circles & settings gear */
+.cm-v2-hud-hitbox {
+  position: absolute;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 6;
+  border-radius: 50%;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.cm-v2-hud-hitbox:active {
+  transform: scale(0.88);
+  filter: brightness(1.18);
+}
+.cm-v2-plus-hearts   { left: 48.0%; top: 28.5%; width: 7.0%; height: 18.5%; }
+.cm-v2-plus-coins    { left: 48.0%; top: 54.5%; width: 7.0%; height: 18.5%; }
+.cm-v2-plus-gems     { left: 77.2%; top: 54.5%; width: 7.0%; height: 18.5%; }
+.cm-v2-settings-gear { left: 85.8%; top: 34.0%; width: 9.6%; height: 32.0%; }
+
+/* ---------- 3. 6 SIDE EVENT ICONS (DEFAULT LOCKED B&W + PADLOCK) ---------- */
+#worldMapScreen .lobby-side-col {
+  position: fixed !important;
+  top: clamp(134px, 20.5dvh, 178px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  width: auto !important;
+  pointer-events: none !important;
+  z-index: 26 !important;
+}
+#worldMapScreen .lobby-side-col.is-left  { left: max(8px, env(safe-area-inset-left, 8px)) !important; }
+#worldMapScreen .lobby-side-col.is-right { right: max(8px, env(safe-area-inset-right, 8px)) !important; }
+
+.cm-v2-event-btn {
+  position: relative;
+  width: clamp(50px, 13.5vw, 62px);
+  height: clamp(50px, 13.5vw, 62px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.14s ease;
+  filter: drop-shadow(0 5px 10px rgba(8, 12, 42, 0.55));
+}
+.cm-v2-event-btn:active {
+  transform: scale(0.9);
+}
+.cm-v2-event-btn img.cm-v2-event-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.cm-v2-event-btn.is-unlocked img.cm-v2-event-icon {
+  filter: drop-shadow(0 0 8px rgba(255, 224, 102, 0.55));
+}
+.cm-v2-event-lv-pill {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2d3e8f 0%, #171e52 100%);
+  border: 1.5px solid #f5c24a;
+  font-family: var(--cm-font-num, 'Baloo 2', sans-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #fff6cf;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.cm-v2-event-btn.is-unlocked .cm-v2-event-lv-pill {
+  background: linear-gradient(180deg, #22c55e 0%, #0f766e 100%);
+  border-color: #fde68a;
+  color: #ffffff;
+}
+
+/* ---------- 4. MAIN SCREEN BOTTOM HUD (bottom_hud_play_english.webp) ---------- */
+#worldMapScreen .apache-bottom-bar {
+  position: fixed !important;
+  bottom: max(6px, var(--cm-v2-safe-bot)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: min(99vw, 460px) !important;
+  padding: 0 !important;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+  z-index: 30 !important;
+}
+.cm-v2-bottom-hud-shell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1280 / 509;
+  pointer-events: none;
+  user-select: none;
+}
+.cm-v2-bottom-hud-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 20px rgba(8, 12, 42, 0.55));
+}
+.cm-v2-nav-btn {
+  position: absolute;
+  bottom: 10%;
+  height: 76%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.cm-v2-nav-btn:active {
+  transform: scale(0.92) translateY(2px);
+}
+.cm-v2-nav-shop   { left: 5.5%;  width: 15.5%; }
+.cm-v2-nav-rank   { left: 21.8%; width: 15.5%; }
+.cm-v2-nav-play   { left: 38.2%; width: 23.6%; bottom: 8%; height: 88%; }
+.cm-v2-nav-quests { left: 62.6%; width: 15.5%; }
+.cm-v2-nav-wheel  { left: 79.0%; width: 15.5%; }
+
+.cm-v2-nav-btn .side-notif-dot {
+  position: absolute;
+  top: 4%;
+  right: 8%;
+  width: 16px;
+  height: 16px;
+  background: url('./06_profile_ui_kit_blank_rgba/02_buttons_and_badges/icon_notif_dot_red.webp') center/contain no-repeat !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* ---------- 5. IN-GAME BOARD BACKGROUND, TOP HUD & 4-BOOSTER BAR ---------- */
+#gameScreen {
+  background: url('./00_production_blank_ready/24_board_gameplay_bg_blank.jpg') center/cover no-repeat !important;
+}
+#gameHudTop.game-hud-top-4k {
+  position: relative !important;
+  width: min(99vw, 450px) !important;
+  aspect-ratio: 1280 / 375 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: max(4px, var(--cm-v2-safe-top)) auto 2px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+#gameHudTop .hud4k-bg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+  opacity: 1 !important;
+}
+/* Left crystal shield: Level number dead center */
+#gameHudTop .hud4k-stage-slot {
+  position: absolute !important;
+  left: 6.4% !important;
+  top: 33% !important;
+  width: 10.6% !important;
+  height: 36% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: none !important;
+}
+#gameHudTop .hud4k-stage-lbl {
+  font-size: clamp(7px, 2vw, 9px) !important;
+  line-height: 1 !important;
+  color: #fff6c2 !important;
+  text-shadow: 0 1px 2px #102a72 !important;
+}
+#gameHudTop .hud4k-stage-num {
+  font-family: var(--cm-font-num, 'Baloo 2', sans-serif) !important;
+  font-variant-numeric: tabular-nums !important;
+  font-size: clamp(14px, 4.2vw, 20px) !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 0 #143d96, 0 3px 6px rgba(0, 0, 0, 0.45) !important;
+}
+/* Center pearl-rimmed blue orb: Moves left dead center */
+#gameHudTop .hud4k-moves-slot {
+  position: absolute !important;
+  left: 26.2% !important;
+  top: 25% !important;
+  width: 15.2% !important;
+  height: 50% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: none !important;
+}
+#gameHudTop .hud4k-moves-lbl {
+  font-size: clamp(6px, 1.8vw, 8px) !important;
+  line-height: 1 !important;
+  color: #dbeafe !important;
+  text-shadow: 0 1px 2px #0f172a !important;
+}
+#gameHudTop .hud4k-moves-num {
+  font-family: var(--cm-font-num, 'Baloo 2', sans-serif) !important;
+  font-variant-numeric: tabular-nums !important;
+  font-size: clamp(20px, 6vw, 30px) !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  color: #ffffff !important;
+  text-shadow: 0 2px 0 #0c3b8e, 0 4px 8px rgba(0, 0, 0, 0.45) !important;
+}
+/* Right indigo recessed tray: Active Goals */
+#gameHudTop .hud4k-goals-slot {
+  position: absolute !important;
+  left: 44.0% !important;
+  top: 28.0% !important;
+  width: 38.4% !important;
+  height: 40.0% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 4px !important;
+}
+/* Bottom score bar + 3 threshold stars */
+#gameHudTop .hud4k-score-strip {
+  position: absolute !important;
+  left: 49.6% !important;
+  top: 74.5% !important;
+  width: 26.6% !important;
+  height: 12.5% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+#gameHudTop .hud-star-track {
+  position: absolute !important;
+  inset: 14% 2% !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  overflow: hidden !important;
+  border: none !important;
+}
+#gameHudTop .hud-star-fill {
+  display: block !important;
+  height: 100% !important;
+  background: url('./03_stars_and_fill_bar/star_bar_fill.webp') left center / cover no-repeat !important;
+  border-radius: 999px !important;
+  transition: width 0.25s ease-out !important;
+}
+#gameHudTop .hud-score-val {
+  position: relative !important;
+  z-index: 3 !important;
+  font-family: var(--cm-font-num, 'Baloo 2', sans-serif) !important;
+  font-variant-numeric: tabular-nums !important;
+  font-size: clamp(9px, 2.5vw, 11px) !important;
+  font-weight: 800 !important;
+  color: #fffbe0 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+}
+#gameHudTop .hud-mini-stars {
+  position: absolute !important;
+  left: 50% !important;
+  top: 90% !important;
+  width: 88% !important;
+  transform: translateX(-50%) !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  z-index: 4 !important;
+}
+#gameHudTop .hud-mini-stars img {
+  width: clamp(13px, 3.6vw, 17px) !important;
+  height: clamp(13px, 3.6vw, 17px) !important;
+  object-fit: contain !important;
+}
+#gameHudTop .hud4k-settings-hitbox {
+  position: absolute !important;
+  left: 85.2% !important;
+  top: 26% !important;
+  width: 10.6% !important;
+  height: 48% !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+#gameHudTop .hud4k-settings-hitbox img {
+  opacity: 0 !important;
+}
+
+/* Bottom 4-Booster Tray (02_bottom_booster_bar_blank.webp) */
+.game-booster-dock-4k {
+  position: relative !important;
+  width: min(98vw, 430px) !important;
+  aspect-ratio: 1098 / 338 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 2px auto max(6px, var(--cm-v2-safe-bot)) !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.game-booster-dock-4k .dock4k-bg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  opacity: 1 !important;
+}
+.game-booster-dock-4k .booster-slot-grid {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  padding: 0 !important;
+}
+.game-booster-dock-4k .booster-btn {
+  position: absolute !important;
+  top: 13% !important;
+  width: 17.5% !important;
+  height: 62% !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.game-booster-dock-4k #btnBoosterHammer  { left: 12.2% !important; }
+.game-booster-dock-4k #btnBoosterRocket  { left: 31.4% !important; }
+.game-booster-dock-4k #btnBoosterWrapped { left: 50.8% !important; }
+.game-booster-dock-4k #btnBoosterWand    { left: 70.0% !important; }
+
+.game-booster-dock-4k .bst-icon-img {
+  opacity: 0 !important; /* Booster art is crisp inside 02_bottom_booster_bar_blank.webp */
+}
+.game-booster-dock-4k .cmr-img-emoji-fb {
+  display: none !important;
+}
+.game-booster-dock-4k .bst-count {
+  position: absolute !important;
+  right: -2px !important;
+  bottom: -2px !important;
+  width: clamp(22px, 6vw, 28px) !important;
+  height: clamp(22px, 6vw, 28px) !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+  background: url('./02_board_hud_and_boosters_blank/03_booster_count_circle_blank.webp') center/contain no-repeat !important;
+  font-family: var(--cm-font-num, 'Baloo 2', sans-serif) !important;
+  font-variant-numeric: tabular-nums !important;
+  font-size: clamp(11px, 3vw, 13px) !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  text-shadow: 0 1.5px 0 #14286e !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+}
+.game-booster-dock-4k .bst-count.is-empty-plus {
+  background: url('./02_board_hud_and_boosters_blank/04_booster_plus_button.webp') center/contain no-repeat !important;
+  font-size: 0 !important;
+  color: transparent !important;
+  text-shadow: none !important;
+}
+
+/* ---------- 6. EXACT AVATAR & HOLLOW FRAME LAYERING ---------- */
+.cm-v2-framed-avatar {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  user-select: none;
+}
+.cm-v2-avatar-mask {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 1;
+  background: #1d2666;
+}
+.cm-v2-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cm-v2-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2;
+}
+.cm-v2-avatar-level {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  font-size: clamp(10px, 2.8vw, 13px);
+  line-height: 1;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ---------- 7. BLANK PRODUCTION OVERLAYS (VICTORY, ENTRY, OOM, START, BANNERS) ---------- */
+.cm-v2-banner-wrap {
+  position: relative;
+  width: 108vw;
+  max-width: 680px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+.cm-v2-banner-wrap .cm-banner-img {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+.cm-v2-banner-text {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 72%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-size: clamp(24px, 7.2vw, 40px);
+  line-height: 1.05;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cm-v2-entry-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(12, 18, 52, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.22s ease;
+}
+.cm-v2-entry-backdrop.is-fading-out {
+  opacity: 0;
+  pointer-events: none;
+}
+.cm-v2-entry-level-label {
+  position: absolute;
+  left: 50%;
+  top: 17.5%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  font-size: clamp(18px, 5vw, 24px);
+  line-height: 1;
+  pointer-events: none;
+}
+.cm-v2-entry-goals-label {
+  position: absolute;
+  left: 50%;
+  top: 43.2%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  font-size: clamp(14px, 4vw, 19px);
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Victory / OOM / Start screen text slots centered dead-on blank artwork */
+.cm-v2-screen-ribbon-text {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.05;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 12;
+}
+.cm-v2-btn-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  line-height: 1.05;
+  pointer-events: none;
+  padding: 0 6px;
+}
+
+/* Victory WebM transparent stars (exact measured coordinates) */
+.cm-v2-victory-stage .cm-victory-stars-video {
+  position: absolute !important;
+  left: 51.1% !important;
+  top: 39.2% !important;
+  width: 78% !important;
+  height: auto !important;
+  transform: translate(-50%, -50%) !important;
+  pointer-events: none !important;
+  z-index: 20 !important;
+}
+.cm-v2-victory-fallback-stars {
+  position: absolute;
+  left: 51.1%;
+  top: 39.2%;
+  width: 74%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  z-index: 20;
+  pointer-events: none;
+}
+.cm-v2-victory-fallback-stars img {
+  width: 28%;
+  height: auto;
+  object-fit: contain;
+}
+.cm-v2-victory-fallback-stars img.is-center {
+  width: 34%;
+  transform: translateY(-10%);
+}
+
+/* ---------- 8. LOCKED EVENT & BADGE DETAIL POPUPS ---------- */
+.cm-v2-locked-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 14px;
+  text-align: center;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(31, 41, 110, 0.92), rgba(20, 26, 78, 0.96));
+  border: 2px solid rgba(245, 194, 74, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+.cm-v2-locked-icon-wrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cm-v2-locked-icon-wrap img.main {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cm-v2-progress-track {
+  width: 100%;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(10, 14, 42, 0.78);
+  border: 1.5px solid #e6b84e;
+  overflow: hidden;
+  position: relative;
+}
+.cm-v2-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #16a34a, #22d3ee, #fde047);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+.cm-v2-progress-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+/* ---------- 9. PROFILE / AVATARS / FRAMES / BADGES / WHEEL GRIDS ---------- */
+.cm-v2-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.cm-v2-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.cm-v2-picker-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(25, 36, 98, 0.78);
+  border: 2px solid rgba(167, 200, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.cm-v2-picker-tile.is-selected {
+  border-color: #fde047;
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.6);
+  background: rgba(44, 62, 148, 0.92);
+}
+.cm-v2-picker-tile.is-locked {
+  opacity: 0.72;
+  filter: grayscale(0.7);
+}
+.cm-v2-picker-tile .cm-v2-badge-check,
+.cm-v2-picker-tile .cm-v2-badge-lock {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Modal skin upgrade matching ice-crystal & 24K gold artwork */
+.modal-card-bg {
+  content: url('./06_profile_ui_kit_blank_rgba/01_windows_and_bars/window_subscreen_blank.webp') !important;
+}
+.modal-ribbon-bg {
+  content: url('./06_profile_ui_kit_blank_rgba/01_windows_and_bars/title_ribbon_blank.webp') !important;
+}
+.modal-ribbon-title {
+  font-family: var(--cm-font-display, 'Baloo 2', 'Baloo Bhaijaan 2', sans-serif) !important;
+  font-weight: 800 !important;
+}
+
+/* Keep Arabic RTL crisp & centered everywhere */
+html[lang="ar"] .cm-v2-hud-counter,
+html[lang="ar"] .cm-num-white,
+html[lang="ar"] .cm-num-gold {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

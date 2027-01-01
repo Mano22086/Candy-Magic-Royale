@@ -1,0 +1,152 @@
+/* =====================================================================
+   Candy Magic Royale — Multilingual Royal Typography System (v4.0)
+   Matching the exact rounded 24k-gold & ice-white game artwork across
+   English, Arabic (RTL), European, Cyrillic, and CJK languages.
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@700;800;900&family=M+PLUS+Rounded+1c:wght@700;800;900&family=Nunito:wght@700;800;900&family=Rubik:wght@600;700;800&display=swap');
+
+:root {
+  /* Default Display & UI stack (Latin, EU, Numbers) */
+  --cm-font-display: 'Baloo 2', 'Nunito', 'Rubik', system-ui, sans-serif;
+  --cm-font-ui: 'Nunito', 'Baloo 2', 'Rubik', system-ui, sans-serif;
+  --cm-font-num: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+
+  /* 24k Warm Gold Embossed (Headers, Ribbons, Gold Buttons) */
+  --cm-gold-grad: linear-gradient(180deg, #fff9d2 0%, #ffe066 48%, #e09c2b 100%);
+  --cm-gold-shadow: #6e3d0b;
+
+  /* Reward / Coin / Score Bright Gold Numbers */
+  --cm-num-gold-grad: linear-gradient(180deg, #fffbe0 0%, #ffe66d 52%, #f0a41a 100%);
+  --cm-num-indigo-shadow: #1d155c;
+
+  /* Crisp Pure White (Action Buttons, Shield Level, Counters) */
+  --cm-white: #ffffff;
+  --cm-green-shadow: #0e5942;
+  --cm-blue-shadow: #1a2d6e;
+  --cm-ruby-shadow: #6e1222;
+}
+
+/* Automatic Arabic (RTL) royal rounded font matching Baloo/Fredoka weight */
+html[lang="ar"],
+[dir="rtl"],
+.cm-lang-ar {
+  --cm-font-display: 'Baloo Bhaijaan 2', 'Cairo', system-ui, sans-serif;
+  --cm-font-ui: 'Cairo', 'Baloo Bhaijaan 2', system-ui, sans-serif;
+  /* Keep numbers crisp & aligned */
+  --cm-font-num: 'Baloo Bhaijaan 2', 'Baloo 2', sans-serif;
+  direction: rtl;
+}
+
+/* Cyrillic (RU/UK) */
+html[lang="ru"], html[lang="uk"] {
+  --cm-font-display: 'Rubik', 'Nunito', system-ui, sans-serif;
+  --cm-font-ui: 'Nunito', 'Rubik', system-ui, sans-serif;
+}
+
+/* CJK (JA/KO/ZH) */
+html[lang="ja"], html[lang="zh"], html[lang="ko"] {
+  --cm-font-display: 'M PLUS Rounded 1c', system-ui, sans-serif;
+  --cm-font-ui: 'M PLUS Rounded 1c', system-ui, sans-serif;
+}
+
+/* Base text helper — stops jitter during live counter animations */
+.cm-font-display {
+  font-family: var(--cm-font-display);
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.cm-num-base {
+  font-family: var(--cm-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+/* ---------- 1. 24K WARM GOLD TEXT (Headers, Ribbons, Gold Pills) ---------- */
+.cm-text-gold {
+  font-family: var(--cm-font-display);
+  font-weight: 800;
+  background: var(--cm-gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 2px 0 var(--cm-gold-shadow))
+    drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+}
+
+/* Crisp dark outline variant for gold titles over bright ice-crystal glass */
+.cm-text-gold-outline {
+  font-family: var(--cm-font-display);
+  font-weight: 800;
+  background: var(--cm-gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px #7a450e;
+  filter: drop-shadow(0 3px 0 #4d2905) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.35));
+}
+
+/* ---------- 2. PURE WHITE TEXT (Buttons, Body, Shield Level) ---------- */
+.cm-text-white {
+  font-family: var(--cm-font-display);
+  font-weight: 800;
+  color: var(--cm-white);
+  text-shadow:
+    0 2px 0 var(--cm-blue-shadow),
+    0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.cm-text-white-green {
+  font-family: var(--cm-font-display);
+  font-weight: 800;
+  color: var(--cm-white);
+  text-shadow:
+    0 2px 0 var(--cm-green-shadow),
+    0 3px 6px rgba(0, 0, 0, 0.3);
+}
+
+.cm-text-white-gold-btn {
+  font-family: var(--cm-font-display);
+  font-weight: 800;
+  color: #fffef0;
+  text-shadow:
+    0 2px 0 #8a510c,
+    0 3px 6px rgba(0, 0, 0, 0.3);
+}
+
+.cm-text-white-ruby {
+  font-family: var(--cm-font-display);
+  font-weight: 800;
+  color: var(--cm-white);
+  text-shadow:
+    0 2px 0 var(--cm-ruby-shadow),
+    0 3px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- 3. BRIGHT GOLD NUMBERS (Score, Coins, Rewards) ---------- */
+.cm-num-gold {
+  font-family: var(--cm-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  background: var(--cm-num-gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter:
+    drop-shadow(0 2px 0 var(--cm-num-indigo-shadow))
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+}
+
+/* ---------- 4. CRISP WHITE NUMBERS (HUD Counters, Level, Moves) ---------- */
+.cm-num-white {
+  font-family: var(--cm-font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--cm-white);
+  text-shadow:
+    0 2px 0 var(--cm-blue-shadow),
+    0 3px 6px rgba(0, 0, 0, 0.4);
+}

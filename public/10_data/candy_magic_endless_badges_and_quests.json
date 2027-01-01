@@ -1,0 +1,3353 @@
+{
+  "game": "Candy Magic Royale",
+  "system_version": "1.0.0",
+  "board_boosters": [
+    "hammer",
+    "rocket",
+    "bomb",
+    "wand"
+  ],
+  "infinite_formulas": {
+    "badge_tier_scaling": "target(n) = base_target + (n - 1) * step  [for linear_add]  OR  round(base_target * mult^(n - 1), -1)  [for geom]",
+    "badge_reward_scaling": "coins(n) = round(400 * 1.38^(n - 1), -1), gems(n) = round(20 * 1.35^(n - 1))",
+    "daily_quest_reset_hours": 24,
+    "daily_active_slots": 4,
+    "weekly_quest_reset_days": 7,
+    "weekly_active_slots": 4,
+    "endless_chain_rule": "When a player claims any Chain Quest of family F at tier T, automatically generate tier T+1 with the scaling formula. Works infinitely forever."
+  },
+  "tier_materials": [
+    {
+      "tier": 1,
+      "roman": "I",
+      "label": "BRONZE",
+      "color": "#CD7F32",
+      "reward_mult": 1.0
+    },
+    {
+      "tier": 2,
+      "roman": "II",
+      "label": "SILVER",
+      "color": "#C0C8D4",
+      "reward_mult": 1.5
+    },
+    {
+      "tier": 3,
+      "roman": "III",
+      "label": "GOLD",
+      "color": "#F7C548",
+      "reward_mult": 2.2
+    },
+    {
+      "tier": 4,
+      "roman": "IV",
+      "label": "EMERALD",
+      "color": "#26C987",
+      "reward_mult": 3.0
+    },
+    {
+      "tier": 5,
+      "roman": "V",
+      "label": "SAPPHIRE",
+      "color": "#2E86FF",
+      "reward_mult": 4.2
+    },
+    {
+      "tier": 6,
+      "roman": "VI",
+      "label": "AMETHYST",
+      "color": "#9B59FF",
+      "reward_mult": 5.5
+    },
+    {
+      "tier": 7,
+      "roman": "VII",
+      "label": "RUBY",
+      "color": "#FF3B5C",
+      "reward_mult": 7.0
+    },
+    {
+      "tier": 8,
+      "roman": "VIII",
+      "label": "DIAMOND",
+      "color": "#7CE7FF",
+      "reward_mult": 9.0
+    },
+    {
+      "tier": 9,
+      "roman": "IX",
+      "label": "MYTHIC",
+      "color": "#FF8AF5",
+      "reward_mult": 12.0
+    },
+    {
+      "tier": 10,
+      "roman": "X+",
+      "label": "ETERNAL",
+      "color": "#FFFFFF",
+      "reward_mult": 16.0
+    }
+  ],
+  "badge_families": [
+    {
+      "family": "level_climber",
+      "title_prefix": "ROYAL CLIMBER",
+      "icon": "royal_crown",
+      "metric": "level_reach",
+      "base_target": 50,
+      "growth": "linear_add",
+      "step": 50,
+      "desc_tpl": "Reach Level {target}."
+    },
+    {
+      "family": "win_streak",
+      "title_prefix": "UNSTOPPABLE",
+      "icon": "lion_shield",
+      "metric": "win_streak",
+      "base_target": 5,
+      "growth": "linear_add",
+      "step": 5,
+      "desc_tpl": "Win {target} levels in a row."
+    },
+    {
+      "family": "star_collector",
+      "title_prefix": "STAR GUARDIAN",
+      "icon": "star_wing",
+      "metric": "total_stars",
+      "base_target": 150,
+      "growth": "linear_add",
+      "step": 150,
+      "desc_tpl": "Collect {target} total stars."
+    },
+    {
+      "family": "jelly_clearer",
+      "title_prefix": "JELLY CRUSHER",
+      "icon": "win_50",
+      "metric": "jelly_cleared",
+      "base_target": 200,
+      "growth": "geom",
+      "mult": 2.0,
+      "desc_tpl": "Clear {target} jelly tiles."
+    },
+    {
+      "family": "ice_breaker",
+      "title_prefix": "FROST BREAKER",
+      "icon": "diamond_gem",
+      "metric": "ice_cleared",
+      "base_target": 150,
+      "growth": "geom",
+      "mult": 1.8,
+      "desc_tpl": "Shatter {target} ice blocks."
+    },
+    {
+      "family": "hammer_master",
+      "title_prefix": "HAMMER ACE",
+      "icon": "duelist",
+      "metric": "booster_hammer_used",
+      "base_target": 10,
+      "growth": "linear_add",
+      "step": 15,
+      "desc_tpl": "Use the Royal Hammer {target} times."
+    },
+    {
+      "family": "rocket_master",
+      "title_prefix": "ROCKET PILOT",
+      "icon": "duelist",
+      "metric": "booster_rocket_used",
+      "base_target": 15,
+      "growth": "linear_add",
+      "step": 20,
+      "desc_tpl": "Launch {target} Rockets."
+    },
+    {
+      "family": "bomb_expert",
+      "title_prefix": "BOMB EXPERT",
+      "icon": "fiery_heart",
+      "metric": "booster_bomb_used",
+      "base_target": 10,
+      "growth": "linear_add",
+      "step": 15,
+      "desc_tpl": "Detonate {target} Sprinkle Bombs."
+    },
+    {
+      "family": "wand_wizard",
+      "title_prefix": "WAND WIZARD",
+      "icon": "star_wing",
+      "metric": "booster_wand_used",
+      "base_target": 8,
+      "growth": "linear_add",
+      "step": 12,
+      "desc_tpl": "Cast the Magic Wand {target} times."
+    },
+    {
+      "family": "coin_tycoon",
+      "title_prefix": "COIN TYCOON",
+      "icon": "royal_crown",
+      "metric": "coins_earned",
+      "base_target": 5000,
+      "growth": "geom",
+      "mult": 2.0,
+      "desc_tpl": "Earn {target:,} total coins."
+    },
+    {
+      "family": "gem_hoarder",
+      "title_prefix": "GEM KEEPER",
+      "icon": "diamond_gem",
+      "metric": "gems_earned",
+      "base_target": 250,
+      "growth": "geom",
+      "mult": 1.8,
+      "desc_tpl": "Earn {target:,} total gems."
+    },
+    {
+      "family": "heart_giver",
+      "title_prefix": "HEART ANGEL",
+      "icon": "fiery_heart",
+      "metric": "hearts_sent",
+      "base_target": 20,
+      "growth": "linear_add",
+      "step": 30,
+      "desc_tpl": "Send {target} hearts to friends."
+    },
+    {
+      "family": "wheel_spinner",
+      "title_prefix": "FORTUNE SPINNER",
+      "icon": "top_10",
+      "metric": "wheel_spins",
+      "base_target": 7,
+      "growth": "linear_add",
+      "step": 10,
+      "desc_tpl": "Spin the Lucky Wheel {target} times."
+    },
+    {
+      "family": "first_try",
+      "title_prefix": "PERFECT RUN",
+      "icon": "lv_150",
+      "metric": "first_try_wins",
+      "base_target": 15,
+      "growth": "linear_add",
+      "step": 20,
+      "desc_tpl": "Beat {target} levels on your first try."
+    },
+    {
+      "family": "social_captain",
+      "title_prefix": "ROYAL FRIEND",
+      "icon": "fiery_heart",
+      "metric": "friends_added",
+      "base_target": 3,
+      "growth": "linear_add",
+      "step": 5,
+      "desc_tpl": "Add {target} friends."
+    }
+  ],
+  "badges_initial_locked_pool_100": [
+    {
+      "id": "badge_royal_crown",
+      "family": "mastery",
+      "tier": 1,
+      "name": "ROYAL CROWN",
+      "icon": "royal_crown",
+      "requirement_type": "level_and_streak",
+      "target_level": 150,
+      "target_streak": 10,
+      "description": "Reach Level 150 & win 10 levels in a row.",
+      "reward": {
+        "gems": 100,
+        "coins": 2500
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_star_wing",
+      "family": "stars",
+      "tier": 1,
+      "name": "STAR WING",
+      "icon": "star_wing",
+      "requirement_type": "total_stars",
+      "target": 300,
+      "description": "Collect 300 total stars across levels.",
+      "reward": {
+        "gems": 50,
+        "coins": 1200
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_lion_shield",
+      "family": "win_streak",
+      "tier": 1,
+      "name": "LION SHIELD",
+      "icon": "lion_shield",
+      "requirement_type": "win_streak",
+      "target": 15,
+      "description": "Win 15 consecutive levels without losing.",
+      "reward": {
+        "gems": 60,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_diamond_gem",
+      "family": "gems",
+      "tier": 1,
+      "name": "DIAMOND GEM",
+      "icon": "diamond_gem",
+      "requirement_type": "gems_earned",
+      "target": 500,
+      "description": "Earn 500 total diamonds from play & events.",
+      "reward": {
+        "coins": 2000,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_duelist",
+      "family": "events",
+      "tier": 1,
+      "name": "DUELIST",
+      "icon": "duelist",
+      "requirement_type": "weekly_wins",
+      "target": 25,
+      "description": "Win 25 levels during weekly tournaments.",
+      "reward": {
+        "gems": 75,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_fiery_heart",
+      "family": "helping",
+      "tier": 1,
+      "name": "FIERY HEART",
+      "icon": "fiery_heart",
+      "requirement_type": "hearts_sent",
+      "target": 50,
+      "description": "Send 50 hearts to friends or teammates.",
+      "reward": {
+        "coins": 1500,
+        "hearts_unlimited_min": 30
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_win_50",
+      "family": "levels_won",
+      "tier": 1,
+      "name": "WIN 50",
+      "icon": "win_50",
+      "requirement_type": "levels_won",
+      "target": 50,
+      "description": "Complete and win 50 levels.",
+      "reward": {
+        "coins": 1000,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_top_10",
+      "family": "leaderboard",
+      "tier": 1,
+      "name": "TOP 10",
+      "icon": "top_10",
+      "requirement_type": "rank_top",
+      "target": 10,
+      "description": "Finish inside the Top 10 on the leaderboard.",
+      "reward": {
+        "gems": 150,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_lv_150",
+      "family": "level_reach",
+      "tier": 1,
+      "name": "LV. 150",
+      "icon": "lv_150",
+      "requirement_type": "level_reach",
+      "target": 150,
+      "description": "Reach Level 150 on the royal map.",
+      "reward": {
+        "gems": 80,
+        "coins": 2000
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_level_climber_t1",
+      "family": "level_climber",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "ROYAL CLIMBER I",
+      "icon": "royal_crown",
+      "requirement_type": "level_reach",
+      "target": 50,
+      "description": "Reach Level 50.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_win_streak_t1",
+      "family": "win_streak",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "UNSTOPPABLE I",
+      "icon": "lion_shield",
+      "requirement_type": "win_streak",
+      "target": 5,
+      "description": "Win 5 levels in a row.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_star_collector_t1",
+      "family": "star_collector",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "STAR GUARDIAN I",
+      "icon": "star_wing",
+      "requirement_type": "total_stars",
+      "target": 150,
+      "description": "Collect 150 total stars.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_jelly_clearer_t1",
+      "family": "jelly_clearer",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "JELLY CRUSHER I",
+      "icon": "win_50",
+      "requirement_type": "jelly_cleared",
+      "target": 200,
+      "description": "Clear 200 jelly tiles.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_ice_breaker_t1",
+      "family": "ice_breaker",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "FROST BREAKER I",
+      "icon": "diamond_gem",
+      "requirement_type": "ice_cleared",
+      "target": 150,
+      "description": "Shatter 150 ice blocks.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_hammer_master_t1",
+      "family": "hammer_master",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "HAMMER ACE I",
+      "icon": "duelist",
+      "requirement_type": "booster_hammer_used",
+      "target": 10,
+      "description": "Use the Royal Hammer 10 times.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_rocket_master_t1",
+      "family": "rocket_master",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "ROCKET PILOT I",
+      "icon": "duelist",
+      "requirement_type": "booster_rocket_used",
+      "target": 15,
+      "description": "Launch 15 Rockets.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_bomb_expert_t1",
+      "family": "bomb_expert",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "BOMB EXPERT I",
+      "icon": "fiery_heart",
+      "requirement_type": "booster_bomb_used",
+      "target": 10,
+      "description": "Detonate 10 Sprinkle Bombs.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_wand_wizard_t1",
+      "family": "wand_wizard",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "WAND WIZARD I",
+      "icon": "star_wing",
+      "requirement_type": "booster_wand_used",
+      "target": 8,
+      "description": "Cast the Magic Wand 8 times.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_coin_tycoon_t1",
+      "family": "coin_tycoon",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "COIN TYCOON I",
+      "icon": "royal_crown",
+      "requirement_type": "coins_earned",
+      "target": 5000,
+      "description": "Earn 5,000 total coins.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_gem_hoarder_t1",
+      "family": "gem_hoarder",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "GEM KEEPER I",
+      "icon": "diamond_gem",
+      "requirement_type": "gems_earned",
+      "target": 250,
+      "description": "Earn 250 total gems.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_heart_giver_t1",
+      "family": "heart_giver",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "HEART ANGEL I",
+      "icon": "fiery_heart",
+      "requirement_type": "hearts_sent",
+      "target": 20,
+      "description": "Send 20 hearts to friends.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_wheel_spinner_t1",
+      "family": "wheel_spinner",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "FORTUNE SPINNER I",
+      "icon": "top_10",
+      "requirement_type": "wheel_spins",
+      "target": 7,
+      "description": "Spin the Lucky Wheel 7 times.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_first_try_t1",
+      "family": "first_try",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "PERFECT RUN I",
+      "icon": "lv_150",
+      "requirement_type": "first_try_wins",
+      "target": 15,
+      "description": "Beat 15 levels on your first try.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_social_captain_t1",
+      "family": "social_captain",
+      "tier": 1,
+      "tier_label": "BRONZE",
+      "tier_color": "#CD7F32",
+      "name": "ROYAL FRIEND I",
+      "icon": "fiery_heart",
+      "requirement_type": "friends_added",
+      "target": 3,
+      "description": "Add 3 friends.",
+      "reward": {
+        "coins": 400,
+        "gems": 20,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_level_climber_t2",
+      "family": "level_climber",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "ROYAL CLIMBER II",
+      "icon": "royal_crown",
+      "requirement_type": "level_reach",
+      "target": 100,
+      "description": "Reach Level 100.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_win_streak_t2",
+      "family": "win_streak",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "UNSTOPPABLE II",
+      "icon": "lion_shield",
+      "requirement_type": "win_streak",
+      "target": 10,
+      "description": "Win 10 levels in a row.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_star_collector_t2",
+      "family": "star_collector",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "STAR GUARDIAN II",
+      "icon": "star_wing",
+      "requirement_type": "total_stars",
+      "target": 300,
+      "description": "Collect 300 total stars.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_jelly_clearer_t2",
+      "family": "jelly_clearer",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "JELLY CRUSHER II",
+      "icon": "win_50",
+      "requirement_type": "jelly_cleared",
+      "target": 400,
+      "description": "Clear 400 jelly tiles.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_ice_breaker_t2",
+      "family": "ice_breaker",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "FROST BREAKER II",
+      "icon": "diamond_gem",
+      "requirement_type": "ice_cleared",
+      "target": 270,
+      "description": "Shatter 270 ice blocks.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_hammer_master_t2",
+      "family": "hammer_master",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "HAMMER ACE II",
+      "icon": "duelist",
+      "requirement_type": "booster_hammer_used",
+      "target": 25,
+      "description": "Use the Royal Hammer 25 times.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_rocket_master_t2",
+      "family": "rocket_master",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "ROCKET PILOT II",
+      "icon": "duelist",
+      "requirement_type": "booster_rocket_used",
+      "target": 35,
+      "description": "Launch 35 Rockets.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_bomb_expert_t2",
+      "family": "bomb_expert",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "BOMB EXPERT II",
+      "icon": "fiery_heart",
+      "requirement_type": "booster_bomb_used",
+      "target": 25,
+      "description": "Detonate 25 Sprinkle Bombs.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_wand_wizard_t2",
+      "family": "wand_wizard",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "WAND WIZARD II",
+      "icon": "star_wing",
+      "requirement_type": "booster_wand_used",
+      "target": 20,
+      "description": "Cast the Magic Wand 20 times.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_coin_tycoon_t2",
+      "family": "coin_tycoon",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "COIN TYCOON II",
+      "icon": "royal_crown",
+      "requirement_type": "coins_earned",
+      "target": 10000,
+      "description": "Earn 10,000 total coins.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_gem_hoarder_t2",
+      "family": "gem_hoarder",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "GEM KEEPER II",
+      "icon": "diamond_gem",
+      "requirement_type": "gems_earned",
+      "target": 450,
+      "description": "Earn 450 total gems.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_heart_giver_t2",
+      "family": "heart_giver",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "HEART ANGEL II",
+      "icon": "fiery_heart",
+      "requirement_type": "hearts_sent",
+      "target": 50,
+      "description": "Send 50 hearts to friends.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_wheel_spinner_t2",
+      "family": "wheel_spinner",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "FORTUNE SPINNER II",
+      "icon": "top_10",
+      "requirement_type": "wheel_spins",
+      "target": 17,
+      "description": "Spin the Lucky Wheel 17 times.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_first_try_t2",
+      "family": "first_try",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "PERFECT RUN II",
+      "icon": "lv_150",
+      "requirement_type": "first_try_wins",
+      "target": 35,
+      "description": "Beat 35 levels on your first try.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_social_captain_t2",
+      "family": "social_captain",
+      "tier": 2,
+      "tier_label": "SILVER",
+      "tier_color": "#C0C8D4",
+      "name": "ROYAL FRIEND II",
+      "icon": "fiery_heart",
+      "requirement_type": "friends_added",
+      "target": 8,
+      "description": "Add 8 friends.",
+      "reward": {
+        "coins": 600,
+        "gems": 30,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_level_climber_t3",
+      "family": "level_climber",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "ROYAL CLIMBER III",
+      "icon": "royal_crown",
+      "requirement_type": "level_reach",
+      "target": 150,
+      "description": "Reach Level 150.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_win_streak_t3",
+      "family": "win_streak",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "UNSTOPPABLE III",
+      "icon": "lion_shield",
+      "requirement_type": "win_streak",
+      "target": 15,
+      "description": "Win 15 levels in a row.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_star_collector_t3",
+      "family": "star_collector",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "STAR GUARDIAN III",
+      "icon": "star_wing",
+      "requirement_type": "total_stars",
+      "target": 450,
+      "description": "Collect 450 total stars.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_jelly_clearer_t3",
+      "family": "jelly_clearer",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "JELLY CRUSHER III",
+      "icon": "win_50",
+      "requirement_type": "jelly_cleared",
+      "target": 800,
+      "description": "Clear 800 jelly tiles.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_ice_breaker_t3",
+      "family": "ice_breaker",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "FROST BREAKER III",
+      "icon": "diamond_gem",
+      "requirement_type": "ice_cleared",
+      "target": 490,
+      "description": "Shatter 490 ice blocks.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_hammer_master_t3",
+      "family": "hammer_master",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "HAMMER ACE III",
+      "icon": "duelist",
+      "requirement_type": "booster_hammer_used",
+      "target": 40,
+      "description": "Use the Royal Hammer 40 times.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_rocket_master_t3",
+      "family": "rocket_master",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "ROCKET PILOT III",
+      "icon": "duelist",
+      "requirement_type": "booster_rocket_used",
+      "target": 55,
+      "description": "Launch 55 Rockets.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_bomb_expert_t3",
+      "family": "bomb_expert",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "BOMB EXPERT III",
+      "icon": "fiery_heart",
+      "requirement_type": "booster_bomb_used",
+      "target": 40,
+      "description": "Detonate 40 Sprinkle Bombs.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_wand_wizard_t3",
+      "family": "wand_wizard",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "WAND WIZARD III",
+      "icon": "star_wing",
+      "requirement_type": "booster_wand_used",
+      "target": 32,
+      "description": "Cast the Magic Wand 32 times.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_coin_tycoon_t3",
+      "family": "coin_tycoon",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "COIN TYCOON III",
+      "icon": "royal_crown",
+      "requirement_type": "coins_earned",
+      "target": 20000,
+      "description": "Earn 20,000 total coins.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_gem_hoarder_t3",
+      "family": "gem_hoarder",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "GEM KEEPER III",
+      "icon": "diamond_gem",
+      "requirement_type": "gems_earned",
+      "target": 810,
+      "description": "Earn 810 total gems.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_heart_giver_t3",
+      "family": "heart_giver",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "HEART ANGEL III",
+      "icon": "fiery_heart",
+      "requirement_type": "hearts_sent",
+      "target": 80,
+      "description": "Send 80 hearts to friends.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_wheel_spinner_t3",
+      "family": "wheel_spinner",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "FORTUNE SPINNER III",
+      "icon": "top_10",
+      "requirement_type": "wheel_spins",
+      "target": 27,
+      "description": "Spin the Lucky Wheel 27 times.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_first_try_t3",
+      "family": "first_try",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "PERFECT RUN III",
+      "icon": "lv_150",
+      "requirement_type": "first_try_wins",
+      "target": 55,
+      "description": "Beat 55 levels on your first try.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_social_captain_t3",
+      "family": "social_captain",
+      "tier": 3,
+      "tier_label": "GOLD",
+      "tier_color": "#F7C548",
+      "name": "ROYAL FRIEND III",
+      "icon": "fiery_heart",
+      "requirement_type": "friends_added",
+      "target": 13,
+      "description": "Add 13 friends.",
+      "reward": {
+        "coins": 880,
+        "gems": 44,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_level_climber_t4",
+      "family": "level_climber",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "ROYAL CLIMBER IV",
+      "icon": "royal_crown",
+      "requirement_type": "level_reach",
+      "target": 200,
+      "description": "Reach Level 200.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_win_streak_t4",
+      "family": "win_streak",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "UNSTOPPABLE IV",
+      "icon": "lion_shield",
+      "requirement_type": "win_streak",
+      "target": 20,
+      "description": "Win 20 levels in a row.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_star_collector_t4",
+      "family": "star_collector",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "STAR GUARDIAN IV",
+      "icon": "star_wing",
+      "requirement_type": "total_stars",
+      "target": 600,
+      "description": "Collect 600 total stars.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_jelly_clearer_t4",
+      "family": "jelly_clearer",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "JELLY CRUSHER IV",
+      "icon": "win_50",
+      "requirement_type": "jelly_cleared",
+      "target": 1600,
+      "description": "Clear 1600 jelly tiles.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_ice_breaker_t4",
+      "family": "ice_breaker",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "FROST BREAKER IV",
+      "icon": "diamond_gem",
+      "requirement_type": "ice_cleared",
+      "target": 870,
+      "description": "Shatter 870 ice blocks.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_hammer_master_t4",
+      "family": "hammer_master",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "HAMMER ACE IV",
+      "icon": "duelist",
+      "requirement_type": "booster_hammer_used",
+      "target": 55,
+      "description": "Use the Royal Hammer 55 times.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_rocket_master_t4",
+      "family": "rocket_master",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "ROCKET PILOT IV",
+      "icon": "duelist",
+      "requirement_type": "booster_rocket_used",
+      "target": 75,
+      "description": "Launch 75 Rockets.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_bomb_expert_t4",
+      "family": "bomb_expert",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "BOMB EXPERT IV",
+      "icon": "fiery_heart",
+      "requirement_type": "booster_bomb_used",
+      "target": 55,
+      "description": "Detonate 55 Sprinkle Bombs.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_wand_wizard_t4",
+      "family": "wand_wizard",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "WAND WIZARD IV",
+      "icon": "star_wing",
+      "requirement_type": "booster_wand_used",
+      "target": 44,
+      "description": "Cast the Magic Wand 44 times.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_coin_tycoon_t4",
+      "family": "coin_tycoon",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "COIN TYCOON IV",
+      "icon": "royal_crown",
+      "requirement_type": "coins_earned",
+      "target": 40000,
+      "description": "Earn 40,000 total coins.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_gem_hoarder_t4",
+      "family": "gem_hoarder",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "GEM KEEPER IV",
+      "icon": "diamond_gem",
+      "requirement_type": "gems_earned",
+      "target": 1460,
+      "description": "Earn 1,460 total gems.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_heart_giver_t4",
+      "family": "heart_giver",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "HEART ANGEL IV",
+      "icon": "fiery_heart",
+      "requirement_type": "hearts_sent",
+      "target": 110,
+      "description": "Send 110 hearts to friends.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_wheel_spinner_t4",
+      "family": "wheel_spinner",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "FORTUNE SPINNER IV",
+      "icon": "top_10",
+      "requirement_type": "wheel_spins",
+      "target": 37,
+      "description": "Spin the Lucky Wheel 37 times.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_first_try_t4",
+      "family": "first_try",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "PERFECT RUN IV",
+      "icon": "lv_150",
+      "requirement_type": "first_try_wins",
+      "target": 75,
+      "description": "Beat 75 levels on your first try.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_social_captain_t4",
+      "family": "social_captain",
+      "tier": 4,
+      "tier_label": "EMERALD",
+      "tier_color": "#26C987",
+      "name": "ROYAL FRIEND IV",
+      "icon": "fiery_heart",
+      "requirement_type": "friends_added",
+      "target": 18,
+      "description": "Add 18 friends.",
+      "reward": {
+        "coins": 1200,
+        "gems": 60,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_level_climber_t5",
+      "family": "level_climber",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "ROYAL CLIMBER V",
+      "icon": "royal_crown",
+      "requirement_type": "level_reach",
+      "target": 250,
+      "description": "Reach Level 250.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_win_streak_t5",
+      "family": "win_streak",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "UNSTOPPABLE V",
+      "icon": "lion_shield",
+      "requirement_type": "win_streak",
+      "target": 25,
+      "description": "Win 25 levels in a row.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_star_collector_t5",
+      "family": "star_collector",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "STAR GUARDIAN V",
+      "icon": "star_wing",
+      "requirement_type": "total_stars",
+      "target": 750,
+      "description": "Collect 750 total stars.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_jelly_clearer_t5",
+      "family": "jelly_clearer",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "JELLY CRUSHER V",
+      "icon": "win_50",
+      "requirement_type": "jelly_cleared",
+      "target": 3200,
+      "description": "Clear 3200 jelly tiles.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_ice_breaker_t5",
+      "family": "ice_breaker",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "FROST BREAKER V",
+      "icon": "diamond_gem",
+      "requirement_type": "ice_cleared",
+      "target": 1570,
+      "description": "Shatter 1570 ice blocks.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_hammer_master_t5",
+      "family": "hammer_master",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "HAMMER ACE V",
+      "icon": "duelist",
+      "requirement_type": "booster_hammer_used",
+      "target": 70,
+      "description": "Use the Royal Hammer 70 times.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_rocket_master_t5",
+      "family": "rocket_master",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "ROCKET PILOT V",
+      "icon": "duelist",
+      "requirement_type": "booster_rocket_used",
+      "target": 95,
+      "description": "Launch 95 Rockets.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_bomb_expert_t5",
+      "family": "bomb_expert",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "BOMB EXPERT V",
+      "icon": "fiery_heart",
+      "requirement_type": "booster_bomb_used",
+      "target": 70,
+      "description": "Detonate 70 Sprinkle Bombs.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_wand_wizard_t5",
+      "family": "wand_wizard",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "WAND WIZARD V",
+      "icon": "star_wing",
+      "requirement_type": "booster_wand_used",
+      "target": 56,
+      "description": "Cast the Magic Wand 56 times.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_coin_tycoon_t5",
+      "family": "coin_tycoon",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "COIN TYCOON V",
+      "icon": "royal_crown",
+      "requirement_type": "coins_earned",
+      "target": 80000,
+      "description": "Earn 80,000 total coins.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_gem_hoarder_t5",
+      "family": "gem_hoarder",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "GEM KEEPER V",
+      "icon": "diamond_gem",
+      "requirement_type": "gems_earned",
+      "target": 2620,
+      "description": "Earn 2,620 total gems.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_heart_giver_t5",
+      "family": "heart_giver",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "HEART ANGEL V",
+      "icon": "fiery_heart",
+      "requirement_type": "hearts_sent",
+      "target": 140,
+      "description": "Send 140 hearts to friends.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_wheel_spinner_t5",
+      "family": "wheel_spinner",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "FORTUNE SPINNER V",
+      "icon": "top_10",
+      "requirement_type": "wheel_spins",
+      "target": 47,
+      "description": "Spin the Lucky Wheel 47 times.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_first_try_t5",
+      "family": "first_try",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "PERFECT RUN V",
+      "icon": "lv_150",
+      "requirement_type": "first_try_wins",
+      "target": 95,
+      "description": "Beat 95 levels on your first try.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_social_captain_t5",
+      "family": "social_captain",
+      "tier": 5,
+      "tier_label": "SAPPHIRE",
+      "tier_color": "#2E86FF",
+      "name": "ROYAL FRIEND V",
+      "icon": "fiery_heart",
+      "requirement_type": "friends_added",
+      "target": 23,
+      "description": "Add 23 friends.",
+      "reward": {
+        "coins": 1680,
+        "gems": 84,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_level_climber_t6",
+      "family": "level_climber",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "ROYAL CLIMBER VI",
+      "icon": "royal_crown",
+      "requirement_type": "level_reach",
+      "target": 300,
+      "description": "Reach Level 300.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_win_streak_t6",
+      "family": "win_streak",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "UNSTOPPABLE VI",
+      "icon": "lion_shield",
+      "requirement_type": "win_streak",
+      "target": 30,
+      "description": "Win 30 levels in a row.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_star_collector_t6",
+      "family": "star_collector",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "STAR GUARDIAN VI",
+      "icon": "star_wing",
+      "requirement_type": "total_stars",
+      "target": 900,
+      "description": "Collect 900 total stars.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_jelly_clearer_t6",
+      "family": "jelly_clearer",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "JELLY CRUSHER VI",
+      "icon": "win_50",
+      "requirement_type": "jelly_cleared",
+      "target": 6400,
+      "description": "Clear 6400 jelly tiles.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_ice_breaker_t6",
+      "family": "ice_breaker",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "FROST BREAKER VI",
+      "icon": "diamond_gem",
+      "requirement_type": "ice_cleared",
+      "target": 2830,
+      "description": "Shatter 2830 ice blocks.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_hammer_master_t6",
+      "family": "hammer_master",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "HAMMER ACE VI",
+      "icon": "duelist",
+      "requirement_type": "booster_hammer_used",
+      "target": 85,
+      "description": "Use the Royal Hammer 85 times.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_rocket_master_t6",
+      "family": "rocket_master",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "ROCKET PILOT VI",
+      "icon": "duelist",
+      "requirement_type": "booster_rocket_used",
+      "target": 115,
+      "description": "Launch 115 Rockets.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_bomb_expert_t6",
+      "family": "bomb_expert",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "BOMB EXPERT VI",
+      "icon": "fiery_heart",
+      "requirement_type": "booster_bomb_used",
+      "target": 85,
+      "description": "Detonate 85 Sprinkle Bombs.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_wand_wizard_t6",
+      "family": "wand_wizard",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "WAND WIZARD VI",
+      "icon": "star_wing",
+      "requirement_type": "booster_wand_used",
+      "target": 68,
+      "description": "Cast the Magic Wand 68 times.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_coin_tycoon_t6",
+      "family": "coin_tycoon",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "COIN TYCOON VI",
+      "icon": "royal_crown",
+      "requirement_type": "coins_earned",
+      "target": 160000,
+      "description": "Earn 160,000 total coins.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_gem_hoarder_t6",
+      "family": "gem_hoarder",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "GEM KEEPER VI",
+      "icon": "diamond_gem",
+      "requirement_type": "gems_earned",
+      "target": 4720,
+      "description": "Earn 4,720 total gems.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_heart_giver_t6",
+      "family": "heart_giver",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "HEART ANGEL VI",
+      "icon": "fiery_heart",
+      "requirement_type": "hearts_sent",
+      "target": 170,
+      "description": "Send 170 hearts to friends.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_wheel_spinner_t6",
+      "family": "wheel_spinner",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "FORTUNE SPINNER VI",
+      "icon": "top_10",
+      "requirement_type": "wheel_spins",
+      "target": 57,
+      "description": "Spin the Lucky Wheel 57 times.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_first_try_t6",
+      "family": "first_try",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "PERFECT RUN VI",
+      "icon": "lv_150",
+      "requirement_type": "first_try_wins",
+      "target": 115,
+      "description": "Beat 115 levels on your first try.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_social_captain_t6",
+      "family": "social_captain",
+      "tier": 6,
+      "tier_label": "AMETHYST",
+      "tier_color": "#9B59FF",
+      "name": "ROYAL FRIEND VI",
+      "icon": "fiery_heart",
+      "requirement_type": "friends_added",
+      "target": 28,
+      "description": "Add 28 friends.",
+      "reward": {
+        "coins": 2200,
+        "gems": 110,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "locked_by_default": true
+    },
+    {
+      "id": "badge_level_climber_t7",
+      "family": "level_climber",
+      "tier": 7,
+      "tier_label": "RUBY",
+      "tier_color": "#FF3B5C",
+      "name": "ROYAL CLIMBER VII",
+      "icon": "royal_crown",
+      "requirement_type": "level_reach",
+      "target": 350,
+      "description": "Reach Level 350.",
+      "reward": {
+        "coins": 2800,
+        "gems": 140,
+        "booster": {
+          "bomb": 3
+        }
+      },
+      "locked_by_default": true
+    }
+  ],
+  "daily_quest_templates": [
+    {
+      "id": "dq_win_levels",
+      "title": "WIN {n} LEVELS",
+      "metric": "levels_won",
+      "values": [
+        2,
+        3,
+        5
+      ],
+      "reward_coins": 500,
+      "reward_gems": 10
+    },
+    {
+      "id": "dq_use_rockets",
+      "title": "USE {n} ROCKETS",
+      "metric": "booster_rocket_used",
+      "values": [
+        3,
+        5,
+        8
+      ],
+      "reward_coins": 400,
+      "reward_booster": "rocket"
+    },
+    {
+      "id": "dq_use_hammers",
+      "title": "USE {n} HAMMERS",
+      "metric": "booster_hammer_used",
+      "values": [
+        2,
+        3,
+        5
+      ],
+      "reward_coins": 400,
+      "reward_booster": "hammer"
+    },
+    {
+      "id": "dq_use_bombs",
+      "title": "DETONATE {n} BOMBS",
+      "metric": "booster_bomb_used",
+      "values": [
+        2,
+        4,
+        6
+      ],
+      "reward_coins": 450,
+      "reward_booster": "bomb"
+    },
+    {
+      "id": "dq_use_wands",
+      "title": "CAST {n} WANDS",
+      "metric": "booster_wand_used",
+      "values": [
+        1,
+        2,
+        3
+      ],
+      "reward_coins": 550,
+      "reward_booster": "wand"
+    },
+    {
+      "id": "dq_clear_jelly",
+      "title": "CLEAR {n} JELLY",
+      "metric": "jelly_cleared",
+      "values": [
+        30,
+        50,
+        80
+      ],
+      "reward_coins": 350,
+      "reward_hearts_min": 15
+    },
+    {
+      "id": "dq_break_ice",
+      "title": "BREAK {n} ICE BLOCKS",
+      "metric": "ice_cleared",
+      "values": [
+        25,
+        45,
+        70
+      ],
+      "reward_coins": 350,
+      "reward_gems": 10
+    },
+    {
+      "id": "dq_collect_stars",
+      "title": "EARN {n} STARS",
+      "metric": "stars_earned",
+      "values": [
+        6,
+        9,
+        12
+      ],
+      "reward_coins": 500,
+      "reward_gems": 15
+    },
+    {
+      "id": "dq_first_try",
+      "title": "WIN {n} ON FIRST TRY",
+      "metric": "first_try_wins",
+      "values": [
+        1,
+        2,
+        3
+      ],
+      "reward_coins": 600,
+      "reward_gems": 20
+    },
+    {
+      "id": "dq_send_heart",
+      "title": "SEND {n} HEARTS",
+      "metric": "hearts_sent",
+      "values": [
+        1,
+        3,
+        5
+      ],
+      "reward_coins": 300,
+      "reward_hearts_min": 15
+    },
+    {
+      "id": "dq_spin_wheel",
+      "title": "SPIN LUCKY WHEEL {n}x",
+      "metric": "wheel_spins",
+      "values": [
+        1
+      ],
+      "reward_coins": 250,
+      "reward_gems": 5
+    },
+    {
+      "id": "dq_earn_coins",
+      "title": "COLLECT {n} COINS",
+      "metric": "coins_earned",
+      "values": [
+        500,
+        1000,
+        1500
+      ],
+      "reward_gems": 15
+    }
+  ],
+  "weekly_quest_templates": [
+    {
+      "id": "wq_win_levels",
+      "title": "WIN {n} LEVELS",
+      "metric": "levels_won",
+      "values": [
+        15,
+        25,
+        35
+      ],
+      "reward_gems": 50,
+      "reward_coins": 2000
+    },
+    {
+      "id": "wq_clear_jelly",
+      "title": "CLEAR {n} JELLY",
+      "metric": "jelly_cleared",
+      "values": [
+        250,
+        400,
+        600
+      ],
+      "reward_gems": 40,
+      "reward_booster": "bomb"
+    },
+    {
+      "id": "wq_break_ice",
+      "title": "SHATTER {n} ICE",
+      "metric": "ice_cleared",
+      "values": [
+        200,
+        350,
+        500
+      ],
+      "reward_gems": 40,
+      "reward_booster": "rocket"
+    },
+    {
+      "id": "wq_win_streak",
+      "title": "REACH {n} WIN STREAK",
+      "metric": "max_streak",
+      "values": [
+        5,
+        8,
+        12
+      ],
+      "reward_gems": 60,
+      "reward_booster": "wand"
+    },
+    {
+      "id": "wq_stars",
+      "title": "COLLECT {n} STARS",
+      "metric": "stars_earned",
+      "values": [
+        40,
+        65,
+        90
+      ],
+      "reward_gems": 55,
+      "reward_coins": 2500
+    },
+    {
+      "id": "wq_hearts",
+      "title": "SEND {n} HEARTS",
+      "metric": "hearts_sent",
+      "values": [
+        15,
+        25,
+        40
+      ],
+      "reward_gems": 35,
+      "reward_hearts_min": 60
+    },
+    {
+      "id": "wq_boosters",
+      "title": "USE {n} BOOSTERS",
+      "metric": "any_booster_used",
+      "values": [
+        15,
+        25,
+        40
+      ],
+      "reward_gems": 45,
+      "reward_booster": "hammer"
+    },
+    {
+      "id": "wq_wheel",
+      "title": "SPIN WHEEL {n} TIMES",
+      "metric": "wheel_spins",
+      "values": [
+        5,
+        7
+      ],
+      "reward_gems": 30,
+      "reward_coins": 1500
+    }
+  ],
+  "endless_chain_quests_first_50": [
+    {
+      "id": "chain_q_001",
+      "order": 1,
+      "family": "level_climber",
+      "tier": 1,
+      "title": "ROYAL CLIMBER #1",
+      "description": "Reach Level 50.",
+      "metric": "level_reach",
+      "target": 50,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_002",
+      "order": 2,
+      "family": "win_streak",
+      "tier": 1,
+      "title": "UNSTOPPABLE #1",
+      "description": "Win 5 levels in a row.",
+      "metric": "win_streak",
+      "target": 5,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_003",
+      "order": 3,
+      "family": "star_collector",
+      "tier": 1,
+      "title": "STAR GUARDIAN #1",
+      "description": "Collect 150 total stars.",
+      "metric": "total_stars",
+      "target": 150,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_004",
+      "order": 4,
+      "family": "jelly_clearer",
+      "tier": 1,
+      "title": "JELLY CRUSHER #1",
+      "description": "Clear 200 jelly tiles.",
+      "metric": "jelly_cleared",
+      "target": 200,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_005",
+      "order": 5,
+      "family": "ice_breaker",
+      "tier": 1,
+      "title": "FROST BREAKER #1",
+      "description": "Shatter 150 ice blocks.",
+      "metric": "ice_cleared",
+      "target": 150,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_006",
+      "order": 6,
+      "family": "hammer_master",
+      "tier": 1,
+      "title": "HAMMER ACE #1",
+      "description": "Use the Royal Hammer 10 times.",
+      "metric": "booster_hammer_used",
+      "target": 10,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_007",
+      "order": 7,
+      "family": "rocket_master",
+      "tier": 1,
+      "title": "ROCKET PILOT #1",
+      "description": "Launch 15 Rockets.",
+      "metric": "booster_rocket_used",
+      "target": 15,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_008",
+      "order": 8,
+      "family": "bomb_expert",
+      "tier": 1,
+      "title": "BOMB EXPERT #1",
+      "description": "Detonate 10 Sprinkle Bombs.",
+      "metric": "booster_bomb_used",
+      "target": 10,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_009",
+      "order": 9,
+      "family": "wand_wizard",
+      "tier": 1,
+      "title": "WAND WIZARD #1",
+      "description": "Cast the Magic Wand 8 times.",
+      "metric": "booster_wand_used",
+      "target": 8,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_010",
+      "order": 10,
+      "family": "coin_tycoon",
+      "tier": 1,
+      "title": "COIN TYCOON #1",
+      "description": "Earn 5,000 total coins.",
+      "metric": "coins_earned",
+      "target": 5000,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_011",
+      "order": 11,
+      "family": "gem_hoarder",
+      "tier": 1,
+      "title": "GEM KEEPER #1",
+      "description": "Earn 250 total gems.",
+      "metric": "gems_earned",
+      "target": 250,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_012",
+      "order": 12,
+      "family": "heart_giver",
+      "tier": 1,
+      "title": "HEART ANGEL #1",
+      "description": "Send 20 hearts to friends.",
+      "metric": "hearts_sent",
+      "target": 20,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_013",
+      "order": 13,
+      "family": "wheel_spinner",
+      "tier": 1,
+      "title": "FORTUNE SPINNER #1",
+      "description": "Spin the Lucky Wheel 7 times.",
+      "metric": "wheel_spins",
+      "target": 7,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_014",
+      "order": 14,
+      "family": "first_try",
+      "tier": 1,
+      "title": "PERFECT RUN #1",
+      "description": "Beat 15 levels on your first try.",
+      "metric": "first_try_wins",
+      "target": 15,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_015",
+      "order": 15,
+      "family": "social_captain",
+      "tier": 1,
+      "title": "ROYAL FRIEND #1",
+      "description": "Add 3 friends.",
+      "metric": "friends_added",
+      "target": 3,
+      "reward": {
+        "coins": 550,
+        "gems": 20,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_016",
+      "order": 16,
+      "family": "level_climber",
+      "tier": 2,
+      "title": "ROYAL CLIMBER #2",
+      "description": "Reach Level 100.",
+      "metric": "level_reach",
+      "target": 100,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_017",
+      "order": 17,
+      "family": "win_streak",
+      "tier": 2,
+      "title": "UNSTOPPABLE #2",
+      "description": "Win 10 levels in a row.",
+      "metric": "win_streak",
+      "target": 10,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_018",
+      "order": 18,
+      "family": "star_collector",
+      "tier": 2,
+      "title": "STAR GUARDIAN #2",
+      "description": "Collect 300 total stars.",
+      "metric": "total_stars",
+      "target": 300,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_019",
+      "order": 19,
+      "family": "jelly_clearer",
+      "tier": 2,
+      "title": "JELLY CRUSHER #2",
+      "description": "Clear 400 jelly tiles.",
+      "metric": "jelly_cleared",
+      "target": 400,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_020",
+      "order": 20,
+      "family": "ice_breaker",
+      "tier": 2,
+      "title": "FROST BREAKER #2",
+      "description": "Shatter 270 ice blocks.",
+      "metric": "ice_cleared",
+      "target": 270,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_021",
+      "order": 21,
+      "family": "hammer_master",
+      "tier": 2,
+      "title": "HAMMER ACE #2",
+      "description": "Use the Royal Hammer 25 times.",
+      "metric": "booster_hammer_used",
+      "target": 25,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_022",
+      "order": 22,
+      "family": "rocket_master",
+      "tier": 2,
+      "title": "ROCKET PILOT #2",
+      "description": "Launch 35 Rockets.",
+      "metric": "booster_rocket_used",
+      "target": 35,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_023",
+      "order": 23,
+      "family": "bomb_expert",
+      "tier": 2,
+      "title": "BOMB EXPERT #2",
+      "description": "Detonate 25 Sprinkle Bombs.",
+      "metric": "booster_bomb_used",
+      "target": 25,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_024",
+      "order": 24,
+      "family": "wand_wizard",
+      "tier": 2,
+      "title": "WAND WIZARD #2",
+      "description": "Cast the Magic Wand 20 times.",
+      "metric": "booster_wand_used",
+      "target": 20,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_025",
+      "order": 25,
+      "family": "coin_tycoon",
+      "tier": 2,
+      "title": "COIN TYCOON #2",
+      "description": "Earn 10,000 total coins.",
+      "metric": "coins_earned",
+      "target": 10000,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_026",
+      "order": 26,
+      "family": "gem_hoarder",
+      "tier": 2,
+      "title": "GEM KEEPER #2",
+      "description": "Earn 450 total gems.",
+      "metric": "gems_earned",
+      "target": 450,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_027",
+      "order": 27,
+      "family": "heart_giver",
+      "tier": 2,
+      "title": "HEART ANGEL #2",
+      "description": "Send 50 hearts to friends.",
+      "metric": "hearts_sent",
+      "target": 50,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "bomb": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_028",
+      "order": 28,
+      "family": "wheel_spinner",
+      "tier": 2,
+      "title": "FORTUNE SPINNER #2",
+      "description": "Spin the Lucky Wheel 17 times.",
+      "metric": "wheel_spins",
+      "target": 17,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "wand": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_029",
+      "order": 29,
+      "family": "first_try",
+      "tier": 2,
+      "title": "PERFECT RUN #2",
+      "description": "Beat 35 levels on your first try.",
+      "metric": "first_try_wins",
+      "target": 35,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "hammer": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_030",
+      "order": 30,
+      "family": "social_captain",
+      "tier": 2,
+      "title": "ROYAL FRIEND #2",
+      "description": "Add 8 friends.",
+      "metric": "friends_added",
+      "target": 8,
+      "reward": {
+        "coins": 800,
+        "gems": 30,
+        "booster": {
+          "rocket": 1
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_031",
+      "order": 31,
+      "family": "level_climber",
+      "tier": 3,
+      "title": "ROYAL CLIMBER #3",
+      "description": "Reach Level 150.",
+      "metric": "level_reach",
+      "target": 150,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_032",
+      "order": 32,
+      "family": "win_streak",
+      "tier": 3,
+      "title": "UNSTOPPABLE #3",
+      "description": "Win 15 levels in a row.",
+      "metric": "win_streak",
+      "target": 15,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_033",
+      "order": 33,
+      "family": "star_collector",
+      "tier": 3,
+      "title": "STAR GUARDIAN #3",
+      "description": "Collect 450 total stars.",
+      "metric": "total_stars",
+      "target": 450,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_034",
+      "order": 34,
+      "family": "jelly_clearer",
+      "tier": 3,
+      "title": "JELLY CRUSHER #3",
+      "description": "Clear 800 jelly tiles.",
+      "metric": "jelly_cleared",
+      "target": 800,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_035",
+      "order": 35,
+      "family": "ice_breaker",
+      "tier": 3,
+      "title": "FROST BREAKER #3",
+      "description": "Shatter 490 ice blocks.",
+      "metric": "ice_cleared",
+      "target": 490,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_036",
+      "order": 36,
+      "family": "hammer_master",
+      "tier": 3,
+      "title": "HAMMER ACE #3",
+      "description": "Use the Royal Hammer 40 times.",
+      "metric": "booster_hammer_used",
+      "target": 40,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_037",
+      "order": 37,
+      "family": "rocket_master",
+      "tier": 3,
+      "title": "ROCKET PILOT #3",
+      "description": "Launch 55 Rockets.",
+      "metric": "booster_rocket_used",
+      "target": 55,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_038",
+      "order": 38,
+      "family": "bomb_expert",
+      "tier": 3,
+      "title": "BOMB EXPERT #3",
+      "description": "Detonate 40 Sprinkle Bombs.",
+      "metric": "booster_bomb_used",
+      "target": 40,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_039",
+      "order": 39,
+      "family": "wand_wizard",
+      "tier": 3,
+      "title": "WAND WIZARD #3",
+      "description": "Cast the Magic Wand 32 times.",
+      "metric": "booster_wand_used",
+      "target": 32,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_040",
+      "order": 40,
+      "family": "coin_tycoon",
+      "tier": 3,
+      "title": "COIN TYCOON #3",
+      "description": "Earn 20,000 total coins.",
+      "metric": "coins_earned",
+      "target": 20000,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_041",
+      "order": 41,
+      "family": "gem_hoarder",
+      "tier": 3,
+      "title": "GEM KEEPER #3",
+      "description": "Earn 810 total gems.",
+      "metric": "gems_earned",
+      "target": 810,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_042",
+      "order": 42,
+      "family": "heart_giver",
+      "tier": 3,
+      "title": "HEART ANGEL #3",
+      "description": "Send 80 hearts to friends.",
+      "metric": "hearts_sent",
+      "target": 80,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_043",
+      "order": 43,
+      "family": "wheel_spinner",
+      "tier": 3,
+      "title": "FORTUNE SPINNER #3",
+      "description": "Spin the Lucky Wheel 27 times.",
+      "metric": "wheel_spins",
+      "target": 27,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_044",
+      "order": 44,
+      "family": "first_try",
+      "tier": 3,
+      "title": "PERFECT RUN #3",
+      "description": "Beat 55 levels on your first try.",
+      "metric": "first_try_wins",
+      "target": 55,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_045",
+      "order": 45,
+      "family": "social_captain",
+      "tier": 3,
+      "title": "ROYAL FRIEND #3",
+      "description": "Add 13 friends.",
+      "metric": "friends_added",
+      "target": 13,
+      "reward": {
+        "coins": 1050,
+        "gems": 40,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_046",
+      "order": 46,
+      "family": "level_climber",
+      "tier": 4,
+      "title": "ROYAL CLIMBER #4",
+      "description": "Reach Level 200.",
+      "metric": "level_reach",
+      "target": 200,
+      "reward": {
+        "coins": 1300,
+        "gems": 50,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_047",
+      "order": 47,
+      "family": "win_streak",
+      "tier": 4,
+      "title": "UNSTOPPABLE #4",
+      "description": "Win 20 levels in a row.",
+      "metric": "win_streak",
+      "target": 20,
+      "reward": {
+        "coins": 1300,
+        "gems": 50,
+        "booster": {
+          "bomb": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_048",
+      "order": 48,
+      "family": "star_collector",
+      "tier": 4,
+      "title": "STAR GUARDIAN #4",
+      "description": "Collect 600 total stars.",
+      "metric": "total_stars",
+      "target": 600,
+      "reward": {
+        "coins": 1300,
+        "gems": 50,
+        "booster": {
+          "wand": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_049",
+      "order": 49,
+      "family": "jelly_clearer",
+      "tier": 4,
+      "title": "JELLY CRUSHER #4",
+      "description": "Clear 1600 jelly tiles.",
+      "metric": "jelly_cleared",
+      "target": 1600,
+      "reward": {
+        "coins": 1300,
+        "gems": 50,
+        "booster": {
+          "hammer": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    },
+    {
+      "id": "chain_q_050",
+      "order": 50,
+      "family": "ice_breaker",
+      "tier": 4,
+      "title": "FROST BREAKER #4",
+      "description": "Shatter 870 ice blocks.",
+      "metric": "ice_cleared",
+      "target": 870,
+      "reward": {
+        "coins": 1300,
+        "gems": 50,
+        "booster": {
+          "rocket": 2
+        }
+      },
+      "spawns_next_on_claim": true
+    }
+  ]
+}

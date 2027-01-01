@@ -1,0 +1,212 @@
+/* =====================================================================
+   Candy Magic Royale — Production Overlay Styles (v3.1)
+   Uses the REAL artwork sprites — NO fake CSS gradient bars or fake stars.
+   ===================================================================== */
+
+/* ---------- 1. VICTORY SCREEN + .WEBM STARS ---------- */
+.cm-victory-stage {
+  position: relative;
+  width: min(100vw, 430px);
+  aspect-ratio: 9 / 16;
+  margin: 0 auto;
+  overflow: hidden;
+  user-select: none;
+}
+
+.cm-victory-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+}
+
+.cm-victory-stars-video {
+  position: absolute;
+  left: 51.1%;
+  top: 39.2%;
+  width: 78%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 20;
+}
+
+.cm-victory-score {
+  position: absolute;
+  left: 50%;
+  top: 59.5%;
+  transform: translate(-50%, -50%);
+  z-index: 15;
+  font-weight: 900;
+  font-size: clamp(24px, 6.2vw, 32px);
+  color: #fff6d1;
+  text-shadow: 0 3px 0 #1f1768, 0 5px 14px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.cm-victory-coins {
+  position: absolute;
+  left: 57%;
+  top: 67.2%;
+  transform: translate(-50%, -50%);
+  z-index: 15;
+  font-weight: 900;
+  font-size: clamp(20px, 5vw, 26px);
+  color: #ffe36e;
+  text-shadow: 0 2px 0 #1f1768, 0 4px 10px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* ---------- 2. FULL-WIDTH IN-BOARD RIBBON BANNERS ---------- */
+.cm-banner-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: rgba(10, 14, 42, 0.38);
+  animation: cmBannerBgFade 0.22s ease-out forwards;
+}
+
+.cm-banner-img {
+  position: relative;
+  width: 108vw;
+  max-width: 108vw;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55));
+  will-change: transform, opacity;
+}
+
+.cm-banner-win {
+  animation: cmBannerWinIn 0.58s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+.cm-banner-oom {
+  animation: cmBannerOomSlam 0.45s cubic-bezier(0.18, 1.25, 0.32, 1) forwards;
+}
+
+.cm-banner-exit {
+  animation: cmBannerOut 0.28s ease-in forwards !important;
+}
+
+@keyframes cmBannerBgFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes cmBannerWinIn {
+  0%   { opacity: 0; transform: translateX(-35%) scale(0.76) rotate(-2deg); }
+  65%  { opacity: 1; transform: translateX(2%) scale(1.04) rotate(0.5deg); }
+  100% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+}
+
+@keyframes cmBannerOomSlam {
+  0%   { opacity: 0; transform: scale(1.55) translateY(-12px); }
+  55%  { opacity: 1; transform: scale(0.95) translateY(3px); }
+  75%  { transform: scale(1.02) translateY(-1px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes cmBannerOut {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(1.12); }
+}
+
+/* ---------- 3. BLANK BOARD ENTRY LOADING SCREEN (REAL BAR SPRITE!) ---------- */
+.cm-entry-stage {
+  position: relative;
+  width: min(100vw, 430px);
+  aspect-ratio: 9 / 16;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #102050;
+}
+
+.cm-entry-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+}
+
+.cm-entry-level-num {
+  position: absolute;
+  left: 50%;
+  top: 23.8%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  font-weight: 900;
+  font-size: clamp(44px, 12vw, 62px);
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 4px 0 #1f4aa8, 0 8px 18px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.cm-entry-goals {
+  position: absolute;
+  left: 50%;
+  top: 50.8%;
+  width: 68%;
+  height: 16%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+/* Exact measured pixel-perfect inner recessed slot on 756x1344 artwork */
+.cm-entry-bar-track {
+  position: absolute;
+  left: 19.180%;
+  top: 76.562%;
+  width: 61.640%;
+  height: 2.827%;
+  z-index: 10;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+/* REAL extracted artwork sprite (board_entry_loading_bar_fill_rgba.webp)
+   Revealed smoothly left-to-right via clip-path — NO fake CSS bar! */
+.cm-entry-bar-fill-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  clip-path: inset(0 calc(100% - var(--cm-pct, 0%)) 0 0);
+  transition: clip-path 0.14s linear;
+  pointer-events: none;
+}
+
+.cm-entry-bar-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 12;
+  font-weight: 900;
+  font-size: clamp(11px, 3vw, 14px);
+  color: #fffbe0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78);
+  letter-spacing: 0.6px;
+  pointer-events: none;
+}
+
+.cm-safe-bottom {
+  bottom: max(22px, env(safe-area-inset-bottom, 22px));
+}

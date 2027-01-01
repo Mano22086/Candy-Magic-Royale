@@ -1,8 +1,11 @@
-const CACHE_NAME = 'candy-magic-royale-pwa-v4';
+const CACHE_NAME = 'candy-magic-royale-pwa-v5-master-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './map.html',
   './manifest.json',
+  './cmr-master-v2.css',
+  './11_ready_code/candy_magic_fonts.css',
   './icon-192.png',
   './icon-512.png'
 ];

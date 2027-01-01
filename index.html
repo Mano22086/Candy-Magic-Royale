@@ -48,10 +48,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Candy Magic Royale" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/webp" href="./00_branding/candy_magic_royale_app_icon_rgba.webp" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="./apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="./11_ready_code/candy_magic_fonts.css" />
+<link rel="stylesheet" href="./11_ready_code/candy_magic_overlays.css" />
+<link rel="stylesheet" href="./11_ready_code/candy_magic_events_animations.css" />
+<link rel="stylesheet" href="./cmr-master-v2.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="./js/config/blockers-config.js"></script>
   <script src="./js/config/economy.js"></script>
@@ -63,7 +68,14 @@
   <script src="./js/candy/apache-forest-map.js"></script>
   <script src="./js/candy/world-map-4k-engine.js"></script>
   <script src="./js/candy/royal-ui-logic.js"></script>
+  <script src="./js/candy/cmr-master-v2-ui.js"></script>
   <script src="./js/gameplay/royal-master-core.js"></script>
+  <script type="module">
+    import { showStars, playLevelBanner, setEntryProgress } from './11_ready_code/candy_magic_overlays.js';
+    import { CandyVFX } from './11_ready_code/candy_magic_events_animations.js';
+    window.CMROverlays = { showStars, playLevelBanner, setEntryProgress };
+    window.CandyVFX = CandyVFX;
+  </script>
   <style>
     :root {
       --berry-deep: #4A0E38;
@@ -6039,7 +6051,7 @@
   </script>
 <style>
 @font-face { font-family: MSJawhara; src: url("./Jawhara_Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
-html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { font-family: MSJawhara, sans-serif; }
+html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { font-family: var(--cm-font-ui, 'Nunito', 'Baloo 2', 'Cairo', MSJawhara, sans-serif); }
 #toast { top: calc(4px + var(--safe-top, 0px)); width: min(96vw, 440px); max-width: none; aspect-ratio: 1493 / 640; padding: 0; border: 0; border-radius: 0; background: url("./1798324990153.png") center / 100% 100% no-repeat; box-shadow: none; display: flex; align-items: center; justify-content: center; }
 #toast .toast-copy { position: absolute; left: 24%; right: 12%; top: 34%; bottom: 25%; display: flex; align-items: center; justify-content: center; text-align: center; color: #fffbe0; font-size: clamp(11px, 3.2vw, 16px); line-height: 1.2; overflow-wrap: anywhere; text-shadow: 0 1px 3px #15103f; unicode-bidi: plaintext; }
 </style>
@@ -6047,6 +6059,10 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
 <body data-state="login">
   <audio id="mapMusicAudio" src="./assets/map/map_music.mp3" loop preload="auto"></audio>
   <div id="appRoot">
+    <!-- Persistent full-screen map.html iframe (hidden with visibility:hidden during gameplay, NOT display:none) -->
+    <div id="candyMapLayer" aria-label="Candy Magic Royale Interactive Level Map">
+      <iframe id="candyMapIframe" src="./map.html" title="Candy Magic Royale Level Map" loading="eager" tabindex="0"></iframe>
+    </div>
     <!-- Auto-Login Wait Screen -->
     <div id="authLoadingOverlay" class="auth-loading-overlay hidden" role="status" aria-live="polite">
       <img data-mega-pack="candy_magic_royale_logo.png" src="./assets/map/ui/logo_candy_magic_royale.png" style="width:min(64vw,260px);height:auto;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.65));" alt="Candy Magic Royale" />
@@ -6095,97 +6111,88 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
       <nav class="stage-v2-bottom-bar" id="stageBottomBar"></nav>
     </section>
 
-    <!-- 4. ROYAL CANDY-CRYSTAL 1.20x WORLD MAP LOBBY -->
+    <!-- 4. MASTER V2 TRANSPARENT HUD OVER FULL-SCREEN map.html IFRAME -->
     <section id="worldMapScreen" class="screen hidden" aria-label="Candy Magic Royale World Map">
       <div class="apache-map-frame" id="livingMapStage">
-        <!-- True Endless 3-Tile WebP World Map Viewport (1.20x zoom + 110px bottom safe pad) -->
-        <div id="worldMap4kViewport" class="world-map-4k-viewport" data-testid="world-map-4k-canvas" aria-label="Interactive Stage Map"></div>
+        <div id="worldMap4kViewport" class="world-map-4k-viewport" data-testid="world-map-4k-canvas" aria-hidden="true"></div>
 
-        <!-- ROYAL V3 TALL MAP HEADER (map_hud_top_empty_tall.png, 960x332) -->
-        <header class="living-hud-top-v2" id="livingTopBar">
-          <div class="map-hud-shell">
-            <img class="hud-v3-bg" src="./assets/royal_v3/map_hud_top_empty_tall.png" alt="" />
-            <div id="livingPlayerName" class="hud-v3-socket hud-v3-text map-hud-name">Royal Hero</div>
-            <button id="livingProfileBtn" type="button" class="hud-v3-hitbox map-hud-avatar-btn" aria-label="Profile & Settings">
-              <img id="livingAvatarImg" class="fa-avatar" src="./assets/royal_pack/sliced/avatar_01.png" onerror="this.src='./icon-192.png'" alt="Avatar" />
+        <!-- TOP HUD BAR (top_hud_bar_only_no_profile_rgba.webp — zero baked numbers/profile!) -->
+        <header class="living-hud-top-v2" id="livingTopBar" dir="ltr">
+          <div class="cm-v2-top-hud-shell">
+            <img class="cm-v2-top-hud-bg" src="./01_main_hud/top_hud_bar_only_no_profile_rgba.webp" alt="" />
+            <!-- Dynamic Profile Widget (circular avatar + hollow frame + dynamic level plate) -->
+            <button id="livingProfileBtn" type="button" class="cm-v2-profile-btn" aria-label="Profile & Settings">
+              <div id="livingProfileAvatarMount" class="cm-v2-framed-avatar"></div>
             </button>
-            <div id="livingPlayerLv" class="hud-v3-socket hud-v3-text map-hud-lv">LV. 1</div>
-
-            <div class="hud-v3-socket map-hud-icon-coin"><img src="./assets/royal_v3/icon_coin.png" alt="Coins" /></div>
-            <div id="livingCoinsVal" class="hud-v3-socket hud-v3-text map-hud-val-coin">500</div>
-            <button id="livingCoinsBtn" type="button" class="hud-v3-hitbox map-hud-plus-coin" aria-label="Get Coins"></button>
-
-            <div class="hud-v3-socket map-hud-icon-gem"><img src="./assets/royal_v3/icon_gem.png" alt="Gems" /></div>
-            <div id="livingGemsVal" class="hud-v3-socket hud-v3-text map-hud-val-gem">25</div>
-            <button id="livingGemsBtn" type="button" class="hud-v3-hitbox map-hud-plus-gem" aria-label="Get Gems"></button>
-
-            <div class="hud-v3-socket map-hud-icon-heart"><img src="./assets/royal_v3/icon_heart.png" alt="Hearts" /></div>
-            <div class="hud-v3-socket hud-v3-text map-hud-val-heart">
+            <!-- Dynamic Counters inside recessed dark sapphire slots -->
+            <div class="cm-v2-hud-counter cm-v2-hud-hearts">
               <span id="livingHeartsVal">5</span>
               <span id="livingHeartsTimer" data-timer="heart" class="lc-timer"></span>
             </div>
-            <button id="livingHeartsBtn" type="button" class="hud-v3-hitbox map-hud-plus-heart" aria-label="Get Hearts"></button>
-
-            <button id="livingSettingsBtn" type="button" class="hud-v3-hitbox map-hud-settings-btn" aria-label="Settings">
-              <img src="./assets/royal_pack/sliced/btn_settings_gear.png" alt="Settings" />
-            </button>
+            <div id="livingCoinsVal" class="cm-v2-hud-counter cm-v2-hud-coins">500</div>
+            <div id="livingStarsVal" class="cm-v2-hud-counter cm-v2-hud-stars">0</div>
+            <div id="livingGemsVal" class="cm-v2-hud-counter cm-v2-hud-gems">25</div>
+            <!-- Interactive '+' buttons & Settings Gear -->
+            <button id="livingHeartsBtn" type="button" class="cm-v2-hud-hitbox cm-v2-plus-hearts" aria-label="Get Hearts"></button>
+            <button id="livingCoinsBtn" type="button" class="cm-v2-hud-hitbox cm-v2-plus-coins" aria-label="Get Coins"></button>
+            <button id="livingGemsBtn" type="button" class="cm-v2-hud-hitbox cm-v2-plus-gems" aria-label="Get Gems"></button>
+            <button id="livingSettingsBtn" type="button" class="cm-v2-hud-hitbox cm-v2-settings-gear" aria-label="Settings"></button>
           </div>
         </header>
 
-        <!-- SIDE MINI-COLUMNS (uniform 46px, 10px edge padding) -->
+        <!-- 6 SIDE EVENTS: DEFAULT LOCKED (grayscale B&W + golden padlock) -> FULL COLOR on unlock -->
         <div class="lobby-side-col is-left" id="lobbySideLeft">
-          <button id="btnDailyGift" type="button" class="lobby-side-icon-btn" aria-label="Daily Gift">
-            <img class="btn-art" src="./assets/royal_v3/icon_daily_gift.png" alt="Daily Gift" />
-            <span id="badgeDaily" class="side-notif-dot hidden" aria-hidden="true"></span>
+          <button id="btnEventRoyalPass" type="button" class="cm-v2-event-btn" data-event-id="royalPass" aria-label="Royal Pass">
+            <img class="cm-v2-event-icon" src="./01_main_hud/modular_parts/03_event_icons_6_locked_bw/event_01_royal_pass_crown.webp" alt="Royal Pass" />
+            <span class="cm-v2-event-lv-pill">LV 20</span>
           </button>
-          <button id="btnHudTeam" type="button" class="lobby-side-icon-btn" aria-label="Team">
-            <img class="btn-art" src="./assets/royal_v3/icon_friends_team.png" alt="Team" />
+          <button id="btnEventCardAlbum" type="button" class="cm-v2-event-btn" data-event-id="cardAlbum" aria-label="Card Album">
+            <img class="cm-v2-event-icon" src="./01_main_hud/modular_parts/03_event_icons_6_locked_bw/event_02_card_pack_album.webp" alt="Card Album" />
+            <span class="cm-v2-event-lv-pill">LV 35</span>
+          </button>
+          <button id="btnEventTreasureDig" type="button" class="cm-v2-event-btn" data-event-id="treasureDig" aria-label="Treasure Dig">
+            <img class="cm-v2-event-icon" src="./01_main_hud/modular_parts/03_event_icons_6_locked_bw/event_03_treasure_dig.webp" alt="Treasure Dig" />
+            <span class="cm-v2-event-lv-pill">LV 50</span>
           </button>
         </div>
 
         <div class="lobby-side-col is-right" id="lobbySideRight">
-          <button id="btnHudInbox" type="button" class="lobby-side-icon-btn" aria-label="Mail">
-            <img class="btn-art" src="./assets/royal_v3/icon_mail.png" alt="Mail" />
-            <span id="badgeInbox" class="side-notif-dot hidden" aria-hidden="true"></span>
+          <button id="btnEventLuckyGift" type="button" class="cm-v2-event-btn" data-event-id="luckyGift" aria-label="Lucky Gift Box">
+            <img class="cm-v2-event-icon" src="./01_main_hud/modular_parts/03_event_icons_6_locked_bw/event_04_lucky_gift_box.webp" alt="Lucky Gift" />
+            <span class="cm-v2-event-lv-pill">LV 75</span>
           </button>
-          <button id="btnHudAchievements" type="button" class="lobby-side-icon-btn" aria-label="Achievements">
-            <img class="btn-art" src="./assets/royal_v3/icon_ranks_trophy.png" alt="Achievements" />
-            <span id="badgeAchievements" class="side-notif-dot hidden" aria-hidden="true"></span>
+          <button id="btnEventGoldenHour" type="button" class="cm-v2-event-btn" data-event-id="goldenHour" aria-label="Golden Hour x2">
+            <img class="cm-v2-event-icon" src="./01_main_hud/modular_parts/03_event_icons_6_locked_bw/event_05_golden_hour_x2.webp" alt="Golden Hour x2" />
+            <span class="cm-v2-event-lv-pill">LV 100</span>
+          </button>
+          <button id="btnEventRoyalVault" type="button" class="cm-v2-event-btn" data-event-id="royalVault" aria-label="Royal Vault">
+            <img class="cm-v2-event-icon" src="./01_main_hud/modular_parts/03_event_icons_6_locked_bw/event_06_royal_vault.webp" alt="Royal Vault" />
+            <span class="cm-v2-event-lv-pill">LV 125</span>
           </button>
         </div>
 
-        <!-- ROYAL V3 5-SLOT BOTTOM NAVIGATION DOCK (baked 3D PLAY button, zero duplicate text!) -->
+        <!-- BOTTOM NAVIGATION DOCK (bottom_hud_play_english.webp — exact order: SHOP | RANK | PLAY | QUESTS | WHEEL) -->
         <nav class="apache-bottom-bar" id="livingBottomNav" dir="ltr" aria-label="Main Navigation">
-          <div class="map-bottom-shell">
-            <img class="bottom-v3-bg" src="./assets/royal_v3/map_hud_bottom_play.png" alt="" />
-            <button id="livingNavShop" type="button" class="nav-sprite-btn slot-shop" aria-label="Shop">
-              <img class="nav-sprite-art" src="./assets/royal_v3/icon_shop_chest.png" alt="Shop" />
-              <span id="lblNavShop" class="nav-slot-label">SHOP</span>
-            </button>
-            <button id="livingNavMissions" type="button" class="nav-sprite-btn slot-missions" aria-label="Missions">
-              <img class="nav-sprite-art" src="./assets/royal_v3/icon_missions_scroll.png" alt="Missions" />
+          <div class="cm-v2-bottom-hud-shell">
+            <img class="cm-v2-bottom-hud-bg" src="./01_main_hud/bottom_hud_play_english.webp" alt="" />
+            <button id="livingNavShop" type="button" class="cm-v2-nav-btn cm-v2-nav-shop" aria-label="Shop"></button>
+            <button id="livingNavLeaderboard" type="button" class="cm-v2-nav-btn cm-v2-nav-rank" aria-label="Rank"></button>
+            <button id="livingPlayBtn" type="button" class="cm-v2-nav-btn cm-v2-nav-play" aria-label="Play Current Level"></button>
+            <button id="livingNavMissions" type="button" class="cm-v2-nav-btn cm-v2-nav-quests" aria-label="Quests">
               <span id="badgeMissions" class="side-notif-dot hidden" aria-hidden="true"></span>
-              <span id="lblNavMissions" class="nav-slot-label">MISSIONS</span>
             </button>
-            <button id="livingPlayBtn" type="button" class="living-play-btn" aria-label="Play Current Stage"></button>
-            <button id="livingNavLeaderboard" type="button" class="nav-sprite-btn slot-ranks" aria-label="Ranks">
-              <img class="nav-sprite-art" src="./assets/royal_v3/icon_ranks_trophy.png" alt="Ranks" />
-              <span id="lblNavRanks" class="nav-slot-label">RANKS</span>
-            </button>
-            <button id="btnEventWheel" type="button" class="nav-sprite-btn slot-spin" aria-label="Lucky Spin">
-              <img class="nav-sprite-art" src="./assets/royal_v3/icon_spin_wheel.png" alt="Spin" />
+            <button id="btnEventWheel" type="button" class="cm-v2-nav-btn cm-v2-nav-wheel" aria-label="Lucky Wheel">
               <span id="badgeWheel" class="side-notif-dot hidden" aria-hidden="true"></span>
-              <span id="lblNavSpin" class="nav-slot-label">SPIN</span>
             </button>
           </div>
         </nav>
       </div>
     </section>
 
-    <!-- 5. GAMEPLAY SCREEN (ROYAL V3 TOP HUD + GIANT 8x10 BOARD + 4-BOOSTER DOCK) -->
+    <!-- 5. GAMEPLAY SCREEN (MASTER V2 BLANK BOARD HUD + GIANT BOARD + 4-BOOSTER DOCK) -->
     <section id="gameScreen" class="screen hidden tod-morning" aria-label="Game Board">
       <header id="gameHudTop" class="game-hud-top-4k" dir="ltr">
-        <img class="hud4k-bg" src="./assets/royal_v3/hud_top_empty.png" onload="this.parentElement.classList.add('is-bg-loaded')" onerror="this.parentElement.classList.add('is-bg-missing')" alt="" />
+        <img class="hud4k-bg" src="./02_board_hud_and_boosters_blank/01_top_board_hud_blank.webp" onload="this.parentElement.classList.add('is-bg-loaded')" onerror="this.parentElement.classList.add('is-bg-missing')" alt="" />
         <div class="hud4k-stage-slot" aria-label="Stage">
           <span id="hudStageLbl" class="hud4k-stage-lbl">LV</span>
           <span id="hudStageDigits" class="hud4k-stage-num">1</span>
@@ -6204,14 +6211,14 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
           <span id="hudScoreVal" class="hud-score-val">0</span>
           <span class="hud-star-track"><span id="hudStarFill" class="hud-star-fill"></span></span>
           <span class="hud-mini-stars">
-            <img id="hudMiniStar1" src="./assets/royal_v3/star_empty.png" alt="" />
-            <img id="hudMiniStar2" src="./assets/royal_v3/star_empty.png" alt="" />
-            <img id="hudMiniStar3" src="./assets/royal_v3/star_empty.png" alt="" />
+            <img id="hudMiniStar1" src="./03_stars_and_fill_bar/star_unlit_empty.webp" alt="" />
+            <img id="hudMiniStar2" src="./03_stars_and_fill_bar/star_unlit_empty.webp" alt="" />
+            <img id="hudMiniStar3" src="./03_stars_and_fill_bar/star_unlit_empty.webp" alt="" />
           </span>
         </div>
 
         <button id="btnGameSettings" type="button" class="hud4k-settings-hitbox" aria-label="Settings & Pause">
-          <img src="./assets/royal_pack/sliced/btn_settings_gear.png" alt="Settings" />
+          <img src="./01_main_hud/modular_parts/01_top_hud_parts/btn_settings_gear.webp" alt="Settings" />
         </button>
       </header>
 
@@ -6224,11 +6231,11 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
 
       <div id="boardStageWrap" class="board-stage-wrap">
         <div id="finaleBanner" class="finale-banner hidden">
-          <div class="ar-game-text" style="font-size:1.25rem;">ROYAL VICTORY!</div>
+          <div class="cm-text-gold-outline" style="font-size:1.25rem;">ROYAL VICTORY!</div>
           <div style="font-size:0.84rem;font-weight:700;color:#e0f2fe;margin-top:4px;">Converting remaining moves into bonuses!</div>
         </div>
         <div id="shuffleBanner" class="finale-banner hidden">
-          <div class="ar-game-text" style="font-size:1.2rem;">SHUFFLING!</div>
+          <div class="cm-text-gold-outline" style="font-size:1.2rem;">SHUFFLING!</div>
           <div style="font-size:0.82rem;font-weight:700;color:#e0f2fe;margin-top:4px;">No moves left — reshuffling board</div>
         </div>
         <div id="stage1TutorialOverlay" class="hidden" aria-live="polite"></div>
@@ -6238,33 +6245,29 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
       </div>
 
       <footer class="game-booster-dock-4k" dir="ltr" role="group" aria-label="In-Stage Boosters">
-        <img class="dock4k-bg" src="./assets/royal_v3/hud_boosters_empty.png" onload="this.parentElement.classList.add('is-bg-loaded')" onerror="this.parentElement.classList.add('is-bg-missing')" alt="" />
+        <img class="dock4k-bg" src="./02_board_hud_and_boosters_blank/02_bottom_booster_bar_blank.webp" onload="this.parentElement.classList.add('is-bg-loaded')" onerror="this.parentElement.classList.add('is-bg-missing')" alt="" />
         <div class="booster-slot-grid">
-          <button id="btnBoosterHammer" type="button" class="booster-btn" data-booster="hammer" aria-label="Smash Hammer">
+          <button id="btnBoosterHammer" type="button" class="booster-btn" data-booster="hammer" aria-label="Royal Hammer">
             <span class="bst-icon-wrap">
-              <img class="bst-icon-img" src="./assets/royal_pack/sliced/bst_hammer.png" data-fallback-emoji="🔨" alt="Hammer" />
-              <span class="cmr-img-emoji-fb" aria-hidden="true">🔨</span>
+              <img class="bst-icon-img" src="./13_standalone_boosters_rewards_wheel/booster_01_hammer.webp" alt="Hammer" />
             </span>
             <span id="cntHammer" class="bst-count">0</span>
           </button>
           <button id="btnBoosterRocket" type="button" class="booster-btn" data-booster="rocket" aria-label="Striped Rocket">
             <span class="bst-icon-wrap">
-              <img class="bst-icon-img" src="./assets/royal_pack/sliced/bst_rocket.png" data-fallback-emoji="🚀" alt="Rocket" />
-              <span class="cmr-img-emoji-fb" aria-hidden="true">🚀</span>
+              <img class="bst-icon-img" src="./13_standalone_boosters_rewards_wheel/booster_02_rocket.webp" alt="Rocket" />
             </span>
             <span id="cntRocket" class="bst-count">0</span>
           </button>
-          <button id="btnBoosterWrapped" type="button" class="booster-btn" data-booster="wrapped" aria-label="Candy Bomb">
+          <button id="btnBoosterWrapped" type="button" class="booster-btn" data-booster="wrapped" aria-label="Sprinkle Bomb">
             <span class="bst-icon-wrap">
-              <img class="bst-icon-img" src="./assets/aistudio/03_booster_candy_bomb_8bfca840.webp" data-fallback-emoji="💣" alt="Bomb" />
-              <span class="cmr-img-emoji-fb" aria-hidden="true">💣</span>
+              <img class="bst-icon-img" src="./13_standalone_boosters_rewards_wheel/booster_03_bomb.webp" alt="Bomb" />
             </span>
             <span id="cntWrapped" class="bst-count">0</span>
           </button>
           <button id="btnBoosterWand" type="button" class="booster-btn" data-booster="wand" aria-label="Magic Wand">
             <span class="bst-icon-wrap">
-              <img class="bst-icon-img" src="./assets/royal_pack/sliced/bst_wand.png" data-fallback-emoji="🪄" alt="Wand" />
-              <span class="cmr-img-emoji-fb" aria-hidden="true">🪄</span>
+              <img class="bst-icon-img" src="./13_standalone_boosters_rewards_wheel/booster_04_wand.webp" alt="Wand" />
             </span>
             <span id="cntWand" class="bst-count">0</span>
           </button>
@@ -6588,28 +6591,25 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         "!": "ui/06_numbers_3d_gold/sym_excl.webp",
       };
 
-      const ROYAL_PACK_FRAMES = new Set(["frame_01", "frame_02", "frame_03", "frame_04", "frame_05"]);
-
-      const AVATAR_LIST = (window.CMRRoyalUI?.AVATARS_10 || []).map((a) => ({
+      const AVATAR_LIST = (window.CMRV2?.AVATARS_20 || (window.CMRRoyalUI?.AVATARS_10 || []).map((a) => ({
         id: a.id,
-        path: `./assets/royal_pack/sliced/${a.file}`,
+        path: `./04_avatars_20_circular_rgba/${a.file}`,
         label: a.nameEn,
         labelAr: a.nameAr,
-      }));
+      })));
 
-      const FRAME_LIST = (window.CMRRoyalUI?.FRAMES_10 || []).map((f) => ({
+      const FRAME_LIST = (window.CMRV2?.FRAMES_15 || (window.CMRRoyalUI?.FRAMES_10 || []).map((f) => ({
         id: f.id,
-        path: ROYAL_PACK_FRAMES.has(f.id) ? `./assets/royal_pack/sliced/${f.file}` : `./assets/ui_sliced/${f.file}`,
+        path: `./05_avatar_frames_15_rgba/${f.file}`,
         label: f.nameEn,
         labelAr: f.nameAr,
-        unlockStage: f.unlockStage,
-        weeklyOnly: f.weeklyOnly,
-      }));
+        unlockLv: f.unlockStage,
+      })));
 
       function isFrameUnlocked(frame) {
+        if (window.CMRV2?.isFrameUnlocked) return window.CMRV2.isFrameUnlocked(frame, player);
         if (window.CMRRoyalUI?.isFrameUnlocked) return window.CMRRoyalUI.isFrameUnlocked(frame, player);
-        if (frame.weeklyOnly) return Boolean(player.weeklyChampionUnlocked);
-        return player.highestStage >= (frame.unlockStage || 1);
+        return player.highestStage >= (frame.unlockLv || frame.unlockStage || 1);
       }
 
       function renderBitmapGoldText(str, heightPx = 20) {
@@ -6799,7 +6799,14 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         const base = defaultPlayer();
         try {
           const raw = localStorage.getItem(SAVE_KEY);
-          if (!raw) return base;
+          if (!raw) {
+            const mapSave = window.CMRV2?.readCmrMapSave?.();
+            if (mapSave) {
+              base.highestStage = Math.max(1, Number(mapSave.level) || 1);
+              base.starsByStage = { ...(mapSave.stars || {}) };
+            }
+            return base;
+          }
           const p = JSON.parse(raw);
           const merged = {
             ...base,
@@ -7083,9 +7090,10 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         player.lastHeartTimestamp = player.lastHeartTs || player.lastHeartTimestamp || Date.now();
         player.lastHeartTs = player.lastHeartTimestamp;
         player.lastActiveTs = Date.now();
-        // Always persist immediately to LocalStorage as instant offline backup
+        // Always persist immediately to LocalStorage as instant offline backup (+ cmr_save for map.html)
         try {
           localStorage.setItem(SAVE_KEY, JSON.stringify(player));
+          window.CMRV2?.writeCmrMapSave?.(player.highestStage, player.starsByStage);
         } catch {}
         // Sync to Firestore users/{uid} when signed in via Firebase Auth
         const fb = window.CMRFB;
@@ -7272,7 +7280,10 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         return LIVING_REALMS[(Math.max(1, realmIndex1Based) - 1) % LIVING_REALMS.length];
       }
 
-      function createFramedAvatarEl(avatarId, frameId, sizePx = 56) {
+      function createFramedAvatarEl(avatarId, frameId, sizePx = 56, levelNum = null) {
+        if (window.CMRV2?.createFramedAvatarV2) {
+          return window.CMRV2.createFramedAvatarV2(avatarId, frameId, sizePx, levelNum);
+        }
         const av = AVATAR_LIST.find((a) => a.id === avatarId) || AVATAR_LIST[0];
         const fr = FRAME_LIST.find((f) => f.id === frameId) || FRAME_LIST[0];
         const wrap = document.createElement("div");
@@ -8399,6 +8410,9 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         $("stageMapScreen").classList.add("hidden");
         $("worldMapScreen").classList.toggle("hidden", normalized !== "worldMap");
         $("gameScreen").classList.toggle("hidden", normalized !== "playing");
+        if (window.CMRV2?.mapBridge) {
+          window.CMRV2.mapBridge.setVisible(normalized === "worldMap");
+        }
 
         if (normalized !== "login") {
           stopStartVideoImmediately();
@@ -8425,13 +8439,17 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         if (normalized === "worldMap") {
           Sound.syncMusic();
           renderLobbyBars();
-          renderWorldMap(true);
+          if (window.CMRV2?.mapBridge) {
+            if (window._cmrPendingMapCompleteStars !== null && window._cmrPendingMapCompleteStars !== undefined) {
+              const starsToAnimate = window._cmrPendingMapCompleteStars;
+              window._cmrPendingMapCompleteStars = null;
+              setTimeout(() => window.CMRV2.mapBridge.completeLevel(starsToAnimate), 120);
+            } else {
+              window.CMRV2.mapBridge.setProgress(player.highestStage, player.starsByStage);
+            }
+          }
           if (!realPlayersOffline && cachedRealPlayers.length === 0 && !realPlayersFetchPromise) {
-            refreshRealPlayersCache(false).then((res) => {
-              if (res && res.ok && activeScreen === "worldMap" && WorldMap4kController.tilesBuilt) {
-                WorldMap4kController.drawFrame(true);
-              }
-            });
+            refreshRealPlayersCache(false).catch(() => {});
           }
         } else if (normalized === "playing") {
           Sound.syncMusic();
@@ -8591,16 +8609,26 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
 
       function applyProgressiveLobbyUnlocks() {
         const level = Math.max(1, Number(player.highestStage) || 1);
-        // Unlock each secondary feature only after the player has cleared its introduction level.
-        const gates = [
-          ["livingNavShop", 3],       // Shop after clearing Stage 2
-          ["livingNavMissions", 4],   // Daily Missions after clearing Stage 3
-          ["btnEventWheel", 6],       // Lucky Spin after clearing Stage 5
-          ["btnHudTeam", 11],         // Royal Team after clearing Stage 10
-        ];
-        for (const [id, requiredLevel] of gates) {
-          const button = $(id);
-          if (button) button.classList.toggle("hidden", level < requiredLevel);
+        // Bottom nav icons stay visible & clickable to match bottom_hud_play_english.webp artwork.
+        // The 6 side events swap dynamically between locked B&W+padlock and full-color unlocked sprites.
+        if (window.CMRV2?.SIDE_EVENTS_6) {
+          for (const ev of window.CMRV2.SIDE_EVENTS_6) {
+            const btn = $(ev.btnId);
+            if (!btn) continue;
+            const unlocked = level >= ev.unlockLevel;
+            btn.classList.toggle("is-unlocked", unlocked);
+            const img = btn.querySelector("img.cm-v2-event-icon");
+            if (img) {
+              const targetSrc = unlocked ? ev.unlockedSrc : ev.lockedSrc;
+              if (img.getAttribute("src") !== targetSrc) img.src = targetSrc;
+            }
+            const pill = btn.querySelector(".cm-v2-event-lv-pill");
+            if (pill) {
+              pill.textContent = unlocked
+                ? (player.lang === "ar" ? "مفتوح" : "OPEN")
+                : (player.lang === "ar" ? `م ${ev.unlockLevel}` : `LV ${ev.unlockLevel}`);
+            }
+          }
         }
       }
 
@@ -8608,33 +8636,33 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         syncHearts();
         applyProgressiveLobbyUnlocks();
         applyLanguageDirection();
-        const lvEl = $("livingPlayerLv");
-        const nmEl = $("livingPlayerName");
         const heartsEl = $("livingHeartsVal");
         const coinsEl = $("livingCoinsVal");
+        const starsEl = $("livingStarsVal");
         const gemsEl = $("livingGemsVal");
-        const avImg = $("livingAvatarImg");
-        const pinAvImg = $("worldMapPinAvatar");
-        const av = AVATAR_LIST.find((a) => a.id === player.avatarId) || AVATAR_LIST[0];
+        const profileMount = $("livingProfileAvatarMount");
         const profilePhoto = getSafeProfilePhotoUrl(player.photoURL);
-        const avatarSrc = profilePhoto || av?.path || "./icon-192.png";
-        if (avImg && avImg.getAttribute("src") !== avatarSrc) avImg.src = avatarSrc;
-        if (pinAvImg) {
-          const pinPhotoKey = profilePhoto ? `photo:${profilePhoto}` : `avatar:${av?.id || "default"}`;
-          if (pinAvImg.dataset.pinPhotoKey !== pinPhotoKey) {
-            pinAvImg.dataset.pinPhotoKey = pinPhotoKey;
-            pinAvImg.src = avatarSrc;
+        if (profileMount && window.CMRV2?.createFramedAvatarV2) {
+          const sig = `${player.avatarId}|${player.frameId}|${player.highestStage}|${profilePhoto}`;
+          if (profileMount.dataset.v2Sig !== sig) {
+            profileMount.dataset.v2Sig = sig;
+            const built = window.CMRV2.createFramedAvatarV2(player.avatarId, player.frameId, 96, player.highestStage, profilePhoto);
+            profileMount.innerHTML = built.innerHTML;
           }
         }
-        if (lvEl) lvEl.textContent = `LV. ${player.highestStage}`;
-        if (nmEl) nmEl.textContent = String(player.name || "Royal Hero").slice(0, 28);
         if (heartsEl) {
           heartsEl.textContent = hasUnlimitedHearts() ? "∞" : `${player.hearts}`;
         }
         if (coinsEl) coinsEl.textContent = fmtNum(player.coins);
+        if (starsEl) {
+          const totalStars = window.CMRV2?.computeTotalStars
+            ? window.CMRV2.computeTotalStars(player.starsByStage)
+            : Object.values(player.starsByStage || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+          starsEl.textContent = fmtNum(totalStars);
+        }
         if (gemsEl) gemsEl.textContent = fmtNum(player.gems);
 
-        // Red notification dot ONLY on Mail, Achievements, Daily Gift, Missions, Lucky Spin when ready/unread
+        // Red notification dot ONLY on Missions & Lucky Wheel when ready
         const alerts = window.CMRRoyalUI
           ? window.CMRRoyalUI.computeAlertBadges(player, Date.now())
           : { missions: false, achievements: false, inbox: false, luckySpin: false, dailyGift: false };
@@ -8643,14 +8671,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
           if (el) el.classList.toggle("hidden", !show);
         };
         toggleAlert("badgeMissions", alerts.missions);
-        toggleAlert("badgeAchievements", alerts.achievements);
-        toggleAlert("badgeInbox", alerts.inbox);
         toggleAlert("badgeWheel", alerts.luckySpin);
-        const today = new Date().toISOString().slice(0, 10);
-        const dailyReady = alerts.dailyGift !== undefined ? alerts.dailyGift : player.lastDailyClaim !== today;
-        toggleAlert("badgeDaily", dailyReady);
-        const dailyBtn = $("btnDailyGift");
-        if (dailyBtn) dailyBtn.classList.toggle("has-unclaimed-reward", Boolean(dailyReady));
       }
 
       function renderLobbyBars() {
@@ -9867,7 +9888,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
           // Spinning wheel disk sits BEHIND the hollow circular frame cutout (z-index: 1 < 3)
           const disk = document.createElement("img");
           disk.id = "luckyWheelDisk";
-          disk.src = "./assets/royal_pack/03_sheets_and_sprites_from_user/sprite_lucky_wheel_8slice.webp";
+          disk.src = "./13_standalone_boosters_rewards_wheel/lucky_wheel_8_slices_blank_rgba.webp";
           disk.alt = rtl ? "عجلة الحظ" : "Lucky Spin Wheel";
           disk.style.cssText = `position:absolute;left:49.64%;top:53.57%;width:63.5%;aspect-ratio:1/1;object-fit:contain;transform:translate(-50%,-50%) rotate(${wheelCurAngle}deg) translateZ(0);transition:transform 3.4s cubic-bezier(0.12, 0.85, 0.15, 1);z-index:1;pointer-events:none;will-change:transform;`;
           frame.appendChild(disk);
@@ -10258,6 +10279,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
       let profileAvOffset = 0;
       let profileFrOffset = 0;
       function openProfileModal() {
+        if (typeof openProfileHubV2 === "function") return openProfileHubV2();
         const rtl = isRtlLanguageActive();
         openModal("", (body) => {
           const frame = createPopupFrame(
@@ -11427,7 +11449,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
           const img = $(`hudMiniStar${i + 1}`);
           const unlocked = score >= marks[i];
           if (img) {
-            img.src = unlocked ? "./assets/royal_v3/star_gold.png" : "./assets/royal_v3/star_empty.png";
+            img.src = unlocked ? "./03_stars_and_fill_bar/star_lit_gold.webp" : "./03_stars_and_fill_bar/star_unlit_empty.webp";
             if (unlocked && !game._poppedStars[i]) {
               game._poppedStars[i] = true;
               img.classList.remove("is-star-pop");
@@ -12715,132 +12737,102 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         const prep = prepareDeterministicStage(sNum);
         const cfg = prep.cfg;
         const selectedBoosters = new Set();
+        const isAr = (player.lang === "ar");
 
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_level_start.webp",
-            685,
-            1176,
-            { left: "87%", top: "14.8%", width: "12%", height: "7.8%" },
+            "./00_production_blank_ready/22_level_start_blank_notext.jpg",
+            756,
+            1344,
+            { left: "73.2%", top: "16.8%", width: "7.8%", height: "4.6%" },
             closeModal,
-            `${uiT("level")} ${sNum}`
+            ""
           );
 
-          // Localized section headers when non-English language is active
-          if (player.lang && player.lang !== "en") {
-            const gHdr = document.createElement("div");
-            gHdr.style.cssText = "position:absolute;left:31%;top:28.5%;width:38%;height:4.2%;display:flex;align-items:center;justify-content:center;background:#4c1d95;border-radius:999px;z-index:8;pointer-events:none;";
-            gHdr.innerHTML = `<span class="royal-gold-text" style="font-size:11.5px;white-space:nowrap;">${uiT("goals")}</span>`;
-            frame.appendChild(gHdr);
+          // Top crystal ribbon: localized LEVEL <N>
+          const ribTitle = document.createElement("div");
+          ribTitle.className = "cm-v2-screen-ribbon-text cm-text-gold-outline";
+          ribTitle.style.cssText = "top:21.3%;width:48%;font-size:clamp(18px,5.2vw,24px);";
+          ribTitle.textContent = isAr ? `المستوى ${sNum}` : `LEVEL ${sNum}`;
+          frame.appendChild(ribTitle);
 
-            const bHdr = document.createElement("div");
-            bHdr.style.cssText = "position:absolute;left:29%;top:56.4%;width:42%;height:4.2%;display:flex;align-items:center;justify-content:center;background:#4c1d95;border-radius:999px;z-index:8;pointer-events:none;";
-            bHdr.innerHTML = `<span class="royal-gold-text" style="font-size:11.5px;white-space:nowrap;">${uiT("boosters")}</span>`;
-            frame.appendChild(bHdr);
-          }
-
-          // Soft Win Streak badge: show the active consecutive-win reward before Play.
-          const streakCount = Math.max(0, Number(player.winStreak) || 0);
-          const streakRewardLabel = streakCount >= 4
-            ? "Striped + Wrapped + Color Bomb"
-            : streakCount === 3
-            ? "Striped + Wrapped"
-            : streakCount === 2
-            ? "1 Striped Candy"
-            : "Win 1 level to start your streak";
-          const streakBadge = document.createElement("div");
-          streakBadge.className = "cmr-win-streak-preview";
-          streakBadge.style.cssText = "position:absolute;left:16%;top:22.2%;width:68%;min-height:5.4%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 9px;border-radius:999px;border:1px solid rgba(251,191,36,0.48);background:linear-gradient(90deg,rgba(60,24,112,0.82),rgba(111,54,160,0.78),rgba(60,24,112,0.82));box-shadow:0 2px 10px rgba(12,4,35,0.3);z-index:8;pointer-events:none;text-align:center;";
-          streakBadge.innerHTML = `
-            <span style="font-size:10px;font-weight:900;color:#fde68a;white-space:nowrap;">🔥 ${streakCount} WIN STREAK</span>
-            <span style="font-size:9px;font-weight:800;color:#fff;opacity:0.96;white-space:nowrap;">${streakRewardLabel}</span>
-          `;
-          frame.appendChild(streakBadge);
-
-          // Top recessed dark-violet GOALS window (moves pill + up to 2 goal icons)
+          // Big dark-indigo oval (top:35.2%..48.6%, cx:50%, cy:41.9%): moves + active goals
           const goalsBox = document.createElement("div");
-          goalsBox.style.cssText = "position:absolute;left:13%;top:34.6%;width:74%;height:14.8%;display:flex;align-items:center;justify-content:space-evenly;gap:8px;padding:0 10px;z-index:8;pointer-events:none;";
+          goalsBox.style.cssText = "position:absolute;left:22%;top:35.4%;width:56%;height:13.0%;display:flex;align-items:center;justify-content:space-evenly;gap:8px;padding:0 10px;z-index:8;pointer-events:none;";
 
           const movesPill = document.createElement("div");
-          movesPill.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:56px;height:54px;padding:4px 8px;border-radius:12px;background:rgba(46,16,101,0.72);gap:2px;";
+          movesPill.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:48px;gap:2px;";
           movesPill.innerHTML = `
-            <span class="royal-gold-text" style="font-size:21px;line-height:1;">${cfg.moves}</span>
-            <span style="font-size:9px;font-weight:700;color:#fde68a;letter-spacing:0.04em;line-height:1;">${uiT("moves")}</span>
+            <span class="cm-num-white" style="font-size:clamp(22px,6vw,28px);line-height:1;">${cfg.moves}</span>
+            <span class="cm-text-gold" style="font-size:10px;line-height:1;">${isAr ? "حركات" : "MOVES"}</span>
           `;
           goalsBox.appendChild(movesPill);
 
           for (const g of cfg.goals.slice(0, 2)) {
             const slot = document.createElement("div");
-            slot.style.cssText = "position:relative;width:54px;height:54px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:12px;background:rgba(46,16,101,0.52);";
+            slot.style.cssText = "position:relative;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(12,18,52,0.42);";
             const gUrl = getUrl(g.sprite);
-            const gArtHtml = g.kind === "clear_underlay" ? `<span aria-label="Jelly" style="font-size:28px;color:#facc15;">◆</span>` : renderGoalBlockerHtml(gUrl, g.id, "78%");
+            const gArtHtml = g.kind === "clear_underlay" ? `<span aria-label="Jelly" style="font-size:26px;color:#facc15;">◆</span>` : renderGoalBlockerHtml(gUrl, g.id, "78%");
             slot.innerHTML = `
               ${gArtHtml}
-              <span class="royal-gold-text" style="position:absolute;right:3px;bottom:2px;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;">${g.target}</span>
+              <span class="cm-num-gold" style="position:absolute;right:2px;bottom:0;font-size:13px;line-height:1;">${g.target}</span>
             `;
             goalsBox.appendChild(slot);
           }
           frame.appendChild(goalsBox);
 
-          // Bottom recessed dark-violet BOOSTERS window (3 toggleable pre-game boosters)
-          const bstBox = document.createElement("div");
-          bstBox.style.cssText = "position:absolute;left:13%;top:61.6%;width:74%;height:15.6%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:4px 10px;z-index:9;";
+          // 3 circular dark-indigo pre-game booster slots (exact centers: 28.1%, 50.0%, 71.9% at top:56.0%..64.1%)
           const preDefs = [
-            { id: "rocket", label: "Rocket", img: "./assets/royal_pack/sliced/bst_rocket.png", emoji: "🚀" },
-            { id: "wrapped", label: "Bomb", img: "./assets/aistudio/03_booster_candy_bomb_8bfca840.webp", emoji: "💣" },
-            { id: "wand", label: "Wand", img: "./assets/royal_pack/sliced/bst_wand.png", emoji: "🪄" },
+            { id: "rocket", left: "28.1%", label: "Rocket", img: "./13_standalone_boosters_rewards_wheel/booster_02_rocket.webp" },
+            { id: "wrapped", left: "50.0%", label: "Bomb", img: "./13_standalone_boosters_rewards_wheel/booster_03_bomb.webp" },
+            { id: "wand", left: "71.9%", label: "Wand", img: "./13_standalone_boosters_rewards_wheel/booster_04_wand.webp" },
           ];
           preDefs.forEach((bd) => {
-            const count = player.boosters[bd.id] || 0;
+            const count = Math.max(0, Number(player.boosters[bd.id]) || 0);
             const btn = document.createElement("button");
             btn.type = "button";
             btn.dataset.preBooster = bd.id;
             btn.setAttribute("aria-label", `${bd.label} (${count})`);
-            btn.style.cssText = "position:relative;width:100%;height:100%;border-radius:14px;border:none;outline:none;background:rgba(46,16,101,0.56);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;transition:transform 0.15s,box-shadow 0.15s;";
+            btn.style.cssText = `position:absolute;left:${bd.left};top:60.1%;width:13.8%;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;border:2px solid transparent;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:9;padding:0;transition:transform 0.14s ease,border-color 0.14s ease,box-shadow 0.14s ease;`;
             btn.innerHTML = `
-              <img class="pre-bst-art" src="${bd.img}" data-fallback-emoji="${bd.emoji}" style="width:68%;height:68%;object-fit:contain;display:block;transition:filter 0.15s;" alt="${bd.label}" />
-              <span class="cmr-img-emoji-fb" aria-hidden="true">${bd.emoji}</span>
-              <span style="position:absolute;right:5px;bottom:4px;min-width:20px;height:18px;padding:0 5px;border-radius:999px;background:rgba(20,7,46,0.92);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1;pointer-events:none;"><span class="royal-gold-text" style="font-size:11px;line-height:1;">${count}</span></span>
+              <img class="pre-bst-art" src="${bd.img}" style="width:82%;height:82%;object-fit:contain;display:block;pointer-events:none;" alt="${bd.label}" />
+              <span style="position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:url('${count > 0 ? "./02_board_hud_and_boosters_blank/03_booster_count_circle_blank.webp" : "./02_board_hud_and_boosters_blank/04_booster_plus_button.webp"}') center/contain no-repeat;pointer-events:none;">
+                ${count > 0 ? `<span class="cm-num-white" style="font-size:10px;line-height:1;">${count}</span>` : ""}
+              </span>
             `;
             btn.onclick = () => {
               Sound.click();
               if (count <= 0) {
-                showToast(player.lang === "ar" ? "نفدت المساعدات! قم بزيارة المتجر." : "Out of boosters! Visit Shop to get more.");
+                showToast(isAr ? "نفدت المساعدات! قم بزيارة المتجر." : "Out of boosters! Visit Shop to get more.");
                 return;
               }
-              const art = btn.querySelector(".pre-bst-art");
               if (selectedBoosters.has(bd.id)) {
                 selectedBoosters.delete(bd.id);
-                if (art) art.style.filter = "drop-shadow(0 2px 4px rgba(15,23,42,0.55))";
-                btn.style.borderColor = "rgba(250,204,21,0.75)";
+                btn.style.borderColor = "transparent";
                 btn.style.boxShadow = "none";
-                btn.style.transform = "scale(1)";
+                btn.style.transform = "translate(-50%,-50%) scale(1)";
               } else {
                 selectedBoosters.add(bd.id);
-                if (art) art.style.filter = "drop-shadow(0 0 10px rgba(250,204,21,0.95))";
                 btn.style.borderColor = "#fde047";
-                btn.style.boxShadow = "0 0 14px rgba(250,204,21,0.55)";
-                btn.style.transform = "scale(1.06)";
+                btn.style.boxShadow = "0 0 14px rgba(250,204,21,0.75)";
+                btn.style.transform = "translate(-50%,-50%) scale(1.08)";
               }
             };
-            bstBox.appendChild(btn);
+            frame.appendChild(btn);
           });
-          frame.appendChild(bstBox);
 
-          // PLAY Hitbox — always clearly visible emerald-gold button
+          // Bottom emerald button (left:29.4%, top:69.7%, width:41.2%, height:7.0%)
           const playBtn = document.createElement("button");
           playBtn.type = "button";
-          playBtn.className = "popup-hitbox prelevel-play-btn";
+          playBtn.className = "popup-hitbox prelevel-play-btn cmr-btn-juice";
           playBtn.setAttribute("aria-label", uiT("play"));
-          playBtn.style.cssText = "left:24%;top:82%;width:52%;height:9.8%;border-radius:999px;display:flex;align-items:center;justify-content:center;";
-          if (player.lang && player.lang !== "en") {
-            playBtn.innerHTML = `<span style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-family: MSJawhara, sans-serif;font-size:19px;color:#fffef2;text-shadow:0 2px 0 #14532d;line-height:1;">${uiT("play").toUpperCase()}</span>`;
-          }
+          playBtn.style.cssText = "left:29.4%;top:69.7%;width:41.2%;height:7.0%;border-radius:16px;display:flex;align-items:center;justify-content:center;";
+          playBtn.innerHTML = `<span class="cm-v2-btn-label cm-text-white-green" style="font-size:clamp(18px,5.2vw,24px);">${isAr ? "العب" : "PLAY"}</span>`;
           playBtn.onclick = () => {
             Sound.click();
             syncHearts();
             if (player.hearts <= 0 && !hasUnlimitedHearts()) {
-              showToast(player.lang === "ar" ? "نفدت القلوب! أعد التعبئة من المتجر." : "No Hearts left! Refill from the Shop.");
+              showToast(isAr ? "نفدت القلوب! أعد التعبئة من المتجر." : "No Hearts left! Refill from the Shop.");
               openShopModal("hearts");
               return;
             }
@@ -12977,6 +12969,17 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         }
 
         game.board = board;
+        const entryGoalsHtml = (cfg.goals || []).slice(0, 3).map((g) => {
+          const gUrl = getUrl(g.sprite);
+          const art = g.kind === "clear_underlay"
+            ? `<span style="font-size:32px;color:#facc15;">◆</span>`
+            : renderGoalBlockerHtml(gUrl, g.id, "44px");
+          return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;">${art}<span class="cm-num-white" style="font-size:15px;line-height:1;">${g.target}</span></div>`;
+        }).join("");
+        const entryOverlay = window.CMRV2?.showBoardEntryOverlay
+          ? window.CMRV2.showBoardEntryOverlay(stageNum, entryGoalsHtml, player.lang || "en")
+          : null;
+        if (entryOverlay) entryOverlay.setProgress(25);
         showScreen("playing");
         resizeBoardCanvas();
         updateGameHud();
@@ -12984,6 +12987,11 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
 
         // Smart Image Preloader: decode board sprites & background before unlocking swipes
         await preloadStageAssets(cfg, board, bgUrl);
+        if (entryOverlay) {
+          entryOverlay.setProgress(100);
+          await sleep(180);
+          entryOverlay.close();
+        }
         if (game.stageRunId !== myRunId) return;
 
         // Collect open cells for pre-level & win-streak starting boosters
@@ -13318,6 +13326,7 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
           if (!el) return;
           const n = Math.max(0, Number(val) || 0);
           el.textContent = n > 0 ? String(n) : "+";
+          el.classList.toggle("is-empty-plus", n <= 0);
         };
         setCnt("cntHammer", player.boosters.hammer);
         setCnt("cntRocket", player.boosters.rocket);
@@ -15900,127 +15909,121 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
 
       function openVictoryModal(earnedStars, rewCoins, rewGems, unlockedNewLivingRealm) {
         const cleanStars = Math.max(1, Math.min(3, Number(earnedStars) || 1));
-        const coinImg = "./assets/map/ui/icon_coin.png";
-        const gemImg = "./assets/map/ui/icon_gem.png";
+        const isAr = (player.lang === "ar");
         let curCoinsRew = Math.max(0, Number(rewCoins) || 0);
         let curGemsRew = Math.max(0, Number(rewGems) || 0);
 
         openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_royal_victory.webp",
-            691,
-            1177,
-            null,
-            null,
-            (player.lang && player.lang !== "en") ? uiT("royalVictory") : ""
-          );
-
-          // 3 Tilted Star Sockets matching scr_royal_victory.webp: ONLY earned stars drop in staggered 300ms
-          const starSockets = [
-            { left: "13.0%", top: "41.0%", width: "23.0%", height: "14.5%", tilt: "-15deg" },
-            { left: "35.8%", top: "36.2%", width: "26.5%", height: "15.0%", tilt: "0deg" },
-            { left: "65.8%", top: "42.5%", width: "20.5%", height: "12.8%", tilt: "15deg" },
-          ];
-          const starEls = [];
-          starSockets.forEach((box, idx) => {
-            if (idx >= cleanStars) return; // Unearned sockets stay empty
-            const wrap = document.createElement("div");
-            wrap.style.cssText = `position:absolute;left:${box.left};top:${box.top};width:${box.width};height:${box.height};--star-tilt:${box.tilt};display:flex;align-items:center;justify-content:center;z-index:8;pointer-events:none;`;
-            const burst = document.createElement("img");
-            burst.className = "victory-star-burst";
-            burst.src = "./assets/star_burst_ring.webp";
-            burst.alt = "";
-            const star = document.createElement("img");
-            star.className = "victory-star-gold";
-            star.src = "./assets/royal_pack/sliced/victory_star_gold.webp";
-            star.alt = `Star ${idx + 1}`;
-            wrap.appendChild(burst);
-            wrap.appendChild(star);
-            frame.appendChild(wrap);
-            starEls.push({ star, burst });
-          });
-
-          for (let s = 0; s < starEls.length; s++) {
-            setTimeout(() => {
-              const slot = starEls[s];
-              if (!slot || !slot.star.isConnected) return;
-              slot.burst.classList.add("is-flashing");
-              slot.star.classList.add("is-slammed");
-              Sound.pop(s + 2);
-              triggerHaptic(20);
-            }, 160 + s * 300);
-          }
-
-          // Dark-violet recessed Reward & Score Box inside scr_royal_victory.webp
-          const rewardWell = document.createElement("div");
-          rewardWell.style.cssText = "position:absolute;left:13.0%;top:61.8%;width:75.0%;height:14.8%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px 10px;z-index:8;";
-
-          const scoreRow = document.createElement("div");
-          scoreRow.style.cssText = "display:flex;align-items:center;justify-content:center;gap:6px;";
-          scoreRow.innerHTML = `<span class="royal-gold-text" style="font-size:13px;">${uiT("score")}:</span><span class="royal-gold-text" style="font-size:16px;">${fmtNum(game.score || 0)}</span>`;
-          rewardWell.appendChild(scoreRow);
-
-          const lootRow = document.createElement("div");
-          lootRow.style.cssText = "display:flex;align-items:center;justify-content:center;gap:14px;width:100%;";
-          lootRow.innerHTML = `
-            <div style="display:flex;align-items:center;gap:5px;">
-              <img src="${coinImg}" style="width:28px;height:28px;object-fit:contain;" alt="Coins" />
-              <span id="victoryCoinsVal" class="royal-gold-text" style="font-size:15px;line-height:1;">+${curCoinsRew}</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;">
-              <img src="${gemImg}" style="width:28px;height:28px;object-fit:contain;" alt="Gems" />
-              <span id="victoryGemsVal" class="royal-gold-text" style="font-size:15px;line-height:1;">+${curGemsRew}</span>
-            </div>
-          `;
-
-          if (!game.victoryAdDoubled && (curCoinsRew > 0 || curGemsRew > 0)) {
-            const dblBtn = document.createElement("button");
-            dblBtn.type = "button";
-            dblBtn.className = "popup-mini-btn is-gold";
-            dblBtn.textContent = uiT("x2Ad");
-            dblBtn.onclick = () => {
+            "./00_production_blank_ready/18_victory_screen_blank_notext.jpg",
+            756,
+            1344,
+            { left: "85.8%", top: "20.3%", width: "8.7%", height: "5.4%" },
+            () => {
               Sound.click();
-              openRewardedAdModal("x2 Victory Rewards", () => {
-                if (game.victoryAdDoubled) return;
-                game.victoryAdDoubled = true;
-                player.coins += curCoinsRew;
-                player.gems += curGemsRew;
-                savePlayer();
-                renderLobbyBars();
-                const cEl = $("victoryCoinsVal");
-                const gEl = $("victoryGemsVal");
-                if (cEl) cEl.textContent = `+${curCoinsRew * 2}`;
-                if (gEl) gEl.textContent = `+${curGemsRew * 2}`;
-                dblBtn.remove();
-                Sound.coinsGemsCollect();
-                showToast(`+${curCoinsRew} Coins, +${curGemsRew} Gems!`);
-              });
-            };
-            lootRow.appendChild(dblBtn);
-          }
-          rewardWell.appendChild(lootRow);
-          frame.appendChild(rewardWell);
+              closeModal();
+              showScreen("worldMap");
+            },
+            ""
+          );
+          frame.classList.add("cm-v2-victory-stage");
 
-          // NEXT LEVEL Hitbox
+          // Top golden ribbon (blank): localized VICTORY! / فوز ساحق!
+          const ribTitle = document.createElement("div");
+          ribTitle.className = "cm-v2-screen-ribbon-text cm-text-gold-outline";
+          ribTitle.style.cssText = "top:20.5%;width:48%;font-size:clamp(20px,5.8vw,28px);";
+          ribTitle.textContent = isAr ? "فوز ساحق!" : "VICTORY!";
+          frame.appendChild(ribTitle);
+
+          // Transparent .webm stars animation at EXACT measured coordinates:
+          // left: 51.1%; top: 39.2%; width: 78%; transform: translate(-50%, -50%); z-index: 20;
+          const v = document.createElement("video");
+          v.src = `./assets/stars_${cleanStars}.webm`;
+          v.muted = true;
+          v.playsInline = true;
+          v.autoplay = true;
+          v.className = "cm-victory-stars-video";
+          v.style.cssText = "position:absolute;left:51.1%;top:39.2%;width:78%;height:auto;transform:translate(-50%,-50%);pointer-events:none;z-index:20;";
+          v.onerror = () => {
+            v.remove();
+            const fb = document.createElement("div");
+            fb.className = "cm-v2-victory-fallback-stars";
+            for (let i = 0; i < 3; i++) {
+              const img = document.createElement("img");
+              img.src = i < cleanStars ? "./03_stars_and_fill_bar/star_lit_gold.webp" : "./03_stars_and_fill_bar/star_unlit_empty.webp";
+              if (i === 1) img.className = "is-center";
+              img.alt = "";
+              fb.appendChild(img);
+            }
+            frame.appendChild(fb);
+          };
+          frame.appendChild(v);
+
+          // Lower indigo panel (blank): SCORE: + live score at top:59.5%
+          const scoreWrap = document.createElement("div");
+          scoreWrap.style.cssText = "position:absolute;left:50%;top:59.6%;width:68%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:8px;z-index:15;pointer-events:none;";
+          scoreWrap.innerHTML = `<span class="cm-text-gold" style="font-size:clamp(14px,3.8vw,18px);">${isAr ? "النتيجة:" : "SCORE:"}</span><span class="cm-num-gold" style="font-size:clamp(20px,5.5vw,26px);">${fmtNum(game.score || 0)}</span>`;
+          frame.appendChild(scoreWrap);
+
+          // Coin reward +N centered inside the empty pill next to coin stack (left:45.5%..66.7%, cy:66.3%)
+          const coinPill = document.createElement("div");
+          coinPill.id = "victoryCoinsVal";
+          coinPill.className = "cm-num-gold";
+          coinPill.style.cssText = "position:absolute;left:56.1%;top:66.3%;width:21%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-size:clamp(16px,4.5vw,22px);z-index:15;pointer-events:none;";
+          coinPill.textContent = `+${curCoinsRew}`;
+          frame.appendChild(coinPill);
+
+          // Gem reward badge cleanly placed beside the coin pill
+          if (curGemsRew > 0) {
+            const gemPill = document.createElement("div");
+            gemPill.style.cssText = "position:absolute;left:76%;top:66.3%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:3px;z-index:15;pointer-events:none;";
+            gemPill.innerHTML = `<img src="./13_standalone_boosters_rewards_wheel/reward_02_diamond_gem.webp" style="width:20px;height:20px;object-fit:contain;" alt="Gems" /><span id="victoryGemsVal" class="cm-num-gold" style="font-size:clamp(14px,3.8vw,18px);">+${curGemsRew}</span>`;
+            frame.appendChild(gemPill);
+          }
+
+          // Bottom-left blank emerald button: NEXT / التالي
           const nextBtn = document.createElement("button");
           nextBtn.type = "button";
-          nextBtn.className = "popup-hitbox";
-          nextBtn.setAttribute("aria-label", uiT("nextLevel"));
-          nextBtn.style.cssText = "left:22%;top:82.0%;width:56%;height:9.6%;border-radius:999px;";
-          if (player.lang && player.lang !== "en") {
-            nextBtn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:16px;background:rgba(22,163,74,0.92);border-radius:999px;border:2px solid #fde047;">${uiT("nextLevel")}</span>`;
-          }
+          nextBtn.className = "popup-hitbox cmr-btn-juice";
+          nextBtn.setAttribute("aria-label", isAr ? "التالي" : "NEXT");
+          nextBtn.style.cssText = "left:14.2%;top:74.7%;width:31.7%;height:5.8%;border-radius:14px;display:flex;align-items:center;justify-content:center;";
+          nextBtn.innerHTML = `<span class="cm-v2-btn-label cm-text-white-green" style="font-size:clamp(16px,4.5vw,21px);">${isAr ? "التالي" : "NEXT"}</span>`;
           nextBtn.onclick = () => {
             Sound.click();
+            if (v && v.parentElement) v.remove();
             closeModal();
             showScreen("worldMap");
-            setTimeout(() => {
-              if (activeScreen === "worldMap" && $("modalBackdrop")?.classList.contains("hidden")) {
-                claimNextPassedRoadChest();
-              }
-            }, 360);
           };
           frame.appendChild(nextBtn);
+
+          // Bottom-right blank gold button (film icon intact): x2 COINS / مضاعفة
+          const dblBtn = document.createElement("button");
+          dblBtn.type = "button";
+          dblBtn.className = "popup-hitbox cmr-btn-juice";
+          dblBtn.setAttribute("aria-label", isAr ? "مضاعفة العملات" : "x2 COINS");
+          dblBtn.style.cssText = "left:53.7%;top:74.7%;width:31.7%;height:5.8%;border-radius:14px;display:flex;align-items:center;justify-content:center;";
+          dblBtn.innerHTML = `<span class="cm-v2-btn-label cm-text-white-gold-btn" style="padding-left:22%;font-size:clamp(11px,3.1vw,14px);">${isAr ? "×2 عملات" : "x2 COINS"}</span>`;
+          dblBtn.onclick = () => {
+            Sound.click();
+            if (game.victoryAdDoubled) return;
+            openRewardedAdModal("x2 Victory Rewards", () => {
+              if (game.victoryAdDoubled) return;
+              game.victoryAdDoubled = true;
+              player.coins += curCoinsRew;
+              player.gems += curGemsRew;
+              savePlayer();
+              renderLobbyBars();
+              const cEl = $("victoryCoinsVal");
+              const gEl = $("victoryGemsVal");
+              if (cEl) cEl.textContent = `+${curCoinsRew * 2}`;
+              if (gEl) gEl.textContent = `+${curGemsRew * 2}`;
+              dblBtn.style.opacity = "0.55";
+              dblBtn.disabled = true;
+              Sound.coinsGemsCollect();
+              showToast(`+${curCoinsRew} Coins, +${curGemsRew} Gems!`);
+            });
+          };
+          frame.appendChild(dblBtn);
 
           body.appendChild(frame);
         }, { imagePopup: true, closable: false, hall: "crystal" });
@@ -16152,8 +16155,12 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         player.starsByStage[game.stageNumber] = Math.max(player.starsByStage[game.stageNumber] || 0, earnedStars);
         ProgressStore.recordWin(game.stageNumber, earnedStars, game.score || 0);
         const prevHighest = player.highestStage;
-        if (game.stageNumber >= player.highestStage) {
+        const beatCurrentLevel = game.stageNumber >= prevHighest;
+        if (beatCurrentLevel) {
           player.highestStage = game.stageNumber + 1;
+          window._cmrPendingMapCompleteStars = earnedStars;
+        } else {
+          window._cmrPendingMapCompleteStars = null;
         }
         const nextRealm = window.CMRStorybook
           ? window.CMRStorybook.getKingdomForStage(player.highestStage)
@@ -16170,6 +16177,10 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         }
         savePlayer();
 
+        if (window.CMRV2?.playBlankBanner) {
+          await window.CMRV2.playBlankBanner("win", player.lang || "en", 1300);
+        }
+        if (game.stageRunId !== runId) return;
         openVictoryModal(earnedStars, rewCoins, rewGems, unlockedNewLivingRealm);
       }
 
@@ -16186,38 +16197,59 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         player.failCount[fk] = (Number(player.failCount[fk]) || 0) + 1;
         savePlayer();
 
-        openModal("", (body) => {
+        const isAr = (player.lang === "ar");
+        const showDefeatModal = () => openModal("", (body) => {
           const frame = createPopupFrame(
-            "./assets/royal_pack/02_screens_transparent/scr_out_of_moves.webp",
-            687,
-            1192,
-            { left: "87%", top: "15.6%", width: "12%", height: "7.8%" },
+            "./00_production_blank_ready/20_out_of_moves_blank_notext.jpg",
+            756,
+            1344,
+            { left: "84.9%", top: "22.0%", width: "9.8%", height: "4.8%" },
             () => { Sound.click(); closeModal(); showScreen("worldMap"); },
-            (player.lang && player.lang !== "en") ? uiT("noMovesLeft") : ""
+            ""
           );
 
-          // Remaining goals mini-strip cleanly placed below cracked crystal heart
-          const remGoals = (game.goals || []).filter((g) => g.remaining > 0);
-          const remStrip = document.createElement("div");
-          remStrip.style.cssText = "position:absolute;left:15%;top:55.0%;width:70%;height:4.4%;display:flex;align-items:center;justify-content:center;gap:6px;z-index:8;pointer-events:none;";
-          remStrip.innerHTML = remGoals.length
-            ? remGoals.map((g) => {
-                const gUrl = getUrl(g.sprite);
-                const iconHtml = g.kind === "clear_underlay" ? `<span style="color:#facc15;">◆</span>` : renderGoalBlockerHtml(gUrl, g.id, "16px");
-                return `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(46,16,101,0.92);border:1.5px solid #facc15;box-shadow:0 2px 5px rgba(0,0,0,0.4);">${iconHtml}<span class="royal-gold-text" style="font-size:11px;">${g.remaining}</span></span>`;
-              }).join("")
-            : `<span class="royal-gold-text" style="font-size:11.5px;">-1 ❤️ (${player.hearts}/${MAX_HEARTS})</span>`;
-          frame.appendChild(remStrip);
+          // Red ribbon localized title
+          const ribTitle = document.createElement("div");
+          ribTitle.className = "cm-v2-screen-ribbon-text cm-text-white-ruby";
+          ribTitle.style.cssText = "top:25.2%;width:54%;font-size:clamp(15px,4.4vw,20px);";
+          ribTitle.textContent = isAr ? "نفدت الحركات!" : "OUT OF MOVES!";
+          frame.appendChild(ribTitle);
 
-          // +5 MOVES WATCH AD
+          // Centered content inside sapphire frame (remaining goals + heart penalty)
+          const remGoals = (game.goals || []).filter((g) => g.remaining > 0);
+          const centerBox = document.createElement("div");
+          centerBox.style.cssText = "position:absolute;left:22%;top:41%;width:56%;height:26%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:8;pointer-events:none;text-align:center;";
+          const goalsHtml = remGoals.length
+            ? `<div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;">${remGoals.map((g) => {
+                const gUrl = getUrl(g.sprite);
+                const iconHtml = g.kind === "clear_underlay" ? `<span style="color:#facc15;font-size:24px;">◆</span>` : renderGoalBlockerHtml(gUrl, g.id, "28px");
+                return `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:rgba(12,18,52,0.72);border:1.5px solid #fde047;">${iconHtml}<span class="cm-num-gold" style="font-size:15px;">${g.remaining}</span></span>`;
+              }).join("")}</div>`
+            : "";
+          centerBox.innerHTML = `
+            <div class="cm-text-gold" style="font-size:clamp(12px,3.4vw,15px);">${isAr ? "الأهداف المتبقية" : "REMAINING GOALS"}</div>
+            ${goalsHtml}
+            <div class="cm-num-white" style="font-size:clamp(13px,3.6vw,16px);">-1 ❤️ (${player.hearts}/${MAX_HEARTS})</div>
+          `;
+          frame.appendChild(centerBox);
+
+          // Bottom-left emerald button: RETRY
+          const retryBtn = document.createElement("button");
+          retryBtn.type = "button";
+          retryBtn.className = "popup-hitbox cmr-btn-juice";
+          retryBtn.setAttribute("aria-label", isAr ? "إعادة" : "RETRY");
+          retryBtn.style.cssText = "left:13.1%;top:83.1%;width:32.5%;height:6.0%;border-radius:14px;display:flex;align-items:center;justify-content:center;";
+          retryBtn.innerHTML = `<span class="cm-v2-btn-label cm-text-white-green" style="font-size:clamp(15px,4.2vw,19px);">${isAr ? "إعادة" : "RETRY"}</span>`;
+          retryBtn.onclick = () => { Sound.click(); closeModal(); openPreLevelModal(game.stageNumber); };
+          frame.appendChild(retryBtn);
+
+          // Bottom-right gold button (film icon intact): +5 MOVES
           const adBtn = document.createElement("button");
           adBtn.type = "button";
-          adBtn.className = "popup-hitbox";
-          adBtn.setAttribute("aria-label", uiT("plus5Moves"));
-          adBtn.style.cssText = "left:17%;top:60.8%;width:66%;height:10.6%;border-radius:999px;";
-          if (player.lang && player.lang !== "en") {
-            adBtn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:16px;background:rgba(22,163,74,0.92);border-radius:999px;border:2px solid #fde047;">${uiT("plus5Moves")}</span>`;
-          }
+          adBtn.className = "popup-hitbox cmr-btn-juice";
+          adBtn.setAttribute("aria-label", isAr ? "+5 حركات" : "+5 MOVES");
+          adBtn.style.cssText = "left:52.0%;top:82.7%;width:35.7%;height:6.7%;border-radius:14px;display:flex;align-items:center;justify-content:center;";
+          adBtn.innerHTML = `<span class="cm-v2-btn-label cm-text-white-gold-btn" style="padding-left:20%;font-size:clamp(12px,3.4vw,15px);">${isAr ? "+5 حركات" : "+5 MOVES"}</span>`;
           adBtn.onclick = () => {
             Sound.click();
             openRewardedAdModal("+5 Extra Moves", () => {
@@ -16230,37 +16262,19 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
               game.movesLeft += 5;
               game.state = "playing";
               updateGameHud();
-              showToast(player.lang === "ar" ? "تمت إضافة +5 حركات!" : "+5 Moves Added! Keep playing!");
+              showToast(isAr ? "تمت إضافة +5 حركات!" : "+5 Moves Added! Keep playing!");
             });
           };
           frame.appendChild(adBtn);
 
-          // RETRY
-          const retryBtn = document.createElement("button");
-          retryBtn.type = "button";
-          retryBtn.className = "popup-hitbox";
-          retryBtn.setAttribute("aria-label", uiT("retry"));
-          retryBtn.style.cssText = "left:26.5%;top:73.5%;width:47%;height:8.2%;border-radius:999px;";
-          if (player.lang && player.lang !== "en") {
-            retryBtn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:15px;background:rgba(14,165,233,0.92);border-radius:999px;border:2px solid #fde047;">${uiT("retry")}</span>`;
-          }
-          retryBtn.onclick = () => { Sound.click(); closeModal(); openPreLevelModal(game.stageNumber); };
-          frame.appendChild(retryBtn);
-
-          // MAP
-          const mapBtn = document.createElement("button");
-          mapBtn.type = "button";
-          mapBtn.className = "popup-hitbox";
-          mapBtn.setAttribute("aria-label", uiT("map"));
-          mapBtn.style.cssText = "left:26.5%;top:83.2%;width:47%;height:8.2%;border-radius:999px;";
-          if (player.lang && player.lang !== "en") {
-            mapBtn.innerHTML = `<span class="royal-gold-text" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:15px;background:rgba(147,51,234,0.92);border-radius:999px;border:2px solid #fde047;">${uiT("map")}</span>`;
-          }
-          mapBtn.onclick = () => { Sound.click(); closeModal(); showScreen("worldMap"); };
-          frame.appendChild(mapBtn);
-
           body.appendChild(frame);
         }, { imagePopup: true, closable: false, hall: "crystal" });
+
+        if (outOfMoves && window.CMRV2?.playBlankBanner) {
+          window.CMRV2.playBlankBanner("oom", player.lang || "en", 1200).then(showDefeatModal);
+        } else {
+          showDefeatModal();
+        }
       }
 
       /* =======================================================================
@@ -17753,21 +17767,357 @@ html, body, button, input, select, textarea, .modal, .modal-body, .toast-copy { 
         }
         fn();
       };
-      if ($("livingProfileBtn")) $("livingProfileBtn").onclick = () => ensurePackThen(() => openProfileModal());
+      // =======================================================================
+      // MASTER V2: 6 SIDE EVENTS, PROFILE HUB (20 AVATARS / 15 FRAMES / 10 BADGES)
+      // & DATA-DRIVEN 200-CARD ALBUM + ENDLESS BADGES/QUESTS
+      // =======================================================================
+      function openLockedEventModal(ev) {
+        const isAr = (player.lang === "ar");
+        const curLv = Math.max(1, Number(player.highestStage) || 1);
+        const pct = Math.max(0, Math.min(100, Math.round((curLv / ev.unlockLevel) * 100)));
+        openModal(isAr ? ev.titleAr : ev.titleEn, (body) => {
+          const card = document.createElement("div");
+          card.className = "cm-v2-locked-card";
+          card.innerHTML = `
+            <div class="cm-v2-locked-icon-wrap">
+              <img class="main" src="${ev.lockedSrc}" alt="${ev.titleEn}" />
+            </div>
+            <div class="cm-text-gold-outline" style="font-size:1.15rem;">${isAr ? ev.titleAr : ev.titleEn}</div>
+            <div style="font-size:0.86rem;font-weight:700;color:#dbeafe;line-height:1.4;">${isAr ? ev.descAr : ev.descEn}</div>
+            <div class="cm-v2-progress-track">
+              <div class="cm-v2-progress-fill" style="width:${pct}%;"></div>
+              <div class="cm-v2-progress-text">${curLv} / ${ev.unlockLevel}</div>
+            </div>
+          `;
+          const okBtn = document.createElement("button");
+          okBtn.type = "button";
+          okBtn.className = "cmr-btn-juice";
+          okBtn.style.cssText = "margin-top:6px;width:190px;height:52px;border:0;background:url('./06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_primary_emerald_blank.webp') center/100% 100% no-repeat;cursor:pointer;";
+          okBtn.innerHTML = `<span class="cm-v2-btn-label cm-text-white-green" style="font-size:1rem;">${isAr ? "حسناً" : "OKAY"}</span>`;
+          okBtn.onclick = () => { Sound.click(); closeModal(); };
+          card.appendChild(okBtn);
+          body.appendChild(card);
+        });
+      }
+
+      async function openCardAlbumV2() {
+        const isAr = (player.lang === "ar");
+        await window.CMRV2?.DATA?.loadAll?.();
+        const data = window.CMRV2?.DATA?.cards;
+        const packs = data?.packs || [];
+        const totalCards = data?.total_cards || 200;
+        openModal(isAr ? "ألبوم البطاقات (200)" : "CARD ALBUM (200)", (body) => {
+          const wrap = document.createElement("div");
+          wrap.style.cssText = "display:flex;flex-direction:column;gap:10px;width:100%;max-height:58vh;overflow-y:auto;padding:4px;";
+          wrap.innerHTML = `<div class="cm-v2-locked-card" style="padding:10px;">
+            <div class="cm-text-gold" style="font-size:0.95rem;">${isAr ? `${totalCards} بطاقة • ${packs.length} باك` : `${totalCards} Cards • ${packs.length} Packs`}</div>
+            <div style="font-size:0.78rem;color:#e0f2fe;">${isAr ? "اجمع البطاقات من 1★ إلى 5★ لإكمال المجموعات الملكية!" : "Collect 1★ to 5★ cards across 20 royal sets!"}</div>
+          </div>`;
+          const grid = document.createElement("div");
+          grid.className = "cm-v2-grid-3";
+          packs.slice(0, 12).forEach((pk) => {
+            const tile = document.createElement("div");
+            tile.className = "cm-v2-picker-tile";
+            tile.innerHTML = `
+              <img src="./01_main_hud/modular_parts/03_event_icons_6_unlocked/event_02_card_pack_album.webp" style="width:42px;height:42px;object-fit:contain;" alt="" />
+              <div class="cm-num-gold" style="font-size:11px;">${"★".repeat(pk.tier_stars || 1)}</div>
+              <div style="font-size:10px;font-weight:800;color:#fff;">${pk.pack_id}</div>
+            `;
+            grid.appendChild(tile);
+          });
+          wrap.appendChild(grid);
+          body.appendChild(wrap);
+        });
+      }
+
+      async function openEndlessBadgesV2() {
+        const isAr = (player.lang === "ar");
+        await window.CMRV2?.DATA?.loadAll?.();
+        const bq = window.CMRV2?.DATA?.badgesAndQuests;
+        const tiers = window.CMRV2?.BADGE_TIERS_10 || [];
+        const families = bq?.badge_families || [];
+        openModal(isAr ? "الشارات الملكية" : "BADGES", (body) => {
+          const wrap = document.createElement("div");
+          wrap.style.cssText = "display:flex;flex-direction:column;gap:10px;width:100%;max-height:60vh;overflow-y:auto;padding:4px;";
+          const tierBar = document.createElement("div");
+          tierBar.style.cssText = "display:flex;gap:6px;overflow-x:auto;padding:4px 2px;";
+          tiers.forEach((t) => {
+            const el = document.createElement("div");
+            el.style.cssText = "flex:0 0 54px;display:flex;flex-direction:column;align-items:center;gap:2px;";
+            el.innerHTML = `<img src="${t.path}" style="width:44px;height:44px;object-fit:contain;" alt="${t.label}" /><span style="font-size:9px;font-weight:800;color:#fde68a;">${t.roman}</span>`;
+            tierBar.appendChild(el);
+          });
+          wrap.appendChild(tierBar);
+
+          const grid = document.createElement("div");
+          grid.className = "cm-v2-grid-3";
+          families.slice(0, 9).forEach((fam, idx) => {
+            const tier = tiers[Math.min(idx, tiers.length - 1)] || tiers[0];
+            const tile = document.createElement("button");
+            tile.type = "button";
+            tile.className = "cm-v2-picker-tile is-locked";
+            tile.innerHTML = `
+              <img src="${tier.path}" style="width:52px;height:52px;object-fit:contain;" alt="${fam.title_prefix}" />
+              <img class="cm-v2-badge-lock" src="./06_profile_ui_kit_blank_rgba/02_buttons_and_badges/icon_padlock_gold.webp" alt="Locked" />
+              <span style="font-size:9.5px;font-weight:800;color:#fff;text-align:center;line-height:1.15;">${fam.title_prefix}</span>
+            `;
+            tile.onclick = () => {
+              Sound.click();
+              const target = fam.base_target || 10;
+              const desc = String(fam.desc_tpl || "Reach {target}").replace("{target:,}", target.toLocaleString()).replace("{target}", target);
+              const rew = window.CMRV2.DATA.computeBadgeReward(1);
+              openModal(isAr ? "تفاصيل الشارة" : "BADGE DETAILS", (b2) => {
+                const c = document.createElement("div");
+                c.className = "cm-v2-locked-card";
+                c.innerHTML = `
+                  <div class="cm-v2-locked-icon-wrap">
+                    <img class="main" src="${tier.path}" style="filter:grayscale(0.7);" alt="" />
+                    <img src="./06_profile_ui_kit_blank_rgba/02_buttons_and_badges/icon_padlock_gold.webp" style="position:absolute;right:4px;bottom:4px;width:36px;height:36px;" alt="" />
+                  </div>
+                  <div class="cm-text-gold-outline" style="font-size:1.05rem;">${fam.title_prefix}</div>
+                  <div style="font-size:0.84rem;color:#e0f2fe;">${desc}</div>
+                  <div class="cm-v2-progress-track"><div class="cm-v2-progress-fill" style="width:0%;"></div><div class="cm-v2-progress-text">0 / ${target}</div></div>
+                  <div class="cm-num-gold" style="font-size:0.85rem;">+${rew.coins} Coins • +${rew.gems} Gems</div>
+                `;
+                const ok = document.createElement("button");
+                ok.type = "button";
+                ok.className = "cmr-btn-juice";
+                ok.style.cssText = "width:160px;height:46px;border:0;background:url('./06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_primary_emerald_blank.webp') center/100% 100% no-repeat;cursor:pointer;";
+                ok.innerHTML = `<span class="cm-v2-btn-label cm-text-white-green">OKAY</span>`;
+                ok.onclick = () => { Sound.click(); openEndlessBadgesV2(); };
+                c.appendChild(ok);
+                b2.appendChild(c);
+              });
+            };
+            grid.appendChild(tile);
+          });
+          wrap.appendChild(grid);
+          body.appendChild(wrap);
+        });
+      }
+
+      function openAvatarPickerV2() {
+        const isAr = (player.lang === "ar");
+        openModal(isAr ? "الأفاتار (20)" : "AVATARS (20)", (body) => {
+          const grid = document.createElement("div");
+          grid.className = "cm-v2-grid-4";
+          grid.style.cssText = "max-height:54vh;overflow-y:auto;padding:4px;";
+          (window.CMRV2?.AVATARS_20 || []).forEach((av) => {
+            const isSel = player.avatarId === av.id;
+            const tile = document.createElement("button");
+            tile.type = "button";
+            tile.className = `cm-v2-picker-tile${isSel ? " is-selected" : ""}`;
+            tile.innerHTML = `
+              <img src="${av.path}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;" alt="${av.label}" />
+              ${isSel ? `<img class="cm-v2-badge-check" src="./06_profile_ui_kit_blank_rgba/02_buttons_and_badges/icon_checkmark_green.webp" alt="" />` : ""}
+              <span style="font-size:9px;font-weight:800;color:#fff;white-space:nowrap;">${isAr ? av.labelAr : av.label}</span>
+            `;
+            tile.onclick = () => {
+              Sound.click();
+              player.avatarId = av.id;
+              savePlayer();
+              renderLobbyBars();
+              openAvatarPickerV2();
+            };
+            grid.appendChild(tile);
+          });
+          body.appendChild(grid);
+          const back = document.createElement("button");
+          back.type = "button";
+          back.style.cssText = "margin:8px auto 0;width:44px;height:44px;border:0;background:url('./06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_back_gold.webp') center/contain no-repeat;cursor:pointer;display:block;";
+          back.onclick = () => { Sound.click(); openProfileHubV2(); };
+          body.appendChild(back);
+        });
+      }
+
+      function openFramePickerV2() {
+        const isAr = (player.lang === "ar");
+        openModal(isAr ? "الإطارات (15)" : "FRAMES (15)", (body) => {
+          const grid = document.createElement("div");
+          grid.className = "cm-v2-grid-3";
+          grid.style.cssText = "max-height:54vh;overflow-y:auto;padding:4px;";
+          (window.CMRV2?.FRAMES_15 || []).forEach((fr) => {
+            const unlocked = window.CMRV2.isFrameUnlocked(fr, player);
+            const isSel = player.frameId === fr.id;
+            const tile = document.createElement("button");
+            tile.type = "button";
+            tile.className = `cm-v2-picker-tile${isSel ? " is-selected" : ""}${!unlocked ? " is-locked" : ""}`;
+            tile.innerHTML = `
+              <img src="${fr.path}" style="width:62px;height:62px;object-fit:contain;" alt="${fr.label}" />
+              ${isSel ? `<img class="cm-v2-badge-check" src="./06_profile_ui_kit_blank_rgba/02_buttons_and_badges/icon_checkmark_green.webp" alt="" />` : ""}
+              ${!unlocked ? `<img class="cm-v2-badge-lock" src="./06_profile_ui_kit_blank_rgba/02_buttons_and_badges/icon_padlock_gold.webp" alt="Locked" />` : ""}
+              <span style="font-size:9px;font-weight:800;color:#fff;">${unlocked ? (isAr ? fr.labelAr : fr.label) : `LV ${fr.unlockLv}`}</span>
+            `;
+            tile.onclick = () => {
+              Sound.click();
+              if (!unlocked) { showToast(isAr ? `وصل للمستوى ${fr.unlockLv} للفتح` : `Reach Level ${fr.unlockLv} to unlock!`); return; }
+              player.frameId = fr.id;
+              savePlayer();
+              renderLobbyBars();
+              openFramePickerV2();
+            };
+            grid.appendChild(tile);
+          });
+          body.appendChild(grid);
+          const back = document.createElement("button");
+          back.type = "button";
+          back.style.cssText = "margin:8px auto 0;width:44px;height:44px;border:0;background:url('./06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_back_gold.webp') center/contain no-repeat;cursor:pointer;display:block;";
+          back.onclick = () => { Sound.click(); openProfileHubV2(); };
+          body.appendChild(back);
+        });
+      }
+
+      function openProfileHubV2() {
+        const isAr = (player.lang === "ar");
+        openModal(isAr ? "الملف الشخصي" : "PROFILE HUB", (body) => {
+          const wrap = document.createElement("div");
+          wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;";
+
+          // Header: Framed Avatar + Name pill + XP Bar + Diamond Crest
+          const hdr = document.createElement("div");
+          hdr.style.cssText = "display:flex;align-items:center;gap:12px;width:100%;padding:8px;border-radius:16px;background:rgba(20,28,78,0.8);border:1.5px solid #f5c24a;";
+          hdr.appendChild(window.CMRV2.createFramedAvatarV2(player.avatarId, player.frameId, 82, player.highestStage, getSafeProfilePhotoUrl(player.photoURL)));
+          const info = document.createElement("div");
+          info.style.cssText = "flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;";
+          const nameIn = document.createElement("input");
+          nameIn.type = "text";
+          nameIn.maxLength = 20;
+          nameIn.value = player.name || "Royal Hero";
+          nameIn.style.cssText = "width:100%;height:34px;border:0;padding:0 12px;background:url('./06_profile_ui_kit_blank_rgba/01_windows_and_bars/input_pill_dark_blank.webp') center/100% 100% no-repeat;color:#fff;font-weight:800;font-size:13px;text-align:center;outline:none;";
+          nameIn.onchange = () => {
+            const v = nameIn.value.trim();
+            if (v) { player.name = v; savePlayer(); renderLobbyBars(); }
+          };
+          const xpBar = document.createElement("div");
+          xpBar.style.cssText = "position:relative;width:100%;height:26px;background:url('./06_profile_ui_kit_blank_rgba/01_windows_and_bars/xp_progress_bar_blank.webp') center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;";
+          xpBar.innerHTML = `<span class="cm-num-white" style="font-size:10px;">LV ${player.highestStage}</span>`;
+          info.appendChild(nameIn);
+          info.appendChild(xpBar);
+          hdr.appendChild(info);
+          const crest = document.createElement("img");
+          crest.src = "./06_profile_ui_kit_blank_rgba/03_section_icons/icon_08_rank_diamond_crest.webp";
+          crest.style.cssText = "width:42px;height:42px;object-fit:contain;";
+          hdr.appendChild(crest);
+          wrap.appendChild(hdr);
+
+          // Non-clickable CURRENT LEVEL card
+          const lvCard = document.createElement("div");
+          lvCard.style.cssText = "width:100%;height:56px;background:url('./06_profile_ui_kit_blank_rgba/01_windows_and_bars/hub_card_blank.webp') center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;gap:10px;";
+          lvCard.innerHTML = `<img src="./06_profile_ui_kit_blank_rgba/03_section_icons/icon_02_level_shield_blank.webp" style="width:36px;height:36px;object-fit:contain;" alt="" /><span class="cm-text-gold" style="font-size:14px;">${isAr ? `المستوى الحالي ${player.highestStage}` : `CURRENT LEVEL ${player.highestStage}`}</span>`;
+          wrap.appendChild(lvCard);
+
+          // 2x3 Hub Grid using ALL remaining section icons
+          const grid = document.createElement("div");
+          grid.className = "cm-v2-grid-3";
+          [
+            { label: isAr ? "الإنجازات" : "ACHIEVE", icon: "./06_profile_ui_kit_blank_rgba/03_section_icons/icon_01_achievements_trophy.webp", act: () => openAchievementsModal() },
+            { label: isAr ? "التصنيف" : "RANK", icon: "./06_profile_ui_kit_blank_rgba/03_section_icons/icon_03_rank_medal_blank.webp", act: () => openWeeklyLeagueModal("weekly") },
+            { label: isAr ? "الشارات" : "BADGES", icon: "./06_profile_ui_kit_blank_rgba/03_section_icons/icon_04_badges_star_wing.webp", act: () => openEndlessBadgesV2() },
+            { label: isAr ? "الإطارات" : "FRAMES", icon: "./06_profile_ui_kit_blank_rgba/03_section_icons/icon_05_frames_empty.webp", act: () => openFramePickerV2() },
+            { label: isAr ? "الأفاتار" : "AVATARS", icon: "./06_profile_ui_kit_blank_rgba/03_section_icons/icon_06_avatars_cards_blank.webp", act: () => openAvatarPickerV2() },
+            { label: isAr ? "الفريق" : "TEAM", icon: "./06_profile_ui_kit_blank_rgba/03_section_icons/icon_07_team_shield_crest.webp", act: () => openTeamModal() },
+          ].forEach((item) => {
+            const tile = document.createElement("button");
+            tile.type = "button";
+            tile.className = "cm-v2-picker-tile cmr-btn-juice";
+            tile.innerHTML = `<img src="${item.icon}" style="width:44px;height:44px;object-fit:contain;" alt="" /><span class="cm-text-white" style="font-size:10px;">${item.label}</span>`;
+            tile.onclick = () => { Sound.click(); item.act(); };
+            grid.appendChild(tile);
+          });
+          wrap.appendChild(grid);
+
+          // Bottom emerald/gold actions: Language & Account
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;gap:10px;width:100%;margin-top:4px;";
+          const langBtn = document.createElement("button");
+          langBtn.type = "button";
+          langBtn.className = "cmr-btn-juice";
+          langBtn.style.cssText = "flex:1;height:44px;border:0;background:url('./06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_secondary_gold_blank.webp') center/100% 100% no-repeat;cursor:pointer;";
+          langBtn.innerHTML = `<span class="cm-v2-btn-label cm-text-white-gold-btn" style="font-size:12px;">${isAr ? "ENGLISH" : "العربية"}</span>`;
+          langBtn.onclick = () => {
+            Sound.click();
+            player.lang = isAr ? "en" : "ar";
+            savePlayer();
+            applyLanguageDirection();
+            renderLobbyBars();
+            openProfileHubV2();
+          };
+          const accBtn = document.createElement("button");
+          accBtn.type = "button";
+          accBtn.className = "cmr-btn-juice";
+          accBtn.style.cssText = "flex:1;height:44px;border:0;background:url('./06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_primary_emerald_blank.webp') center/100% 100% no-repeat;cursor:pointer;";
+          accBtn.innerHTML = `<span class="cm-v2-btn-label cm-text-white-green" style="font-size:12px;">${isAr ? "الحساب" : "ACCOUNT"}</span>`;
+          accBtn.onclick = () => { Sound.click(); openAccountModal(() => openProfileHubV2()); };
+          row.appendChild(langBtn);
+          row.appendChild(accBtn);
+          wrap.appendChild(row);
+
+          body.appendChild(wrap);
+        });
+      }
+
+      function openSideEventModal(evId) {
+        const ev = (window.CMRV2?.SIDE_EVENTS_6 || []).find((e) => e.id === evId);
+        if (!ev) return;
+        const lv = Math.max(1, Number(player.highestStage) || 1);
+        if (lv < ev.unlockLevel) {
+          openLockedEventModal(ev);
+          return;
+        }
+        if (evId === "cardAlbum") {
+          openCardAlbumV2();
+          return;
+        }
+        const isAr = (player.lang === "ar");
+        openModal(isAr ? ev.titleAr : ev.titleEn, (body) => {
+          const card = document.createElement("div");
+          card.className = "cm-v2-locked-card cmr-gold-sheen";
+          card.innerHTML = `
+            <div class="cm-v2-locked-icon-wrap cmr-float">
+              <img class="main" src="${ev.unlockedSrc}" alt="${ev.titleEn}" />
+            </div>
+            <div class="cm-text-gold-outline" style="font-size:1.2rem;">${isAr ? ev.titleAr : ev.titleEn}</div>
+            <div style="font-size:0.86rem;font-weight:700;color:#e0f2fe;">${isAr ? "الحدث متاح الآن! العب المراحل لجمع المكافآت." : "Event unlocked! Win levels to earn royal rewards."}</div>
+          `;
+          const play = document.createElement("button");
+          play.type = "button";
+          play.className = "cmr-btn-juice";
+          play.style.cssText = "width:190px;height:52px;border:0;background:url('./06_profile_ui_kit_blank_rgba/02_buttons_and_badges/btn_primary_emerald_blank.webp') center/100% 100% no-repeat;cursor:pointer;";
+          play.innerHTML = `<span class="cm-v2-btn-label cm-text-white-green" style="font-size:1rem;">${isAr ? "العب الآن" : "PLAY NOW"}</span>`;
+          play.onclick = () => { Sound.click(); closeModal(); openPreLevelModal(player.highestStage); };
+          card.appendChild(play);
+          body.appendChild(card);
+        });
+      }
+
+      if ($("livingProfileBtn")) $("livingProfileBtn").onclick = () => ensurePackThen(() => openProfileHubV2());
       if ($("livingHeartsBtn")) $("livingHeartsBtn").onclick = () => ensurePackThen(() => openShopModal("hearts"));
       if ($("livingCoinsBtn")) $("livingCoinsBtn").onclick = () => ensurePackThen(() => openShopModal("coins"));
       if ($("livingGemsBtn")) $("livingGemsBtn").onclick = () => ensurePackThen(() => openShopModal("gems"));
       if ($("livingSettingsBtn")) $("livingSettingsBtn").onclick = () => ensurePackThen(() => openSettingsModal(false));
-      if ($("btnDailyGift")) $("btnDailyGift").onclick = () => ensurePackThen(() => openDailyRewardModal());
-      if ($("btnHudTeam")) $("btnHudTeam").onclick = () => ensurePackThen(() => openTeamModal());
-      if ($("btnHudInbox")) $("btnHudInbox").onclick = () => ensurePackThen(() => openInboxModal());
-      if ($("btnHudAchievements")) $("btnHudAchievements").onclick = () => ensurePackThen(() => openAchievementsModal());
+      if ($("btnEventRoyalPass")) $("btnEventRoyalPass").onclick = () => ensurePackThen(() => openSideEventModal("royalPass"));
+      if ($("btnEventCardAlbum")) $("btnEventCardAlbum").onclick = () => ensurePackThen(() => openSideEventModal("cardAlbum"));
+      if ($("btnEventTreasureDig")) $("btnEventTreasureDig").onclick = () => ensurePackThen(() => openSideEventModal("treasureDig"));
+      if ($("btnEventLuckyGift")) $("btnEventLuckyGift").onclick = () => ensurePackThen(() => openSideEventModal("luckyGift"));
+      if ($("btnEventGoldenHour")) $("btnEventGoldenHour").onclick = () => ensurePackThen(() => openSideEventModal("goldenHour"));
+      if ($("btnEventRoyalVault")) $("btnEventRoyalVault").onclick = () => ensurePackThen(() => openSideEventModal("royalVault"));
       if ($("btnEventWheel")) $("btnEventWheel").onclick = () => ensurePackThen(() => openLuckyWheelModal());
 
       if ($("livingNavMissions")) $("livingNavMissions").onclick = () => ensurePackThen(() => openQuestsModal("daily"));
       if ($("livingNavShop")) $("livingNavShop").onclick = () => ensurePackThen(() => openShopModal("gems"));
       if ($("livingPlayBtn")) $("livingPlayBtn").onclick = () => ensurePackThen(() => openPreLevelModal(player.highestStage));
       if ($("livingNavLeaderboard")) $("livingNavLeaderboard").onclick = () => ensurePackThen(() => openWeeklyLeagueModal("weekly"));
+
+      // Attach byte-for-byte public/map.html iframe bridge & preload 200 cards + endless badges JSON
+      if (window.CMRV2?.mapBridge) {
+        window.CMRV2.mapBridge.attach($("candyMapIframe"), () => ({
+          level: player.highestStage || 1,
+          stars: player.starsByStage || {},
+        }));
+      }
+      if (window.CMRV2?.DATA) {
+        window.CMRV2.DATA.loadAll().catch(() => {});
+      }
 
       $("btnGameSettings").onclick = () => { Sound.click(); openSettingsModal(true); };
       $("modalCloseBtn").onclick = () => { Sound.click(); closeModal(); };
